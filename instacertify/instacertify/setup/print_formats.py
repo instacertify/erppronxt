@@ -358,6 +358,25 @@ QUOTE_PAGE_CHROME_CSS = """
   .ic-mast-logo img { max-height: 58px !important; max-width: 280px !important; }
   .ic-print-header { position: relative; z-index: 2; background: #fff; }
   table.ic-page-frame > tfoot { display: table-footer-group; }
+  /* The footer line and QR are fixed inside the page area; this repeating
+     band keeps section rows from printing underneath them. */
+  table.ic-page-frame > tfoot > tr > td.ic-foot-space {
+    height: 27mm !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  tr.ic-sec-row:has(+ tr.ic-sec-row .ic-box-cont) .ic-box {
+    margin-bottom: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+  .ic-box.ic-box-cont {
+    border-top: 0 !important;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+  }
+  .cq-sec.cq-cont { border-top: 0 !important; }
   /* Each quotation section is its own row. Chrome splits a block that lives
      inside one tall cell; it keeps a row together and moves the whole row
      to the next page when the row does not fit what is left. */
@@ -365,6 +384,15 @@ QUOTE_PAGE_CHROME_CSS = """
   table.ic-page-frame > tbody > tr.ic-sec-row > td {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+  }
+  /* A heading already shares its row with its content. Chrome drops the
+     row's keep-together when a "break-after: avoid" sits inside it, and
+     then splits the section across pages. */
+  table.ic-page-frame tr.ic-sec-row * {
+    page-break-after: auto !important;
+    break-after: auto !important;
+    page-break-before: auto !important;
+    break-before: auto !important;
   }
   table.ic-page-frame > thead > tr > td,
   table.ic-page-frame > tfoot > tr > td,
@@ -557,6 +585,7 @@ QUOTE_RUNNING_HEADER_HTML = """
 """
 
 QUOTE_RUNNING_FOOTER_HTML = """
+<tfoot><tr><td class="ic-foot-space" aria-hidden="true"></td></tr></tfoot>
 <tbody>
 """
 
@@ -766,11 +795,12 @@ QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
+{%- set _by = quote_totals_by_currency(doc) -%}
+{%- set _gm = namespace(head=False) -%}
+{% if doc.ic_test_items %}
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
-<div class="ic-box">
-    <h3>Commercials</h3>
-    {%- set _by = quote_totals_by_currency(doc) -%}
-    {% if doc.ic_test_items %}
+<div class="ic-box{% if _gm.head %} ic-box-cont{% endif %}">
+    {% if not _gm.head %}<h3>Commercials</h3>{% set _gm.head = True %}{% endif %}
     <div style="font-weight:600;margin:4px 0 6px;">Testing Charges</div>
     <table class="ic-table">
       <thead><tr>
@@ -802,9 +832,14 @@ QUOTATION_HTML = """
       {% endfor %}
       </tbody>
     </table>
-    {% endif %}
-    {% if doc.ic_cost_items %}
-    <div style="font-weight:600;margin:12px 0 6px;">Commercials / Other Charges</div>
+  </div>
+</td></tr>
+{% endif %}
+{% if doc.ic_cost_items %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box{% if _gm.head %} ic-box-cont{% endif %}">
+    {% if not _gm.head %}<h3>Commercials</h3>{% set _gm.head = True %}{% endif %}
+    <div style="font-weight:600;margin:0 0 6px;">Commercials / Other Charges</div>
     <table class="ic-table">
       <thead><tr>
         <th>#</th><th>Particulars</th><th>Description</th><th>Currency</th><th>Unit Price</th><th>No. of Units</th><th>Total Charges</th>
@@ -833,9 +868,14 @@ QUOTATION_HTML = """
       {% endfor %}
       </tbody>
     </table>
-    {% endif %}
-    {% if quote_totals_on(doc) %}
-    <div class="ic-grand-total" style="margin-top:10px;">
+  </div>
+</td></tr>
+{% endif %}
+{% if quote_totals_on(doc) %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box{% if _gm.head %} ic-box-cont{% endif %}">
+    {% if not _gm.head %}<h3>Commercials</h3>{% set _gm.head = True %}{% endif %}
+    <div class="ic-grand-total">
       {% if _by|length <= 1 %}
         {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
         Final Costing (Testing + Other): {{ quote_money(_one.total, _one.currency) }}
@@ -846,6 +886,7 @@ QUOTATION_HTML = """
         {% endfor %}
       {% endif %}
     </div>
+  </div>
 </td></tr>
 {% endif %}
 {% endif %}
@@ -1405,8 +1446,16 @@ TESTING_QUOTATION_HTML = """
                 {% endfor %}
                 </tbody>
               </table>
-              {% if doc.ic_cost_items %}
-              <div class="tq-h" style="margin-top:14px;">Commercials — Other Charges</div>
+            </td>
+          </tr>
+    </table></div>
+</td></tr>
+{% if doc.ic_cost_items %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+      <tr>
+            <td class="tq-value" colspan="2">
+              <div class="tq-h">Commercials — Other Charges</div>
               <table class="tq-comm">
                 <thead>
                   <tr>
@@ -1443,9 +1492,17 @@ TESTING_QUOTATION_HTML = """
                 {% endfor %}
                 </tbody>
               </table>
-              {% endif %}
-              {% if quote_totals_on(doc) %}
-              <table class="tq-comm" style="margin-top:8px;">
+            </td>
+          </tr>
+    </table></div>
+</td></tr>
+{% endif %}
+{% if quote_totals_on(doc) %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+      <tr>
+            <td class="tq-value" colspan="2">
+              <table class="tq-comm" style="margin-top:0;">
                 <tbody>
                   {% if _by|length <= 1 %}
                   {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
@@ -1463,11 +1520,11 @@ TESTING_QUOTATION_HTML = """
                   {% endif %}
                 </tbody>
               </table>
-              {% endif %}
             </td>
           </tr>
     </table></div>
 </td></tr>
+{% endif %}
 {% endif %}
 {% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
@@ -1740,16 +1797,20 @@ CONSULTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items or doc.ic_commercials_notes) %}
+{%- set _by = quote_totals_by_currency(doc) -%}
+{%- set _cm = namespace(head=False) -%}
+{% if doc.ic_test_items %}
 <tr class="ic-sec-row"><td class="ic-print-main cq">
-<div class="cq-sec">
-      <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>
+<div class="cq-sec{% if _cm.head %} cq-cont{% endif %}">
+      {% if not _cm.head %}<div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>{% endif %}
       <div class="cq-body">
+        {% if not _cm.head %}
         {% if doc.ic_applicable_standard %}
           <div style="margin-bottom:8px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
         {% endif %}
-        {%- set _by = quote_totals_by_currency(doc) -%}
-        {% if doc.ic_test_items %}
-        <div class="cq-h" style="margin-top:4px;">Test Lines — Laboratory, Scope &amp; Charges</div>
+        {% set _cm.head = True %}
+        {% endif %}
+        <div class="cq-h">Test Lines — Laboratory, Scope &amp; Charges</div>
         <table class="cq-comm">
           <thead><tr>
             <th>Test Name</th>
@@ -1784,9 +1845,22 @@ CONSULTING_QUOTATION_HTML = """
           {% endfor %}
           </tbody>
         </table>
+      </div>
+    </div>
+</td></tr>
+{% endif %}
+{% if doc.ic_cost_items %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec{% if _cm.head %} cq-cont{% endif %}">
+      {% if not _cm.head %}<div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>{% endif %}
+      <div class="cq-body">
+        {% if not _cm.head %}
+        {% if doc.ic_applicable_standard %}
+          <div style="margin-bottom:8px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
         {% endif %}
-        {% if doc.ic_cost_items %}
-        <div class="cq-h" style="margin-top:12px;">Cost Breakdown</div>
+        {% set _cm.head = True %}
+        {% endif %}
+        <div class="cq-h">Cost Breakdown</div>
         <table class="cq-comm">
           <thead><tr>
             <th>{{ doc.ic_label_particulars_col or 'Particulars' }}</th>
@@ -1817,9 +1891,23 @@ CONSULTING_QUOTATION_HTML = """
           {% endfor %}
           </tbody>
         </table>
+      </div>
+    </div>
+</td></tr>
+{% endif %}
+{% if (quote_totals_on(doc) and (doc.ic_test_items or doc.ic_cost_items)) or doc.ic_commercials_notes %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec{% if _cm.head %} cq-cont{% endif %}">
+      {% if not _cm.head %}<div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>{% endif %}
+      <div class="cq-body">
+        {% if not _cm.head %}
+        {% if doc.ic_applicable_standard %}
+          <div style="margin-bottom:8px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
+        {% endif %}
+        {% set _cm.head = True %}
         {% endif %}
         {% if quote_totals_on(doc) and (doc.ic_test_items or doc.ic_cost_items) %}
-        <table class="cq-comm" style="margin-top:8px;">
+        <table class="cq-comm" style="margin-top:0;">
           <tbody>
             {% if _by|length <= 1 %}
             {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
@@ -1844,6 +1932,7 @@ CONSULTING_QUOTATION_HTML = """
       </div>
     </div>
 </td></tr>
+{% endif %}
 {% endif %}
 {% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
 <tr class="ic-sec-row"><td class="ic-print-main cq">
