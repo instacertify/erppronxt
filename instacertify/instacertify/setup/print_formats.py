@@ -358,10 +358,13 @@ QUOTE_PAGE_CHROME_CSS = """
   .ic-mast-logo img { max-height: 58px !important; max-width: 280px !important; }
   .ic-print-header { position: relative; z-index: 2; background: #fff; }
   table.ic-page-frame > tfoot { display: table-footer-group; }
-  table.ic-page-frame > tbody > tr,
-  table.ic-page-frame > tbody > tr > td {
-    page-break-inside: auto !important;
-    break-inside: auto !important;
+  /* Each quotation section is its own row. Chrome splits a block that lives
+     inside one tall cell; it keeps a row together and moves the whole row
+     to the next page when the row does not fit what is left. */
+  table.ic-page-frame > tbody > tr.ic-sec-row,
+  table.ic-page-frame > tbody > tr.ic-sec-row > td {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
   }
   table.ic-page-frame > thead > tr > td,
   table.ic-page-frame > tfoot > tr > td,
@@ -411,12 +414,29 @@ QUOTE_PAGE_CHROME_CSS = """
   }
   .ic-footer-half.navy { background: #065175; }
   .ic-footer-half.orange { background: #EC691F; }
-  .ic-print-body {
+  .ic-print-body,
+  table.ic-page-frame > tbody > tr > td.ic-print-main {
     /* A4 content band. No forced blank height — short quotes stay on one page. */
-    padding: 3mm 12mm 2mm 12mm;
+    padding: 0 12mm !important;
     min-height: 0;
     box-sizing: border-box;
   }
+  table.ic-page-frame > tbody > tr.ic-sec-row:first-child > td.ic-print-main {
+    padding-top: 3mm !important;
+  }
+  table.ic-page-frame > tbody > tr.ic-sec-row:last-child > td.ic-print-main {
+    padding-bottom: 2mm !important;
+  }
+  tr.ic-sec-row:has(table.tq-grid) + tr.ic-sec-row table.tq-grid {
+    margin-top: 0 !important;
+  }
+  tr.ic-sec-row:has(table.tq-grid) + tr.ic-sec-row table.tq-grid > tbody > tr:first-child > td {
+    border-top: 0 !important;
+  }
+  tr.ic-sec-row:has(.cq-sec) + tr.ic-sec-row .cq-sec {
+    border-top: 0 !important;
+  }
+  .ic-sec-row .ic-footer { overflow: visible !important; }
   table.tq-grid, table.tq-comm, table.cq-comm, table.ic-table, table.tq-bank, table.cq-bank, table.ic-bank-tbl {
     width: 100% !important;
     max-width: 100% !important;
@@ -537,13 +557,15 @@ QUOTE_RUNNING_HEADER_HTML = """
 """
 
 QUOTE_RUNNING_FOOTER_HTML = """
-<tbody><tr><td class="ic-print-main">
+<tbody>
 """
 
 # Footer sits under the last line of the quote. It is not a repeating
 # table footer, which pinned it to the bottom of the page and left a blank band.
+# Each section above is its own <tr class="ic-sec-row"> so a page break
+# falls between sections.
 QUOTE_DOCUMENT_END_HTML = """
-</td></tr></tbody>
+</tbody>
 </table>
 """
 
@@ -685,9 +707,8 @@ QUOTATION_HTML = """
 """ + QUOTE_EVEN_TYPE_CSS + """
 </style>
 """ + QUOTE_RUNNING_HEADER_HTML + QUOTE_RUNNING_FOOTER_HTML + """
-<div class="ic-print-body">
-<div class="ic-quote">
-  <div class="ic-doc-title">Quotation</div>
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-doc-title">Quotation</div>
   <p style="margin:0 0 8px;">Dear {{ doc.customer_name or doc.party_name or 'Sir or Madam' }},</p>
   <p style="margin:0 0 12px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The particulars are set out below.</p>
   <div class="ic-meta">
@@ -702,28 +723,31 @@ QUOTATION_HTML = """
       <div><span class="badge-rev">{{ doc.ic_workflow_status or doc.status }}</span></div>
     </div>
   </div>
-
-  <div class="ic-box">
+</td></tr>
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Customer Details</h3>
     <div><b>{{ doc.customer_name or doc.party_name }}</b>
       &nbsp;·&nbsp; <b>Primary currency:</b> {{ doc.currency or 'INR' }}
       <span style="color:#667;">(line items may use other currencies)</span></div>
     <div>{{ doc.address_display or '' }}</div>
   </div>
-
-  {% for _sk in quote_section_order(doc) %}
-  {% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_service_name or doc.ic_scope_of_work or doc.ic_about_service or doc.ic_about_testing) %}
-  <div class="ic-box">
+</td></tr>
+{% for _sk in quote_section_order(doc) %}
+{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_service_name or doc.ic_scope_of_work or doc.ic_about_service or doc.ic_about_testing) %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Service Scope</h3>
     <div><b>Service:</b> {{ doc.ic_service_name or '' }}</div>
     <div><b>Certification Type:</b> {{ doc.ic_certification_type or '' }}</div>
     <div><b>Standard:</b> {{ doc.ic_applicable_standard or '' }}</div>
     <div style="margin-top:8px;">{{ doc.ic_about_service or doc.ic_about_testing or doc.ic_scope_of_work or '' }}</div>
   </div>
-  {% endif %}
-
-  {% if _sk == 'timelines' and quote_section_on(doc, 'ic_show_timelines') and (doc.ic_timeline_details or doc.ic_estimated_timeline) %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% if _sk == 'timelines' and quote_section_on(doc, 'ic_show_timelines') and (doc.ic_timeline_details or doc.ic_estimated_timeline) %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Timeline</h3>
     {% if doc.ic_timeline_details %}
       <div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_timeline_details, 'Timeline') }}</div>
@@ -731,17 +755,19 @@ QUOTATION_HTML = """
       <div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_estimated_timeline, 'Timeline') }}</div>
     {% endif %}
   </div>
-  {% endif %}
-
-  {% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') and doc.ic_deliverables %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') and doc.ic_deliverables %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Deliverables</h3>
     <div>{{ doc.ic_deliverables }}</div>
   </div>
-  {% endif %}
-
-  {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Commercials</h3>
     {%- set _by = quote_totals_by_currency(doc) -%}
     {% if doc.ic_test_items %}
@@ -820,47 +846,56 @@ QUOTATION_HTML = """
         {% endfor %}
       {% endif %}
     </div>
-    {% endif %}
-  </div>
-  {% endif %}
-
-  {% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') %}
-  <div class="ic-box ic-terms">
+</td></tr>
+{% endif %}
+{% endif %}
+{% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box ic-terms">
     <h3>{{ doc.ic_label_terms or 'Terms and Conditions' }}</h3>
     {{ doc.ic_terms_and_conditions or doc.terms or '' }}
   </div>
-  {% endif %}
-  {% if _sk == 'validity' and quote_section_on(doc, 'ic_show_validity') %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% if _sk == 'validity' and quote_section_on(doc, 'ic_show_validity') %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Validity</h3>
     {% if doc.ic_validity_text %}{{ doc.ic_validity_text | replace('\t', ' ') }}
     {% else %}<p>This quotation is valid for {{ doc.ic_validity_days or 90 }} days from the date of issuance unless otherwise specified.</p>{% endif %}
   </div>
-  {% endif %}
-  {% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Payment Terms</h3>
     {% if doc.ic_payment_terms %}<div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_payment_terms, 'Payment Terms') }}</div>
     {% else %}<p>As agreed with Instacertify.</p>{% endif %}
 """ + GST_PAYMENT_TERMS_NOTE_HTML + """
   </div>
-  {% endif %}
-  {% if _sk == 'banking' and quote_section_on(doc, 'ic_show_banking') %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% if _sk == 'banking' and quote_section_on(doc, 'ic_show_banking') %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Bank Details &amp; UPI Payment</h3>
 """ + BANK_UPI_PAYMENT_HTML + """
   </div>
-  {% endif %}
-  {% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Force Majeure</h3>
     {{ doc.ic_force_majeure or '' }}
   </div>
-  {% endif %}
-  {% endfor %}
-
-  {% if doc.items %}
-  <div class="ic-box">
+</td></tr>
+{% endif %}
+{% endfor %}
+{% if doc.items %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-box">
     <h3>Line Items</h3>
     <table class="ic-table">
       <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
@@ -876,19 +911,20 @@ QUOTATION_HTML = """
       </tbody>
     </table>
   </div>
-  {% endif %}
-
-  <div class="ic-sign">
+</td></tr>
+{% endif %}
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-sign">
     <p style="margin:0 0 8px;">We shall be pleased to proceed upon your written acceptance of this quotation.</p>
     <p style="margin:0 0 8px;">Yours faithfully,</p>
     <div style="margin-top:28px;"><b>For Instacertify Labs Private Limited</b></div>
   </div>
-
-  <div class="ic-footer">
+</td></tr>
+<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<div class="ic-footer">
     <div style="max-width:70%; color:#667;">Quotation {{ doc.name }} · Rev {{ doc.ic_revision_number or 0 }}</div>
   </div>
-</div>
-</div>
+</td></tr>
 """ + QUOTE_DOCUMENT_END_HTML + """
 """
 
@@ -1192,9 +1228,7 @@ TESTING_QUOTATION_HTML = """
 """ + QUOTE_EVEN_TYPE_CSS + """
 </style>
 """ + QUOTE_RUNNING_HEADER_HTML + QUOTE_RUNNING_FOOTER_HTML + """
-<div class="ic-print-body">
-<div class="tq">
-
+<tr class="ic-sec-row"><td class="ic-print-main tq">
 {%- set _party = doc.customer_name or doc.party_name or '' -%}
 {%- set _cur = doc.currency or 'INR' -%}
 {%- set _sym = '₹' if _cur == 'INR' else ('$' if _cur == 'USD' else ('€' if _cur == 'EUR' else ('£' if _cur == 'GBP' else _cur))) -%}
@@ -1209,17 +1243,19 @@ TESTING_QUOTATION_HTML = """
   </div>
   <p style="margin:0 0 8px;">Dear {{ _party or 'Sir or Madam' }},</p>
   <p style="margin:0 0 12px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
-
-    <div class="ic-keep"><table class="tq-grid">
+</td></tr>
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid">
     <tr>
       <td class="tq-label">{{ doc.ic_label_subject or 'Subject' }}</td>
       <td class="tq-value"><b>{{ doc.ic_subject or 'Testing' }}</b></td>
     </tr>
   </table></div>
-
-  {% for _sk in quote_section_order(doc) %}
-    {% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% for _sk in quote_section_order(doc) %}
+{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_about_testing or 'ABOUT' }}</td>
             <td class="tq-value">
@@ -1231,9 +1267,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'applicable_standards' and quote_section_on(doc, 'ic_show_applicable_standards') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'applicable_standards' and quote_section_on(doc, 'ic_show_applicable_standards') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_applicable_standards or 'Applicable Standards' }}</td>
             <td class="tq-value">
@@ -1250,9 +1288,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'validity' and quote_section_on(doc, 'ic_show_validity') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'validity' and quote_section_on(doc, 'ic_show_validity') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_validity or 'Validity' }}</td>
             <td class="tq-value">
@@ -1264,9 +1304,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'sample_required' and quote_section_on(doc, 'ic_show_sample_required') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'sample_required' and quote_section_on(doc, 'ic_show_sample_required') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_samples_requirements or 'Samples Requirements' }}</td>
             <td class="tq-value">
@@ -1291,25 +1333,31 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'documents_required' and quote_section_on(doc, 'ic_show_documents_required') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'documents_required' and quote_section_on(doc, 'ic_show_documents_required') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_documents_required or 'Documents Required' }}</td>
             <td class="tq-value">{{ doc.ic_documents_required or '' }}</td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'process' and quote_section_on(doc, 'ic_show_process') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'process' and quote_section_on(doc, 'ic_show_process') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_process or 'Process' }}</td>
             <td class="tq-value">{{ doc.ic_process_steps or '' }}</td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }}</td>
       </tr>
@@ -1419,9 +1467,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_deliverable or 'Deliverable' }}</td>
             <td class="tq-value">
@@ -1437,9 +1487,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'timelines' and quote_section_on(doc, 'ic_show_timelines') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'timelines' and quote_section_on(doc, 'ic_show_timelines') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_timeline or 'Timeline' }}</td>
             <td class="tq-value">
@@ -1451,9 +1503,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_payment_term or 'Payment Term' }}</td>
             <td class="tq-value">
@@ -1470,9 +1524,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'sample_handling' and quote_section_on(doc, 'ic_show_sample_handling') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'sample_handling' and quote_section_on(doc, 'ic_show_sample_handling') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_sample_handling or 'Sample handling & disposal policy' }}</td>
             <td class="tq-value">
@@ -1493,9 +1549,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'banking' and quote_section_on(doc, 'ic_show_banking') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'banking' and quote_section_on(doc, 'ic_show_banking') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_banking or 'Our Banking Details' }}</td>
             <td class="tq-value">
@@ -1503,9 +1561,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'cancellation' and quote_section_on(doc, 'ic_show_cancellation') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'cancellation' and quote_section_on(doc, 'ic_show_cancellation') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_cancellation or 'CANCELLATION AND REFUND POLICY' }}</td>
             <td class="tq-value">
@@ -1517,9 +1577,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_force_majeure or 'FORCE MAJEURE' }}</td>
             <td class="tq-value">
@@ -1531,9 +1593,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'confidentiality' and quote_section_on(doc, 'ic_show_confidentiality') %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'confidentiality' and quote_section_on(doc, 'ic_show_confidentiality') %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_confidentiality or 'CONFIDENTIALITY & DATA PROTECTION' }}</td>
             <td class="tq-value">
@@ -1545,9 +1609,11 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-    {% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') and (doc.ic_terms_and_conditions or doc.terms) %}
-    <div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+</td></tr>
+{% endif %}
+{% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') and (doc.ic_terms_and_conditions or doc.terms) %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
       <tr>
             <td class="tq-label">{{ doc.ic_label_terms or 'Terms and Conditions' }}</td>
             <td class="tq-value">
@@ -1559,17 +1625,17 @@ TESTING_QUOTATION_HTML = """
             </td>
           </tr>
     </table></div>
-    {% endif %}
-  {% endfor %}
-
-  <div class="tq-close">
+</td></tr>
+{% endif %}
+{% endfor %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="tq-close">
     <p>We shall be pleased to proceed upon your written acceptance of this quotation. Should you require any clarification, we remain at your disposal.</p>
     <p>Yours faithfully,</p>
     <div class="tq-stamp"><img src="{{ stamp }}" alt="Company Stamp"/></div>
     <div class="tq-sign">For Instacertify Labs Private Limited</div>
   </div>
-</div>
-</div>
+</td></tr>
 """ + QUOTE_DOCUMENT_END_HTML + """
 """
 
@@ -1611,9 +1677,7 @@ CONSULTING_QUOTATION_HTML = """
 """ + QUOTE_EVEN_TYPE_CSS + """
 </style>
 """ + QUOTE_RUNNING_HEADER_HTML + QUOTE_RUNNING_FOOTER_HTML + """
-<div class="ic-print-body">
-<div class="cq">
-
+<tr class="ic-sec-row"><td class="ic-print-main cq">
 {%- set _party = doc.customer_name or doc.party_name or '' -%}
 {%- set _cur = doc.currency or 'INR' -%}
 {%- set _sym = '₹' if _cur == 'INR' else ('$' if _cur == 'USD' else ('€' if _cur == 'EUR' else ('£' if _cur == 'GBP' else _cur))) -%}
@@ -1629,11 +1693,11 @@ CONSULTING_QUOTATION_HTML = """
   </div>
   <p style="margin:0 0 8px;">Dear {{ _party or 'Sir or Madam' }},</p>
   <p style="margin:0 0 12px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
-
-  <div class="cq-box">
-    {% for _sk in quote_section_order(doc) %}
-    {% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_about_service or doc.ic_scope_of_work) %}
-    <div class="cq-sec">
+</td></tr>
+{% for _sk in quote_section_order(doc) %}
+{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_about_service or doc.ic_scope_of_work) %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_about or 'About' }}</div>
       <div class="cq-body">
         {% if doc.ic_about_service %}{{ doc.ic_about_service }}{% endif %}
@@ -1643,10 +1707,11 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'applicable_standards' and quote_section_on(doc, 'ic_show_applicable_standards') and (doc.ic_standard_narrative or doc.ic_applicable_standard) %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'applicable_standards' and quote_section_on(doc, 'ic_show_applicable_standards') and (doc.ic_standard_narrative or doc.ic_applicable_standard) %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_standard or 'Standard Applicable' }}</div>
       <div class="cq-body">
         {% if doc.ic_standard_narrative %}
@@ -1656,24 +1721,27 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'process' and quote_section_on(doc, 'ic_show_process') and doc.ic_process_steps %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'process' and quote_section_on(doc, 'ic_show_process') and doc.ic_process_steps %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_process or 'Process' }}</div>
       <div class="cq-body">{{ doc.ic_process_steps }}</div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'validity' and quote_section_on(doc, 'ic_show_validity') and doc.ic_validity_text %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'validity' and quote_section_on(doc, 'ic_show_validity') and doc.ic_validity_text %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_validity or 'Validity' }}</div>
       <div class="cq-body">{{ doc.ic_validity_text }}</div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items or doc.ic_commercials_notes) %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items or doc.ic_commercials_notes) %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>
       <div class="cq-body">
         {% if doc.ic_applicable_standard %}
@@ -1775,10 +1843,11 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_payment_terms or 'Payment Terms' }}</div>
       <div class="cq-body">
         {% if doc.ic_payment_terms %}<div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_payment_terms, 'Payment Terms') }}</div>
@@ -1794,10 +1863,11 @@ CONSULTING_QUOTATION_HTML = """
 """ + GST_PAYMENT_TERMS_NOTE_HTML + """
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'timelines' and quote_section_on(doc, 'ic_show_timelines') and (doc.ic_timeline_details or doc.ic_estimated_timeline) %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'timelines' and quote_section_on(doc, 'ic_show_timelines') and (doc.ic_timeline_details or doc.ic_estimated_timeline) %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_timelines or 'Timeline' }}</div>
       <div class="cq-body">
         {% if doc.ic_timeline_details %}{{ doc.ic_timeline_details }}
@@ -1806,10 +1876,11 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'sample_required' and quote_section_on(doc, 'ic_show_sample_required') %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'sample_required' and quote_section_on(doc, 'ic_show_sample_required') %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_sample_required or 'Sample Required' }}</div>
       <div class="cq-body">
         {% if doc.ic_sample_required %}{{ doc.ic_sample_required }}
@@ -1818,33 +1889,37 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'documents_required' and quote_section_on(doc, 'ic_show_documents_required') and doc.ic_documents_required %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'documents_required' and quote_section_on(doc, 'ic_show_documents_required') and doc.ic_documents_required %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_documents_required or 'Documents Required' }}</div>
       <div class="cq-body">{{ doc.ic_documents_required }}</div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') and doc.ic_deliverables %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') and doc.ic_deliverables %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_deliverable or 'Deliverables' }}</div>
       <div class="cq-body">{{ doc.ic_deliverables | replace('\t', ' ') }}</div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'banking' and quote_section_on(doc, 'ic_show_banking') %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'banking' and quote_section_on(doc, 'ic_show_banking') %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_banking or 'Our Banking Details' }}</div>
       <div class="cq-body">
 """ + BANK_UPI_PAYMENT_HTML + """
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'cancellation' and quote_section_on(doc, 'ic_show_cancellation') %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'cancellation' and quote_section_on(doc, 'ic_show_cancellation') %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_cancellation or 'Cancellation & Refund Policy' }}</div>
       <div class="cq-body">
         {% if doc.ic_cancellation_policy %}{{ doc.ic_cancellation_policy | replace('\t', ' ') }}
@@ -1853,10 +1928,11 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_force_majeure or 'Force Majeure' }}</div>
       <div class="cq-body">
         {% if doc.ic_force_majeure %}{{ doc.ic_force_majeure | replace('\t', ' ') }}
@@ -1865,10 +1941,11 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-
-    {% if _sk == 'confidentiality' and quote_section_on(doc, 'ic_show_confidentiality') %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'confidentiality' and quote_section_on(doc, 'ic_show_confidentiality') %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_confidentiality or 'Confidentiality & Data Protection' }}</div>
       <div class="cq-body">
         {% if doc.ic_confidentiality %}{{ doc.ic_confidentiality | replace('\t', ' ') }}
@@ -1877,9 +1954,11 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-    {% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') and (doc.ic_terms_and_conditions or doc.terms) %}
-    <div class="cq-sec">
+</td></tr>
+{% endif %}
+{% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') and (doc.ic_terms_and_conditions or doc.terms) %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_terms or 'Terms and Conditions' }}</div>
       <div class="cq-body">
         {% if doc.ic_terms_and_conditions %}{{ doc.ic_terms_and_conditions | replace('	', ' ') }}
@@ -1887,18 +1966,17 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
       </div>
     </div>
-    {% endif %}
-    {% endfor %}
-  </div>
-
-  <div class="cq-close">
+</td></tr>
+{% endif %}
+{% endfor %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-close">
     <p>We shall be pleased to proceed upon your written acceptance of this quotation. Should you require any clarification, we remain at your disposal.</p>
     <p>Yours faithfully,</p>
     <div class="cq-stamp"><img src="{{ stamp }}" alt="Company Stamp"/></div>
     <div class="cq-sign">For Instacertify Labs Private Limited</div>
   </div>
-</div>
-</div>
+</td></tr>
 """ + QUOTE_DOCUMENT_END_HTML + """
 """
 
