@@ -11,6 +11,9 @@ from __future__ import annotations
 import base64
 import mimetypes
 import re
+import subprocess
+import tempfile
+import time
 from pathlib import Path
 
 import frappe
@@ -108,6 +111,83 @@ def even_print_margins(for_quote: bool = False) -> dict:
 	}
 
 
+def inline_local_stylesheets(html: str) -> str:
+	"""Swap local <link rel=stylesheet> tags for inline <style> so a file:// page keeps them."""
+	assets_root = Path(frappe.utils.get_bench_path()) / "sites" / "assets"
+
+	def repl(match: re.Match) -> str:
+		tag = match.group(0)
+		if "stylesheet" not in tag.lower():
+			return tag
+		href = re.search(r'href=["\']([^"\']+)["\']', tag)
+		url = (href.group(1) if href else "").split("?", 1)[0]
+		if "/assets/" not in url:
+			return tag
+		path = assets_root / url.split("/assets/", 1)[1]
+		if not path.is_file():
+			return tag
+		return "<style>" + path.read_text(encoding="utf-8", errors="ignore") + "</style>"
+
+	return re.sub(r"<link\b[^>]*>", repl, html, flags=re.I)
+
+
+def direct_chrome_pdf(html: str, timeout: int = 60) -> bytes | None:
+	"""Print the page with Chromium exactly as a browser would.
+
+	Frappe's Chrome pipeline replaces the CSS @page margins and, when it adds a
+	page-number footer, renders the body on a shorter page and shifts it. That
+	drops the quotation's tagline and page numbers, cuts off the repeating
+	letterhead, and breaks the keep-section-on-one-page layout.
+	"""
+	from frappe.utils.print_utils import find_or_download_chromium_executable
+
+	chromium = find_or_download_chromium_executable()
+	if not chromium:
+		return None
+
+	html = inline_local_stylesheets(html)
+	with tempfile.TemporaryDirectory(prefix="ic-quote-pdf-") as tmp:
+		src = Path(tmp) / "quote.html"
+		out = Path(tmp) / "quote.pdf"
+		src.write_text(html, encoding="utf-8")
+		proc = subprocess.Popen(
+			[
+				str(chromium),
+				"--headless",
+				"--disable-gpu",
+				"--no-sandbox",
+				"--disable-dev-shm-usage",
+				"--no-first-run",
+				"--no-pdf-header-footer",
+				f"--user-data-dir={Path(tmp) / 'profile'}",
+				f"--print-to-pdf={out}",
+				src.as_uri(),
+			],
+			stdout=subprocess.DEVNULL,
+			stderr=subprocess.DEVNULL,
+		)
+		# Some Chromium builds keep running after the PDF is written, so stop
+		# once the file is complete instead of waiting for the process to exit.
+		deadline = time.monotonic() + timeout
+		last_size = -1
+		try:
+			while time.monotonic() < deadline:
+				exited = proc.poll() is not None
+				size = out.stat().st_size if out.exists() else 0
+				if size and size == last_size and out.read_bytes()[-1024:].rstrip().endswith(b"%%EOF"):
+					break
+				if exited and not size:
+					return None
+				last_size = size
+				time.sleep(0.3)
+		finally:
+			if proc.poll() is None:
+				proc.kill()
+				proc.wait(timeout=10)
+		data = out.read_bytes() if out.exists() else b""
+	return data if data[:4] == b"%PDF" and data.rstrip().endswith(b"%%EOF") else None
+
+
 def make_pdf(html: str, options: dict | None = None, for_quote: bool = False) -> bytes:
 	"""Generate PDF bytes: try Chrome on the HTML, then inlined wkhtmltopdf."""
 	options = dict(options or {})
@@ -124,6 +204,14 @@ def make_pdf(html: str, options: dict | None = None, for_quote: bool = False) ->
 			f"<style>@page{{size:A4;margin:{page_margin}}}.print-format{{padding:0!important;margin:0!important}}</style>"
 			+ safe_html
 		)
+
+	if for_quote:
+		try:
+			pdf = direct_chrome_pdf(safe_html)
+			if pdf:
+				return pdf
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "Instacertify direct Chrome PDF")
 
 	try:
 		from frappe.utils.pdf import get_chrome_pdf
