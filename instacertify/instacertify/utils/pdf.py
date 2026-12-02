@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import base64
 import mimetypes
+import os
 import re
+import signal
 import subprocess
 import tempfile
 import time
@@ -146,7 +148,7 @@ def direct_chrome_pdf(html: str, timeout: int = 60) -> bytes | None:
 		return None
 
 	html = inline_local_stylesheets(html)
-	with tempfile.TemporaryDirectory(prefix="ic-quote-pdf-") as tmp:
+	with tempfile.TemporaryDirectory(prefix="ic-quote-pdf-", ignore_cleanup_errors=True) as tmp:
 		src = Path(tmp) / "quote.html"
 		out = Path(tmp) / "quote.pdf"
 		src.write_text(html, encoding="utf-8")
@@ -165,6 +167,7 @@ def direct_chrome_pdf(html: str, timeout: int = 60) -> bytes | None:
 			],
 			stdout=subprocess.DEVNULL,
 			stderr=subprocess.DEVNULL,
+			start_new_session=True,
 		)
 		# Some Chromium builds keep running after the PDF is written, so stop
 		# once the file is complete instead of waiting for the process to exit.
@@ -182,8 +185,14 @@ def direct_chrome_pdf(html: str, timeout: int = 60) -> bytes | None:
 				time.sleep(0.3)
 		finally:
 			if proc.poll() is None:
-				proc.kill()
-				proc.wait(timeout=10)
+				try:
+					os.killpg(proc.pid, signal.SIGKILL)
+				except OSError:
+					proc.kill()
+				try:
+					proc.wait(timeout=10)
+				except subprocess.TimeoutExpired:
+					pass
 		data = out.read_bytes() if out.exists() else b""
 	return data if data[:4] == b"%PDF" and data.rstrip().endswith(b"%%EOF") else None
 
