@@ -726,6 +726,7 @@ instacertify.install_chat_dock = function () {
 	}
 
 	function peek() {
+		if (document.hidden) return;
 		frappe.call({
 			method: "instacertify.chat.desk.peek",
 			callback(r) {
@@ -734,7 +735,10 @@ instacertify.install_chat_dock = function () {
 		});
 	}
 	peek();
-	state.timer = setInterval(peek, 12000);
+	state.timer = setInterval(peek, frappe.realtime ? 45000 : 25000);
+	document.addEventListener("visibilitychange", () => {
+		if (!document.hidden) peek();
+	});
 	if (frappe.realtime) {
 		if (frappe.realtime.doctype_subscribe) frappe.realtime.doctype_subscribe("Raven User");
 		frappe.realtime.on("raven:unread_channel_count_updated", (data) => {
@@ -2279,70 +2283,65 @@ instacertify.apply_favicon_brand_icons = function (root) {
 
 	function decorateAll() {
 		if (!window.frappe) return;
-		// Current page
 		if (frappe.container && frappe.container.page && frappe.container.page.page) {
 			decoratePage(frappe.container.page.page);
 		}
 		if (cur_page && cur_page.page) decoratePage(cur_page.page);
 		if (cur_frm && cur_frm.page) decoratePage(cur_frm.page);
 		if (window.cur_list && cur_list.page) decoratePage(cur_list.page);
-		// Global pass for list toolbars opened from home sidebar
 		stylePageIconGroup(null);
-		// Dialogs
-		$(".modal.show .btn, .modal.in .btn").each(function () {
+		$(".modal.show .btn:not(.ic-has-action-icon), .modal.in .btn:not(.ic-has-action-icon)").each(function () {
 			ensureIconOnButton($(this));
 		});
-		// List / report toolbars
-		$(".page-head .page-actions .btn, .standard-actions .btn").each(function () {
+		$(
+			".page-container:not(.hide) .page-head .page-actions .btn:not(.ic-has-action-icon), .page-container:not(.hide) .standard-actions .btn:not(.ic-has-action-icon)"
+		).each(function () {
 			ensureIconOnButton($(this));
 		});
-		$(".page-head .dropdown-menu a.dropdown-item, .page-head .dropdown-menu a.grey-link").each(
-			function () {
-				ensureIconOnMenuItem($(this));
-			}
-		);
+		$(
+			".page-container:not(.hide) .page-head .dropdown-menu a.dropdown-item:not(.ic-has-action-icon), .page-container:not(.hide) .page-head .dropdown-menu a.grey-link:not(.ic-has-action-icon)"
+		).each(function () {
+			ensureIconOnMenuItem($(this));
+		});
 	}
 
+	let _icDecorateRaf = 0;
 	let _icDecorateTimer = null;
 	const schedule = () => {
 		if (_icDecorateTimer) clearTimeout(_icDecorateTimer);
-		// Longer debounce — rapid MutationObserver bursts were causing icon fidget
-		_icDecorateTimer = setTimeout(decorateAll, 200);
+		_icDecorateTimer = setTimeout(() => {
+			_icDecorateTimer = null;
+			if (_icDecorateRaf) cancelAnimationFrame(_icDecorateRaf);
+			_icDecorateRaf = requestAnimationFrame(() => {
+				_icDecorateRaf = 0;
+				decorateAll();
+			});
+		}, 120);
 	};
 
 	function needsDecoration() {
-		const $head = $(".page-head:visible .page-icon-group, .page-container:not(.hide) .page-icon-group").first();
-		if ($head.length && $head.find(".icon-btn:not([data-ic-box]), button:not([data-ic-box])").length) {
-			return true;
-		}
-		const $actions = $(".page-head:visible .page-actions .btn:not(.ic-has-action-icon)").first();
-		return !!$actions.length;
+		const $head = $(".page-container:not(.hide) .page-head").first();
+		if (!$head.length) return false;
+		if ($head.find(".page-icon-group .icon-btn:not([data-ic-box])").length) return true;
+		return !!$head.find(".page-actions .btn:not(.ic-has-action-icon)").length;
 	}
 
 	$(document).on("page-change", () => {
-		// Only reset the active page toolbar — clearing every .btn site-wide
-		// forced re-injection and made icons jump on every route change.
-		const $active =
-			$(".page-container:not(.hide) .page-icon-group, .page-head:visible .page-icon-group").first();
+		const $active = $(".page-container:not(.hide) .page-icon-group").first();
 		if ($active.length) {
 			$active.removeData("ic-styled");
 			$active.find(".icon-btn, button").removeData("ic-box");
 		}
 		schedule();
 	});
-	// Do NOT schedule on every form-refresh — dropdown/selection changes fire
-	// form-refresh and were making toolbar icons fidget/jump. Only decorate when
-	// undecorated buttons actually appear.
 	$(document).on("form-refresh", () => {
 		if (needsDecoration()) schedule();
 	});
 	$(document).on("shown.bs.modal", schedule);
 	$(document).on("list_view_rendered", schedule);
 	$(document).ready(schedule);
-	setTimeout(schedule, 500);
-	setTimeout(schedule, 1500);
 
-	// Keep icons after Frappe rebuilds the toolbar (throttled — after_ajax fires often)
+	// Throttled toolbar check after AJAX — no global document.body MutationObserver
 	let _icAfterAjaxArmed = false;
 	if (frappe.after_ajax) {
 		frappe.after_ajax(() => {
@@ -2351,47 +2350,8 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			setTimeout(() => {
 				_icAfterAjaxArmed = false;
 				if (needsDecoration()) schedule();
-			}, 320);
+			}, 350);
 		});
-	}
-
-	// Watch page-head — only when new undecorated buttons appear (avoids bounce)
-	try {
-		if (window.MutationObserver) {
-			let _moBusy = false;
-			const mo = new MutationObserver((mutations) => {
-				if (_moBusy) return;
-				for (let i = 0; i < mutations.length; i++) {
-					const nodes = mutations[i].addedNodes;
-					if (!nodes || !nodes.length) continue;
-					for (let j = 0; j < nodes.length; j++) {
-						const n = nodes[j];
-						if (n.nodeType !== 1) continue;
-						const $n = $(n);
-						if (
-							$n.is(".btn, .icon-btn, .page-icon-group, .page-actions") ||
-							$n.find(
-								".page-head .btn:not(.ic-has-action-icon), .page-icon-group .icon-btn:not([data-ic-box]), .page-actions .btn:not(.ic-has-action-icon)"
-							).length
-						) {
-							_moBusy = true;
-							schedule();
-							setTimeout(() => {
-								_moBusy = false;
-							}, 200);
-							return;
-						}
-					}
-				}
-			});
-			const observeRoot =
-				document.querySelector(".main-section .container.page-body") ||
-				document.querySelector(".main-section") ||
-				document.body;
-			mo.observe(observeRoot, { childList: true, subtree: true });
-		}
-	} catch (e) {
-		/* ignore */
 	}
 })();
 
@@ -9643,12 +9603,25 @@ instacertify.open_quick_lead = function (opts) {
 				freeze_message: __("Saving lead…"),
 				callback(r) {
 					if (!r.message || !r.message.name) return;
-					d.hide();
-					frappe.show_alert({
-						message: __("Lead {0} saved", [r.message.name]),
-						indicator: "green",
-					});
-					if (opts.on_done) opts.on_done(r.message);
+					const finish = () => {
+						d.hide();
+						frappe.show_alert({
+							message: __("Lead {0} saved", [r.message.name]),
+							indicator: "green",
+						});
+						if (opts.on_done) opts.on_done(r.message);
+						if (opts.on_saved) opts.on_saved(r.message);
+					};
+					if (opts.default_stage && opts.default_stage !== "Lead") {
+						frappe.call({
+							method: "instacertify.crm.kanban.move_lead_stage",
+							args: { lead: r.message.name, stage: opts.default_stage },
+							callback: finish,
+							error: finish,
+						});
+					} else {
+						finish();
+					}
 				},
 			});
 		},
@@ -10648,7 +10621,7 @@ frappe.listview_settings["Project"] = {
 		return [__(stage || priority), colors[priority] || "blue", "status,=," + (doc.status || "")];
 	},
 	onload(listview) {
-		listview.page.add_inner_button(__("Tile Board"), () => {
+		listview.page.add_inner_button(__("Kanban Board"), () => {
 			frappe.set_route("project-board");
 		});
 		listview.page.add_inner_button(__("New Project"), () => {

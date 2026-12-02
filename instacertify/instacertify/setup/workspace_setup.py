@@ -23,6 +23,9 @@ def ensure_workspaces():
 	from instacertify.setup.navigation_icons import ensure_navigation_icons
 
 	ensure_navigation_icons()
+	from instacertify.crm.kanban import ensure_kanban_boards
+
+	ensure_kanban_boards()
 	# Programmatic workspaces have no JSON fixtures — clear module/app so
 	# frappe.model.sync.remove_orphan_entities does not delete them on migrate.
 	for ws_name in ("Instacertify Home", "HRMS & Expenses"):
@@ -171,9 +174,11 @@ def _ensure_instacertify_home_sidebar():
 	items.extend(
 		[
 			_sidebar_link("Leads", link_to="Lead", icon="users"),
+			_sidebar_link("CRM Pipeline", link_type="Page", link_to="crm-kanban", icon="kanban"),
 			_sidebar_link("Customers", link_to="Customer", icon="building"),
 			_sidebar_link("Quotations", link_to="Quotation", icon="file-text"),
 			_sidebar_link("Projects", link_to="Project", icon="briefcase"),
+			_sidebar_link("Project Kanban", link_type="Page", link_to="project-board", icon="columns-3"),
 			_sidebar_link(
 				"Testing & Samples",
 				link_type="Page",
@@ -412,19 +417,6 @@ def _ensure_home_html_block():
     </section>
   </div>
 
-  <div class="ic-section-label" id="ic-glance-label">At a glance</div>
-  <div class="ic-summary-grid" id="ic-summary-grid"></div>
-
-  <div class="ic-explore-panel" id="ic-explore-panel">
-    <div class="ic-explore-head">
-      <div>
-        <div class="ic-explore-title">Explore Instacertify</div>
-        <div class="ic-explore-sub" id="ic-explore-hint">Organised in tiles — tap any square to open</div>
-      </div>
-    </div>
-    <div class="ic-explore-grid" id="ic-explore-grid"></div>
-  </div>
-
   <div class="ic-lead-prompt-panel ic-lead-hub" id="ic-lead-hub">
     <div class="ic-lead-prompt-header">
       <div>
@@ -433,6 +425,7 @@ def _ensure_home_html_block():
       </div>
       <div class="ic-lead-hub-actions">
         <span class="ic-lead-hub-counts" id="ic-lead-hub-counts"></span>
+        <a class="ic-view-all" href="/app/crm-kanban">Open Kanban</a>
         <a class="ic-view-all" href="/app/lead">Open Leads</a>
       </div>
     </div>
@@ -450,8 +443,8 @@ def _ensure_home_html_block():
         <div class="ic-lead-prompt-title">Helpdesk</div>
         <div class="ic-lead-prompt-sub">Customer complaints · queries · open tickets</div>
       </div>
-      <div>
-        <a class="ic-view-all" href="/app/helpdesk-ticket/new" style="margin-right:12px;">Raise ticket</a>
+      <div class="ic-workdesk-actions">
+        <a class="ic-view-all" href="/app/helpdesk-ticket/new">Raise ticket</a>
         <a class="ic-view-all" href="/app/helpdesk-ticket">All tickets</a>
       </div>
     </div>
@@ -497,7 +490,7 @@ def _ensure_home_html_block():
 
   <div class="ic-project-section-head">
     <h3>Ongoing Projects</h3>
-    <a class="ic-view-all" href="/app/project-board">Open tile board</a>
+    <a class="ic-view-all" href="/app/project-board">Open Kanban</a>
   </div>
   <div class="ic-project-grid" id="ic-project-grid"></div>
 </div>
@@ -571,6 +564,7 @@ def _ensure_home_html_block():
     });
   }
   function refreshClock() {
+    if (document.hidden) return;
     const t = root_element.getElementById("ic-greet-title");
     const d = root_element.getElementById("ic-date");
     const tm = root_element.getElementById("ic-time");
@@ -579,7 +573,7 @@ def _ensure_home_html_block():
     if (tm) tm.textContent = moment().format("h:mm A");
   }
   refreshClock();
-  setInterval(refreshClock, 30000);
+  setInterval(refreshClock, 60000);
 
   // The "new" actions people use most, one click from Home. Only what this person may create.
   (function () {
@@ -587,11 +581,16 @@ def _ensure_home_html_block():
     if (!box) return;
     const actions = [["Lead", "New lead"], ["Quotation", "New quotation"], ["Project", "New project"], ["Task", "New task"]]
       .filter((a) => { try { return frappe.model.can_create(a[0]); } catch (e) { return false; } });
+    const kanbanBtn = canRead("Lead")
+      ? `<button type="button" class="ic-hero-btn" data-page="crm-kanban">CRM Kanban</button>`
+      : "";
     box.innerHTML = actions.map((a, i) =>
       `<button type="button" class="ic-hero-btn${i === 0 ? " primary" : ""}" data-doctype="${esc(a[0])}"><span aria-hidden="true">+</span> ${esc(a[1])}</button>`
-    ).join("");
+    ).join("") + kanbanBtn;
     box.querySelectorAll(".ic-hero-btn").forEach((btn) => {
       btn.onclick = function () {
+        const pg = btn.getAttribute("data-page");
+        if (pg) { frappe.set_route(pg); return; }
         const dt = btn.getAttribute("data-doctype");
         if (dt === "Lead" && window.instacertify && instacertify.open_quick_lead) {
           instacertify.open_quick_lead();
@@ -748,46 +747,19 @@ def _ensure_home_html_block():
     }
   }
 
-  frappe.call({
-    method: "instacertify.explore.dashboard.get_explore_prompts",
-    callback(r) {
-      const d = r.message || {};
-      const grid = root_element.getElementById("ic-explore-grid");
-      const hint = root_element.getElementById("ic-explore-hint");
-      if (hint && d.hint) hint.textContent = d.hint;
-      if (!grid) return;
-      const cards = d.cards || [];
-      if (!cards.length) {
-        grid.innerHTML = empty("No explore options available for your role.");
-        return;
+  // Explore tile grid removed from Home to avoid redundant cards (left sidebar already covers navigation).
+  if (root_element.getElementById("ic-explore-grid")) {
+    frappe.call({
+      method: "instacertify.explore.dashboard.get_explore_prompts",
+      callback(r) {
+        const d = r.message || {};
+        const grid = root_element.getElementById("ic-explore-grid");
+        if (!grid) return;
+        const cards = d.cards || [];
+        grid.innerHTML = cards.length ? cards.map((c, idx) => `<button type="button" class="ic-explore-card" data-idx="${idx}">${esc(c.title)}</button>`).join("") : "";
       }
-      grid.innerHTML = cards.map((c, idx) => {
-        const count = (c.count != null)
-          ? `<span class="ic-explore-count">${esc(c.count)}</span>`
-          : "";
-        const actionHint = c.action
-          ? `<span class="ic-explore-action">${c.action.indexOf("upload") === 0 ? "Upload" : (c.action === "new_expense" ? "File" : "Open")}</span>`
-          : "";
-        const iconName = (c.icon || "file").replace(/[^a-z0-9\-]/gi, "");
-        // Inline SVG — Custom HTML Blocks use shadow DOM so <use href="#icon-…"> cannot see desk sprites
-        const iconHtml = icInlineIcon(iconName);
-        return `<button type="button" class="ic-explore-card accent-${esc(c.accent || "teal")}" data-idx="${idx}" title="${esc(c.subtitle || "")}">
-          <div class="ic-explore-card-top">
-            <span class="ic-explore-icon" aria-hidden="true">${iconHtml}</span>
-            <span class="ic-explore-card-meta">${actionHint}${count}</span>
-          </div>
-          <div class="ic-explore-card-title">${esc(c.title)}</div>
-          <div class="ic-explore-card-sub">${esc(c.subtitle || "")}</div>
-        </button>`;
-      }).join("");
-      grid.querySelectorAll(".ic-explore-card").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const i = parseInt(btn.getAttribute("data-idx"), 10);
-          openExploreCard(cards[i]);
-        });
-      });
-    }
-  });
+    });
+  }
 
   function icInlineIcon(name) {
     try {
@@ -2006,29 +1978,20 @@ def _ensure_home_workspace():
 	content = [
 		{"id": "ic_home_block", "type": "custom_block", "data": {"custom_block_name": "Home Dashboard", "col": 12}},
 		{"id": "ic_crm_block", "type": "custom_block", "data": {"custom_block_name": "CRM Lead Tracker", "col": 12}},
-		# Sample location counts are not in the home block above.
-		{"id": "ic_samples_header", "type": "header", "data": {"text": "<span class=\"h5\">Sample Custody</span>", "col": 12}},
-		{"id": "nc_smp_transit_office", "type": "number_card", "data": {"number_card_name": "Samples Transit to Office", "col": 4}},
-		{"id": "nc_smp_office", "type": "number_card", "data": {"number_card_name": "Samples At Office", "col": 4}},
-		{"id": "nc_smp_transit_lab", "type": "number_card", "data": {"number_card_name": "Samples Transit to Lab", "col": 4}},
-		{"id": "nc_smp_lab", "type": "number_card", "data": {"number_card_name": "Samples At Laboratory", "col": 4}},
-		{"id": "nc_smp_storage", "type": "number_card", "data": {"number_card_name": "Samples In Storage", "col": 4}},
-		{"id": "nc_smp_discarded", "type": "number_card", "data": {"number_card_name": "Samples Discarded", "col": 4}},
 		{"id": "ic_charts_header", "type": "header", "data": {"text": "<span class=\"h5\">Insights</span>", "col": 12}},
-		# Lead charts already live in CRM Lead Tracker. These are the other counts.
+		# Streamlined workspace: avoid redundant sample custody number cards and overlapping charts.
 		{"id": "chart_quotes_status", "type": "chart", "data": {"chart_name": "Quotations by Status", "col": 6}},
 		{"id": "chart_projects_status", "type": "chart", "data": {"chart_name": "Projects by Status", "col": 6}},
-		{"id": "chart_projects_priority", "type": "chart", "data": {"chart_name": "Projects by Priority", "col": 6}},
-		{"id": "chart_samples_location", "type": "chart", "data": {"chart_name": "Samples by Location", "col": 6}},
 	]
 
 
 	shortcuts = [
 		{"label": "Leads", "link_to": "Lead", "type": "DocType", "doc_view": "List"},
+		{"label": "CRM Pipeline", "link_to": "crm-kanban", "type": "Page"},
 		{"label": "Customers", "link_to": "Customer", "type": "DocType", "doc_view": "List"},
 		{"label": "Quotations", "link_to": "Quotation", "type": "DocType", "doc_view": "List"},
 		{"label": "Projects", "link_to": "Project", "type": "DocType", "doc_view": "List"},
-		{"label": "Project Board", "link_to": "project-board", "type": "Page"},
+		{"label": "Project Kanban", "link_to": "project-board", "type": "Page"},
 		{"label": "Team Collaboration", "link_to": "team-collaboration", "type": "Page"},
 		{"label": "Team Calendar", "link_to": "Event", "type": "DocType", "doc_view": "Calendar"},
 		{"label": "Testing & Samples", "link_to": "testing-samples", "type": "Page"},
