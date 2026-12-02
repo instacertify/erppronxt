@@ -10,8 +10,18 @@ from frappe import _
 from frappe.utils import cint
 
 
-def ensure_service_quote_rules():
+_ENSURED_SITES: set[str] = set()
+
+
+def _site_key() -> str:
+	return getattr(getattr(frappe, "local", None), "site", None) or "__default__"
+
+
+def ensure_service_quote_rules(force: bool = False):
 	"""Property setters + masters so quotes need only Customer; services are non-stock."""
+	site = _site_key()
+	if not force and site in _ENSURED_SITES:
+		return
 	from instacertify.setup.naming_series import _upsert_property_setter
 
 	# Only Customer / party is mandatory on Quotation
@@ -126,6 +136,7 @@ def ensure_service_quote_rules():
 		pass
 
 	_ensure_generic_service_item()
+	_ENSURED_SITES.add(site)
 
 
 def _ensure_generic_service_item():

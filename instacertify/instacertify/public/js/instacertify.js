@@ -2727,6 +2727,154 @@ $(document).on("page-change", function () {
 });
 
 // Quotation form enhancements
+instacertify.resolve_quotation_print_format = function (frm) {
+	const t = (frm && frm.doc && frm.doc.ic_quotation_type) || "";
+	if (t === "Testing") return "Instacertify Testing Quotation";
+	if (t) return "Instacertify Consulting Quotation";
+	return (frm && frm.meta && frm.meta.default_print_format) || "Instacertify Quotation";
+};
+
+instacertify.ensure_quotation_saved = function (frm, next) {
+	if (!frm) return;
+	if (frm.is_new() || frm.is_dirty()) {
+		frm
+			.save()
+			.then(() => {
+				if (typeof next === "function") next();
+			})
+			.catch(() => {
+				frappe.msgprint(__("Please save the quotation first."));
+			});
+		return;
+	}
+	if (typeof next === "function") next();
+};
+
+instacertify.download_quotation_pdf_action = function (frm) {
+	instacertify.ensure_quotation_saved(frm, () => {
+		const fmt = instacertify.resolve_quotation_print_format(frm);
+		frappe.show_alert({ message: __("Preparing the PDF…"), indicator: "blue" });
+		const url = frappe.urllib.get_full_url(
+			"/api/method/instacertify.utils.pdf.download_quotation_pdf?" +
+				$.param({ name: frm.doc.name, print_format: fmt })
+		);
+		window.open(url, "_blank");
+	});
+};
+
+instacertify.view_quotation_portal_action = function (frm) {
+	instacertify.ensure_quotation_saved(frm, () => {
+		frappe.call({
+			method: "instacertify.quotation.events.get_customer_view_url",
+			args: { quotation: frm.doc.name },
+			callback(r) {
+				const url = ((r && r.message) || {}).url;
+				if (!url) {
+					frappe.msgprint(__("Could not open the customer view."));
+					return;
+				}
+				window.open(url, "_blank", "noopener");
+			},
+		});
+	});
+};
+
+instacertify.share_quotation_with_customer_action = function (frm) {
+	instacertify.ensure_quotation_saved(frm, () => {
+		frappe.call({
+			method: "instacertify.quotation.events.share_with_customer",
+			args: { quotation: frm.doc.name },
+			freeze: true,
+			freeze_message: __("Generating customer link…"),
+			callback(r) {
+				const m = (r && r.message) || {};
+				let url = (m.url || "").trim();
+				const token = (m.token || "").trim();
+				if (token) {
+					const origin =
+						(window.location && window.location.origin) ||
+						(frappe.urllib && frappe.urllib.get_base_url && frappe.urllib.get_base_url()) ||
+						"";
+					const safe = origin + "/ic-quotation/" + encodeURIComponent(token);
+					if (
+						!url ||
+						url === "undefined" ||
+						url.indexOf("/app/") >= 0 ||
+						url.indexOf("/desk/") >= 0 ||
+						url.indexOf("ic-quotation") < 0
+					) {
+						url = safe;
+					}
+				}
+				if (!url) {
+					frappe.msgprint({
+						title: __("Share link failed"),
+						indicator: "red",
+						message: __(
+							"No customer link was returned. Save the quotation, run site Migrate/Update, then try Share again."
+						),
+					});
+					return;
+				}
+				const customer = frm.doc.customer_name || frm.doc.party_name || "";
+				const waText = encodeURIComponent(
+					`Hello${customer ? " " + customer : ""},\nPlease review our quotation (${frm.doc.name}) here:\n${url}`
+				);
+				const waUrl = `https://wa.me/?text=${waText}`;
+				const d = new frappe.ui.Dialog({
+					title: __("Customer Share Link"),
+					fields: [
+						{
+							fieldtype: "HTML",
+							options: `
+								<p>${__("Customer can open this secure link to review, download PDF, approve, or request revisions:")}</p>
+								<div style="display:flex;gap:8px;align-items:center;margin:10px 0;">
+									<input type="text" class="form-control ic-share-url-input" readonly value="${frappe.utils.escape_html(url)}" />
+									<button type="button" class="btn btn-primary btn-sm ic-share-copy-btn">${__("Copy")}</button>
+								</div>
+								<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+									<a class="btn btn-default btn-sm" href="${frappe.utils.escape_html(url)}" target="_blank" rel="noopener">${__("Open Link")}</a>
+									<a class="btn btn-default btn-sm" href="${waUrl}" target="_blank" rel="noopener">${__("Share via WhatsApp")}</a>
+								</div>
+							`,
+						},
+					],
+				});
+				d.show();
+				d.$wrapper.find(".ic-share-copy-btn").on("click", () => {
+					if (navigator.clipboard && navigator.clipboard.writeText) {
+						navigator.clipboard.writeText(url).then(() => {
+							frappe.show_alert({ message: __("Link copied to clipboard"), indicator: "green" });
+						});
+					}
+				});
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(url).then(() => {
+						frappe.show_alert({ message: __("Link copied"), indicator: "green" });
+					}).catch(() => {});
+				}
+				frm.reload_doc();
+			},
+			error() {
+				frappe.msgprint({
+					title: __("Share failed"),
+					indicator: "red",
+					message: __(
+						"Could not generate the customer link. Save the quotation and try again. If it still fails, run Migrate/Update on the server."
+					),
+				});
+			},
+		});
+	});
+};
+
+instacertify.set_df_if_changed = function (frm, fieldname, prop, val) {
+	const field = frm && frm.fields_dict && frm.fields_dict[fieldname];
+	if (!field || !field.df) return;
+	if (field.df[prop] === val) return;
+	frm.set_df_property(fieldname, prop, val);
+};
+
 frappe.ui.form.on("Quotation", {
 	onload(frm) {
 		instacertify.ensure_party_address_contact_fields();
@@ -2778,121 +2926,21 @@ frappe.ui.form.on("Quotation", {
 				}, __("Links"));
 			}
 			frm.add_custom_button(__("Share with Customer"), () => {
-				const runShare = () => {
-					frappe.call({
-						method: "instacertify.quotation.events.share_with_customer",
-						args: { quotation: frm.doc.name },
-						freeze: true,
-						freeze_message: __("Generating customer link…"),
-						callback(r) {
-							const m = (r && r.message) || {};
-							let url = (m.url || "").trim();
-							const token = (m.token || "").trim();
-							// Prefer site origin + token so desk/app portal_base_url mistakes never break the link
-							if (token) {
-								const origin =
-									(window.location && window.location.origin) ||
-									(frappe.urllib && frappe.urllib.get_base_url && frappe.urllib.get_base_url()) ||
-									"";
-								const safe = origin + "/ic-quotation/" + encodeURIComponent(token);
-								if (
-									!url ||
-									url === "undefined" ||
-									url.indexOf("/app/") >= 0 ||
-									url.indexOf("/desk/") >= 0 ||
-									url.indexOf("ic-quotation") < 0
-								) {
-									url = safe;
-								}
-							}
-							if (!url) {
-								frappe.msgprint({
-									title: __("Share link failed"),
-									indicator: "red",
-									message: __(
-										"No customer link was returned. Save the quotation, run site Migrate/Update, then try Share again."
-									),
-								});
-								return;
-							}
-							frappe.msgprint({
-								title: __("Customer Share Link"),
-								message: `
-									<p>${__("Customer can open this link to read, download PDF, approve, or ask for revision:")}</p>
-									<p><a href="${frappe.utils.escape_html(url)}" target="_blank" rel="noopener">${frappe.utils.escape_html(url)}</a></p>
-									<p class="text-muted">${__("Copy and send this open link to the customer (email / WhatsApp).")}</p>
-								`,
-								indicator: "green",
-							});
-							if (navigator.clipboard && navigator.clipboard.writeText) {
-								navigator.clipboard.writeText(url).then(() => {
-									frappe.show_alert({ message: __("Link copied"), indicator: "green" });
-								}).catch(() => {});
-							}
-							frm.reload_doc();
-						},
-						error() {
-							frappe.msgprint({
-								title: __("Share failed"),
-								indicator: "red",
-								message: __(
-									"Could not generate the customer link. Save the quotation and try again. If it still fails, run Migrate/Update on the server."
-								),
-							});
-						},
-					});
-				};
-				// Persist line items first — portal reads saved DB rows only
-				if (frm.is_dirty()) {
-					frm.save().then(runShare).catch(() => {
-						frappe.msgprint(__("Save the quotation before sharing with the customer."));
-					});
-				} else {
-					runShare();
-				}
+				instacertify.share_quotation_with_customer_action(frm);
 			}, __("Actions"));
 			frm.add_custom_button(__("View quote"), () => {
-				if (frm.is_new()) {
-					frappe.msgprint(__("Save the quotation before opening the customer view."));
-					return;
-				}
-				frappe.call({
-					method: "instacertify.quotation.events.get_customer_view_url",
-					args: { quotation: frm.doc.name },
-					callback(r) {
-						const url = ((r && r.message) || {}).url;
-						if (!url) {
-							frappe.msgprint(__("Could not open the customer view."));
-							return;
-						}
-						window.open(url, "_blank", "noopener");
-					},
-				});
+				instacertify.view_quotation_portal_action(frm);
 			}, __("Actions"));
 
 			frm.add_custom_button(__("Print / PDF Options"), () => {
-				frappe.show_alert({ message: __("Opening the print view…"), indicator: "blue" });
-				frm.print_doc();
+				instacertify.ensure_quotation_saved(frm, () => {
+					frappe.show_alert({ message: __("Opening the print view…"), indicator: "blue" });
+					frm.print_doc();
+				});
 			}, __("Actions"));
 
 			frm.add_custom_button(__("Download PDF"), () => {
-				const fmt =
-					frm.meta.default_print_format
-					|| (frm.doc.ic_quotation_type === "Testing"
-						? "Instacertify Testing Quotation"
-						: frm.doc.ic_quotation_type
-							? "Instacertify Consulting Quotation"
-							: "Instacertify Quotation");
-				if (!frm.doc.name || String(frm.doc.name).indexOf("new-") === 0) {
-					frappe.msgprint(__("Save the quotation before downloading the PDF."));
-					return;
-				}
-				frappe.show_alert({ message: __("Preparing the PDF…"), indicator: "blue" });
-				const url = frappe.urllib.get_full_url(
-					"/api/method/instacertify.utils.pdf.download_quotation_pdf?" +
-						$.param({ name: frm.doc.name, print_format: fmt })
-				);
-				window.open(url, "_blank");
+				instacertify.download_quotation_pdf_action(frm);
 			}, __("Actions"));
 
 			frm.add_custom_button(__("Arrange Sections…"), () => {
@@ -3115,7 +3163,7 @@ frappe.ui.form.on("Quotation", {
 });
 
 instacertify.ensure_party_address_contact_fields = function () {
-	if (instacertify._party_fields_ensuring) return;
+	if (instacertify._party_fields_ready || instacertify._party_fields_ensuring) return;
 	instacertify._party_fields_ensuring = true;
 	frappe.call({
 		method: "instacertify.setup.contact_billing.ensure_party_fields",
@@ -3130,14 +3178,14 @@ instacertify.ensure_party_address_contact_fields = function () {
 };
 
 instacertify.apply_service_quote_mandatory = function (frm) {
-	// Service business: only Customer is mandatory — products/services are free text, not inventory
-	frm.set_df_property("party_name", "reqd", 1);
-	frm.set_df_property("quotation_to", "reqd", 0);
-	frm.set_df_property("ic_quotation_type", "reqd", 0);
-	frm.set_df_property("ic_quotation_template", "reqd", 0);
-	frm.set_df_property("ic_subject", "reqd", 0);
-	frm.set_df_property("order_type", "reqd", 0);
+	// Service business: only Customer is mandatory — idempotent checks avoid 35+ DOM re-renders per refresh
+	instacertify.set_df_if_changed(frm, "party_name", "reqd", 1);
 	[
+		"quotation_to",
+		"ic_quotation_type",
+		"ic_quotation_template",
+		"ic_subject",
+		"order_type",
 		"shipping_rule",
 		"taxes_and_charges",
 		"tax_category",
@@ -3164,9 +3212,7 @@ instacertify.apply_service_quote_mandatory = function (frm) {
 		"ic_payment_terms",
 		"ic_quote_number",
 		"naming_series",
-	].forEach((f) => {
-		if (frm.fields_dict[f]) frm.set_df_property(f, "reqd", 0);
-	});
+	].forEach((f) => instacertify.set_df_if_changed(frm, f, "reqd", 0));
 	if (frm.fields_dict.ic_quote_number) {
 		frm.set_df_property("ic_quote_number", "read_only", 1);
 		frm.set_df_property(
@@ -4492,8 +4538,7 @@ instacertify.unlock_quotation_content_fields = function (frm) {
 			return;
 		}
 		if (keep_read_only.has(fieldname)) return;
-		// Bank account Link stays choosable; do not treat as free-text banking details
-		frm.set_df_property(fieldname, "read_only", 0);
+		instacertify.set_df_if_changed(frm, fieldname, "read_only", 0);
 	});
 
 	[
@@ -4550,10 +4595,7 @@ instacertify.unlock_quotation_content_fields = function (frm) {
 		"ic_validity_days",
 		"ic_cost_items",
 		"ic_test_items",
-	].forEach((f) => {
-		if (!frm.fields_dict[f]) return;
-		frm.set_df_property(f, "read_only", 0);
-	});
+	].forEach((f) => instacertify.set_df_if_changed(frm, f, "read_only", 0));
 
 	// Content fields: label is body text only — print section bar is the heading (don't repeat)
 	const contentLabels = [
@@ -5216,18 +5258,24 @@ instacertify.refresh_quotation_cost_totals = function (frm) {
 		const keys = Object.keys(byCur);
 		if (keys.length > 1) {
 			const parts = keys.map((c) => `${c}: ${format_currency(byCur[c], c)}`);
-			frm.set_df_property(
+			instacertify.set_df_if_changed(
+				frm,
 				"ic_total_quoted_value",
 				"description",
 				__("Mixed currencies — Print totals by currency: {0}", [parts.join(" · ")])
 			);
 		} else {
-			frm.set_df_property(
+			instacertify.set_df_if_changed(
+				frm,
 				"ic_total_quoted_value",
 				"description",
 				__("Total Quoted Value (Final Costing). Do Not Sum / Custom text lines are excluded.")
 			);
 		}
+	}
+	frm._ic_totals_by_currency = byCur;
+	if (typeof instacertify.render_customer_currency_banner === "function") {
+		instacertify.render_customer_currency_banner(frm);
 	}
 };
 
@@ -5872,8 +5920,8 @@ instacertify.open_new_quotation_type_format_dialog = function (frm) {
 			{
 				fieldname: "skip_format",
 				fieldtype: "Check",
-				label: __("Continue without a library format (blank quote)"),
-				default: 1,
+				label: __("Start blank without a library format"),
+				default: 0,
 			},
 		],
 		primary_action_label: __("Start Quotation"),
@@ -5965,7 +6013,39 @@ instacertify.open_new_quotation_type_format_dialog = function (frm) {
 		});
 	}
 
+	instacertify._quote_formats_cache = instacertify._quote_formats_cache || {};
+	function render_formats(formats) {
+		format_map = {};
+		formats.forEach((f) => {
+			format_map[f.name] = f;
+		});
+		const $hint = d.$wrapper.find(".ic-new-quote-format-hint");
+		const $sel = d.fields_dict.ic_quotation_template.$input;
+		if ($sel && $sel.length) {
+			$sel.empty();
+			$hint.empty();
+			if (formats.length) {
+				$sel.append(`<option value="">${__("— Select a format (optional) —")}</option>`);
+				formats.forEach((f) => {
+					$sel.append(
+						`<option value="${frappe.utils.escape_html(f.name)}">${frappe.utils.escape_html(
+							f.label
+						)}</option>`
+					);
+				});
+			} else {
+				$sel.append(`<option value="">${__("No formats for this type — will start blank")}</option>`);
+			}
+		}
+		d.set_value("ic_quotation_template", "");
+	}
+
 	function load_formats(type) {
+		const cached = instacertify._quote_formats_cache[type];
+		if (cached && Date.now() - cached.ts < 60000) {
+			render_formats(cached.formats);
+			return;
+		}
 		const $hint = d.$wrapper.find(".ic-new-quote-format-hint");
 		$hint.text(__("Loading formats…"));
 		frappe.call({
@@ -5973,28 +6053,8 @@ instacertify.open_new_quotation_type_format_dialog = function (frm) {
 			args: { quotation_type: type },
 			callback(r) {
 				const formats = (r.message && r.message.formats) || [];
-				format_map = {};
-				formats.forEach((f) => {
-					format_map[f.name] = f;
-				});
-				const $sel = d.fields_dict.ic_quotation_template.$input;
-				if ($sel && $sel.length) {
-					$sel.empty();
-					$hint.empty();
-					if (formats.length) {
-						$sel.append(`<option value="">${__("— Select a format —")}</option>`);
-						formats.forEach((f) => {
-							$sel.append(
-								`<option value="${frappe.utils.escape_html(f.name)}">${frappe.utils.escape_html(
-									f.label
-								)}</option>`
-							);
-						});
-					} else {
-						$sel.append(`<option value="">${__("No formats for this type")}</option>`);
-					}
-				}
-				d.set_value("ic_quotation_template", "");
+				instacertify._quote_formats_cache[type] = { ts: Date.now(), formats };
+				render_formats(formats);
 			},
 		});
 	}
@@ -6008,6 +6068,9 @@ instacertify.open_new_quotation_type_format_dialog = function (frm) {
 
 	d.fields_dict.ic_quotation_template.df.onchange = () => {
 		const name = d.get_value("ic_quotation_template");
+		if (name && cint(d.get_value("skip_format"))) {
+			d.set_value("skip_format", 0);
+		}
 		const f = format_map[name];
 		const $hint = d.$wrapper.find(".ic-new-quote-format-hint");
 		if (f) {
@@ -6019,12 +6082,16 @@ instacertify.open_new_quotation_type_format_dialog = function (frm) {
 					(f.service_family ? ` · ${frappe.utils.escape_html(f.service_family)}` : "") +
 					(note ? `<div class="text-muted" style="margin-top:4px;">${note}</div>` : "")
 			);
+		} else {
+			$hint.empty();
 		}
 	};
 
 	d.fields_dict.skip_format.df.onchange = () => {
 		const skip = cint(d.get_value("skip_format"));
-		d.set_df_property("ic_quotation_template", "reqd", skip ? 0 : 1);
+		if (skip && d.get_value("ic_quotation_template")) {
+			d.set_value("ic_quotation_template", "");
+		}
 	};
 
 	d.show();
@@ -9136,47 +9203,97 @@ instacertify.render_customer_currency_banner = function (frm) {
 		cur === "INR" ? "₹" : cur === "USD" ? "$" : cur === "EUR" ? "€" : cur === "GBP" ? "£" : cur;
 	const mixed = instacertify.quote_has_mixed_currencies(frm);
 	const canChange = frm.doc.docstatus !== 1;
-	const sig = `${party}|${cur}|${mixed ? 1 : 0}|${canChange ? 1 : 0}`;
-	// Skip identical rewrites — HTML replace was causing layout fidget on every dropdown change
+	const wf = frm.doc.ic_workflow_status || "Draft";
+	const qtype = frm.doc.ic_quotation_type || __("Quotation");
+	const rev = cint(frm.doc.ic_revision_number);
+	const byCur = frm._ic_totals_by_currency || {};
+	const curKeys = Object.keys(byCur).filter((k) => flt(byCur[k]) > 0);
+	let totalText = "";
+	if (curKeys.length > 1) {
+		totalText = curKeys.map((c) => format_currency(byCur[c], c)).join(" + ");
+	} else if (curKeys.length === 1) {
+		totalText = format_currency(byCur[curKeys[0]], curKeys[0]);
+	} else {
+		const fallbackAmt = flt(frm.doc.ic_total_quoted_value || frm.doc.grand_total || 0);
+		totalText = format_currency(fallbackAmt, cur);
+	}
+	const isSaved = !frm.is_new();
+	const sig = `${party}|${cur}|${mixed ? 1 : 0}|${canChange ? 1 : 0}|${wf}|${qtype}|${rev}|${totalText}|${isSaved ? 1 : 0}`;
 	if (wrap.data("ic-banner-sig") === sig) return;
 	wrap.data("ic-banner-sig", sig);
+
+	const tone =
+		wf === "Accepted"
+			? "is-green"
+			: wf === "Rejected / Lost"
+				? "is-red"
+				: wf === "Changes Requested"
+					? "is-amber"
+					: wf === "Shared with Customer"
+						? "is-blue"
+						: "";
+
 	wrap.html(`
-		<div class="ic-customer-currency-banner" style="
-			display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;
-			padding:12px 14px;margin:6px 0 12px;
-			border:1px solid var(--ic-line,#E7EBF2);
-			background:var(--ic-card,#fff);
-			border-radius:12px;font-size:13px;line-height:1.4;
-			min-height:0;box-sizing:border-box;">
-			<div><span style="color:var(--ic-text-2,#64748B);font-size:12px;">${__("Customer")}</span><br/>
-				<b style="font-size:15px;color:var(--ic-text,#202938);">${frappe.utils.escape_html(party)}</b></div>
-			<div><span style="color:var(--ic-text-2,#64748B);font-size:12px;">${__("Primary currency")}</span><br/>
-				<b style="font-size:15px;color:var(--ic-text,#202938);font-variant-numeric:tabular-nums;">${frappe.utils.escape_html(symbol)} ${frappe.utils.escape_html(cur)}</b>${
-					mixed
-						? `<span class="text-muted" style="margin-left:8px;font-size:12px;">${__("Each line can use its own currency")}</span>`
+		<div class="ic-quote-cmd-bar">
+			<div class="ic-quote-cmd-metrics">
+				<div class="ic-quote-cmd-item">
+					<span class="ic-quote-cmd-label">${__("Customer")}</span>
+					<span class="ic-quote-cmd-val">${frappe.utils.escape_html(party)}</span>
+				</div>
+				<div class="ic-quote-cmd-item">
+					<span class="ic-quote-cmd-label">${__("Type & Stage")}</span>
+					<span class="ic-quote-cmd-val">
+						${frappe.utils.escape_html(qtype)}${rev ? ` · Rev ${rev}` : ""}
+						<span class="ic-quote-wf-pill ${tone}">${frappe.utils.escape_html(wf)}</span>
+					</span>
+				</div>
+				<div class="ic-quote-cmd-item">
+					<span class="ic-quote-cmd-label">${__("Primary Currency")}</span>
+					<span class="ic-quote-cmd-val ic-quote-num">
+						${frappe.utils.escape_html(symbol)} ${frappe.utils.escape_html(cur)}
+						${canChange ? `<button type="button" class="ic-quote-inline-link ic-change-primary-currency">${__("Change")}</button>` : ""}
+					</span>
+				</div>
+				<div class="ic-quote-cmd-item">
+					<span class="ic-quote-cmd-label">${__("Quoted Total")}${mixed ? ` (${__("Multi-currency")})` : ""}</span>
+					<span class="ic-quote-cmd-val ic-quote-total-val ic-quote-num">${frappe.utils.escape_html(totalText)}</span>
+				</div>
+			</div>
+			<div class="ic-quote-cmd-actions">
+				<button type="button" class="btn btn-default btn-sm ic-qcmd-sections">${__("Sections")}</button>
+				${
+					isSaved
+						? `
+							<button type="button" class="btn btn-default btn-sm ic-qcmd-preview">${__("Preview")}</button>
+							<button type="button" class="btn btn-default btn-sm ic-qcmd-pdf">${__("PDF")}</button>
+							<button type="button" class="btn btn-primary btn-sm ic-qcmd-share">${__("Share Link")}</button>
+						`
 						: ""
-				}</div>
-			${
-				canChange
-					? `<div style="margin-left:auto;">
-						<button type="button" class="btn btn-primary btn-sm ic-change-primary-currency">
-							${__("Change primary currency")}
-						</button>
-					</div>`
-					: ""
-			}
+				}
+			</div>
 		</div>
 	`);
 	wrap.find(".ic-change-primary-currency").off("click.icCur").on("click.icCur", () => {
 		instacertify.open_change_currency(frm, { fieldname: "currency" });
 	});
-	if (frm.fields_dict.currency) {
-		frm.set_df_property(
-			"currency",
-			"description",
-			__("Primary currency for this quotation — change anytime while creating or editing.")
-		);
-	}
+	wrap.find(".ic-qcmd-sections").off("click.icSec").on("click.icSec", () => {
+		instacertify.open_arrange_quotation_sections_dialog(frm);
+	});
+	wrap.find(".ic-qcmd-preview").off("click.icPrev").on("click.icPrev", () => {
+		instacertify.view_quotation_portal_action(frm);
+	});
+	wrap.find(".ic-qcmd-pdf").off("click.icPdf").on("click.icPdf", () => {
+		instacertify.download_quotation_pdf_action(frm);
+	});
+	wrap.find(".ic-qcmd-share").off("click.icShare").on("click.icShare", () => {
+		instacertify.share_quotation_with_customer_action(frm);
+	});
+	instacertify.set_df_if_changed(
+		frm,
+		"currency",
+		"description",
+		__("Primary currency for this quotation — change anytime while creating or editing.")
+	);
 };
 
 instacertify.quote_has_mixed_currencies = function (frm) {

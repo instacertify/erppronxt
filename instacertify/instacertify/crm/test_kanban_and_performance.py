@@ -263,6 +263,41 @@ class TestKanbanAndPerformance(unittest.TestCase):
 		self.assertIn('link_to="crm-kanban"', ws_py)
 		self.assertIn('link_to="project-board"', ws_py)
 
+	def test_quotation_experience_bugs_fixed_and_optimized(self):
+		root = pathlib.Path(__file__).resolve().parents[1]
+		ic_js = (root / "public/js/instacertify.js").read_text(encoding="utf-8")
+		portal_py = (root / "www/ic_quotation.py").read_text(encoding="utf-8")
+		portal_html = (root / "www/ic_quotation.html").read_text(encoding="utf-8")
+		gst_py = (root / "setup/gst.py").read_text(encoding="utf-8")
+		svc_py = (root / "setup/service_quote.py").read_text(encoding="utf-8")
+		cb_py = (root / "setup/contact_billing.py").read_text(encoding="utf-8")
+
+		# Per-site caching prevents ~150+ wasted schema/property-setter queries on every Quotation save
+		self.assertIn("_ENSURED_SITES", gst_py)
+		self.assertIn("_ENSURED_SITES", svc_py)
+		self.assertIn("_ENSURED_SITES", cb_py)
+
+		# Frontend party field helper short-circuits once ready
+		self.assertIn("if (instacertify._party_fields_ready || instacertify._party_fields_ensuring) return;", ic_js)
+
+		# New Quotation modal no longer throws away selected library templates
+		self.assertIn('label: __("Start blank without a library format")', ic_js)
+		self.assertIn('d.set_value("skip_format", 0);', ic_js)
+		self.assertIn("instacertify._quote_formats_cache", ic_js)
+
+		# Print format resolves Testing/Consulting before default_print_format & auto-saves dirty quotes
+		self.assertIn("instacertify.resolve_quotation_print_format", ic_js)
+		self.assertIn("instacertify.ensure_quotation_saved", ic_js)
+		self.assertIn("ic-quote-cmd-bar", ic_js)
+		self.assertIn("Share via WhatsApp", ic_js)
+
+		# Customer portal handles multi-currency, charges_display, exclude_from_total, bank/UPI & double-submit
+		self.assertIn('"charges_display": charges_display', portal_py)
+		self.assertIn('"exclude_from_total": exclude', portal_py)
+		self.assertIn("function paymentBankBlock(pay)", portal_html)
+		self.assertIn("function formatByCurrency(totalsMap)", portal_html)
+		self.assertIn("btn.disabled = true;", portal_html)
+
 
 if __name__ == "__main__":
 	unittest.main()

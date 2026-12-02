@@ -186,6 +186,16 @@ frappe.pages["crm-kanban"].on_page_load = function (wrapper) {
 			}
 		}
 
+		const hiddenCount = state.showAllStages ? 0 : Math.max(0, cards.length - shownCount);
+		const $scopeBtn = $root.find("#ic-kb-stage-scope");
+		$scopeBtn.text(
+			state.showAllStages
+				? __("All {0} stages", [state.stages.length])
+				: hiddenCount
+					? __("Core 6 stages (+{0})", [hiddenCount])
+					: __("Core 6 stages")
+		);
+
 		const dueCount = cards.filter((c) => c.due_state === "overdue" || c.due_state === "today").length;
 		summaryEl.innerHTML = `<strong>${shownCount}</strong> ${__("leads across")} <strong>${stages.length}</strong> ${__("stages")}${
 			dueCount ? ` · <span class="ic-kb-summary-due">${dueCount} ${__("follow-ups due")}</span>` : ""
@@ -527,7 +537,7 @@ frappe.pages["crm-kanban"].on_page_load = function (wrapper) {
 	$root.find("#ic-kb-new-lead").on("click", () => openQuickAdd("Lead"));
 
 	// Keyboard shortcuts (/ focuses search, Escape closes drawer)
-	$(document).on("keydown.icCrmKanban", (e) => {
+	$(document).off("keydown.icCrmKanban").on("keydown.icCrmKanban", (e) => {
 		if (!page.wrapper.is(":visible")) return;
 		if (e.key === "Escape" && state.selectedCard) {
 			closeDrawer();
