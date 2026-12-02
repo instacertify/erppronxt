@@ -226,8 +226,8 @@ mark, .highlight, .search-highlight, .frappe-list .highlight, .ql-editor mark, s
   color: #c44710 !important;
 }
 .modal .btn-primary, .page-actions .btn-primary, .standard-actions .btn-primary {
-  background: #065175 !important;
-  border-color: #065175 !important;
+  background: var(--ic-action, #315CF5) !important;
+  border-color: var(--ic-action, #315CF5) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -2247,18 +2247,12 @@ instacertify.apply_favicon_brand_icons = function (root) {
 				stylePageIconGroup(page);
 			}
 			// Form custom groups (Library / Actions / Test on Quotation Template, etc.)
+			// Do not strip border/background inline — let ic_design_system.css keep
+			// every page-header button uniformly boxed and vertically aligned.
 			(page.page_actions || $()).find(".inner-group-button > .btn, .custom-actions .btn, .actions-btn-group .btn").each(
 				function () {
 					const $b = $(this);
 					if ($b.hasClass("btn-primary") || $b.hasClass("btn-warning") || $b.hasClass("btn-danger")) return;
-					$b.css({
-						color: "#033447",
-						border: "none",
-						boxShadow: "none",
-						background: "transparent",
-						opacity: 1,
-						visibility: "visible",
-					});
 					ensureIconOnButton($b);
 				}
 			);
@@ -2942,9 +2936,6 @@ frappe.ui.form.on("Quotation", {
 			}, __("Actions"));
 
 			frm.add_custom_button(__("Arrange Sections…"), () => {
-				instacertify.open_arrange_quotation_sections_dialog(frm);
-			}, __("Print Sections"));
-			frm.add_custom_button(__("Choose Sections on Print…"), () => {
 				instacertify.open_arrange_quotation_sections_dialog(frm);
 			}, __("Print Sections"));
 			frm.add_custom_button(__("Show All Print Sections"), () => {
@@ -6096,9 +6087,6 @@ frappe.listview_settings["Quotation"] = frappe.listview_settings["Quotation"] ||
 		listview.page.set_primary_action(__("New Quotation"), () => {
 			instacertify.start_new_quotation();
 		});
-		listview.page.add_inner_button(__("New (type & format)"), () => {
-			instacertify.start_new_quotation();
-		});
 		instacertify.add_list_excel_button(listview);
 	};
 })();
@@ -6140,14 +6128,11 @@ frappe.ui.form.on("Customer", {
 		if (frm.fields_dict.ic_customer_password) {
 			frm.set_df_property("ic_customer_password", "label", __("Password"));
 		}
-		if (!frm.__ic_login_btn) {
-			frm.__ic_login_btn = 1;
-			frm.add_custom_button(__("Login Credentials"), () => {
-				frm.scroll_to_field(
-					frm.fields_dict.ic_website_link ? "ic_website_link" : "ic_section_login"
-				);
-			});
-		}
+		frm.add_custom_button(__("Login Credentials"), () => {
+			frm.scroll_to_field(
+				frm.fields_dict.ic_website_link ? "ic_website_link" : "ic_section_login"
+			);
+		});
 		if (!frm.doc.name || frm.is_new()) return;
 		if (frm.fields_dict.ic_section_files) {
 			frm.set_df_property("ic_section_files", "label", __("Customer Data Drive"));
@@ -6158,35 +6143,32 @@ frappe.ui.form.on("Customer", {
 			contact_person: frm.doc.customer_name,
 			channel: "Internal",
 		});
-		if (!frm.__ic_drive_btn) {
-			frm.__ic_drive_btn = 1;
-			frm.add_custom_button(__("Open Data Drive"), () => {
-				frm.scroll_to_field("ic_customer_files_html");
+		frm.add_custom_button(__("Open Data Drive"), () => {
+			frm.scroll_to_field("ic_customer_files_html");
+		});
+		frm.add_custom_button(__("Testing & Samples"), () => {
+			frappe.route_options = { customer: frm.doc.name };
+			frappe.set_route("testing-samples");
+		});
+		frm.add_custom_button(__("Sync Team Access"), () => {
+			frappe.call({
+				method: "instacertify.crm.customer_permissions.sync_customer_team",
+				args: { customer: frm.doc.name },
+				freeze: true,
+				callback(r) {
+					frm.reload_doc();
+					const users = (r.message && r.message.users) || [];
+					frappe.msgprint({
+						title: __("Customer Team Access"),
+						message: __(
+							"Team members who can see all Customer Data: {0}",
+							[users.join(", ") || __("none")]
+						),
+						indicator: "green",
+					});
+				},
 			});
-			frm.add_custom_button(__("Testing & Samples"), () => {
-				frappe.route_options = { customer: frm.doc.name };
-				frappe.set_route("testing-samples");
-			});
-			frm.add_custom_button(__("Sync Team Access"), () => {
-				frappe.call({
-					method: "instacertify.crm.customer_permissions.sync_customer_team",
-					args: { customer: frm.doc.name },
-					freeze: true,
-					callback(r) {
-						frm.reload_doc();
-						const users = (r.message && r.message.users) || [];
-						frappe.msgprint({
-							title: __("Customer Team Access"),
-							message: __(
-								"Team members who can see all Customer Data: {0}",
-								[users.join(", ") || __("none")]
-							),
-							indicator: "green",
-						});
-					},
-				});
-			});
-		}
+		});
 	},
 });
 
@@ -8995,8 +8977,7 @@ frappe.ui.form.on("Customer", {
 			frm.set_df_property("ic_state", "label", __("State"));
 			frm.set_df_property("ic_state", "description", __("Choose the state from the list."));
 		}
-		if (!frm.__ic_country_btn && frm.fields_dict.ic_country) {
-			frm.__ic_country_btn = 1;
+		if (frm.fields_dict.ic_country) {
 			frm.add_custom_button(__("Country & Currency"), () => {
 				frm.scroll_to_field("ic_country");
 			});
@@ -10039,12 +10020,16 @@ instacertify.paint_lead_activity = function (frm) {
 		setFlag("ic_pipeline_stage", this.getAttribute("data-state"));
 	});
 	board.find(".ic-call-plus").on("click", () => {
-		setFlag("ic_call_count", calls + 1);
+		const liveCalls = Math.max(0, cint(frm.doc.ic_call_count));
+		setFlag("ic_call_count", liveCalls + 1);
 		if (frm.fields_dict.ic_last_contacted && !frm.doc.ic_last_contacted) {
 			frm.set_value("ic_last_contacted", frappe.datetime.get_today());
 		}
 	});
-	board.find(".ic-call-minus").on("click", () => setFlag("ic_call_count", Math.max(calls - 1, 0)));
+	board.find(".ic-call-minus").on("click", () => {
+		const liveCalls = Math.max(0, cint(frm.doc.ic_call_count));
+		setFlag("ic_call_count", Math.max(liveCalls - 1, 0));
+	});
 	board.find(".ic-yesno-chip").on("click", function () {
 		const field = this.getAttribute("data-flag");
 		setFlag(field, cint(frm.doc[field]) === 1 ? 0 : 1);
@@ -10350,7 +10335,7 @@ frappe.ui.form.on("Lead", {
 				instacertify.go_home();
 			}, __("View"));
 			frm.add_custom_button(__("Lead Reminders"), () => {
-				instacertify.go_home();
+				frappe.set_route("lead-reminders");
 			}, __("View"));
 		}
 	},
@@ -11066,10 +11051,6 @@ instacertify.show_testing_request_sample_qr_dialog = function (payload) {
 };
 
 frappe.ui.form.on("IC Sample Tracking", {
-	refresh(frm) {
-		frm._ic_actions_save_added = false;
-		instacertify.ensure_form_save_button(frm);
-	},
 	status(frm) {
 		const map = {
 			"Sample Awaited": "With Customer",
@@ -11115,6 +11096,8 @@ frappe.ui.form.on("IC Sample Tracking", {
 		}
 	},
 	refresh(frm) {
+		frm._ic_actions_save_added = false;
+		instacertify.ensure_form_save_button(frm);
 		if (!frm.is_new()) {
 			instacertify.render_sample_sticker_preview(frm);
 			if (frm.doc.testing_request) {

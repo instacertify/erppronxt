@@ -1646,3 +1646,391 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
   border-radius: 6px;
   padding: 8px 10px;
 }
+
+/* ==========================================================================
+   Unified CRM & Desk Button Alignment
+   Keeps every toolbar button, dropdown trigger, filter control, modal action,
+   Lead activity chip, Quick Lead adder, and Lead Reminders CTA aligned on one
+   baseline with uniform height and spacing across Chrome and Microsoft Edge.
+   ========================================================================== */
+
+.page-head .page-actions,
+.page-head .page-actions .custom-actions,
+.page-head .page-actions .standard-actions,
+.page-head .page-actions .actions-btn-group,
+.page-head .page-actions .menu-btn-group,
+.page-head .page-actions .inner-group-button,
+.page-head .page-actions .ic-more-actions,
+.page-head .page-actions .page-icon-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+.page-head .page-actions .inner-group-button,
+.page-head .page-actions .actions-btn-group,
+.page-head .page-actions .menu-btn-group,
+.page-head .page-actions .ic-more-actions {
+  gap: 0;
+  margin: 0 !important;
+}
+
+.page-head .page-actions .btn,
+.page-head .custom-actions .btn,
+.page-head .standard-actions .btn,
+.page-head .inner-group-button > .btn,
+.page-head .actions-btn-group > .btn,
+.page-head .ic-more-actions > .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 13px !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+
+.page-head .page-actions .inner-group-button > .btn-default,
+.page-head .page-actions .custom-actions > .btn-default,
+.page-head .page-actions .actions-btn-group > .btn-default,
+.page-head .page-actions .ic-more-actions > .btn-default {
+  background: var(--ic-surface, #ffffff) !important;
+  border: 1px solid var(--ic-line-strong, #cbd5e1) !important;
+  color: var(--ic-ink, #1e293b) !important;
+  -webkit-text-fill-color: var(--ic-ink, #1e293b) !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+.page-head .page-actions .inner-group-button > .btn-default:hover,
+.page-head .page-actions .custom-actions > .btn-default:hover,
+.page-head .page-actions .actions-btn-group > .btn-default:hover,
+.page-head .page-actions .ic-more-actions > .btn-default:hover {
+  background: var(--ic-surface-subtle, #f8fafc) !important;
+  border-color: var(--ic-action, #315cf5) !important;
+  color: var(--ic-action, #315cf5) !important;
+  -webkit-text-fill-color: var(--ic-action, #315cf5) !important;
+}
+
+.page-head .page-icon-group .btn,
+.page-head .page-icon-group .icon-btn,
+.page-head .menu-btn-group > .btn {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.btn .ic-action-icon,
+.btn .ic-action-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+
+.btn .ic-action-icon {
+  flex: 0 0 auto;
+}
+
+.btn .ic-action-icon svg,
+.btn > svg.icon,
+.btn > svg.es-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* List filter bar controls stay vertically centered on one row */
+.page-form .filter-selector,
+.page-form .sort-selector,
+.page-form .filter-button,
+.page-form .sort-selector .btn,
+.page-form .ic-more-filters,
+.page-form .ic-list-cat-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  min-height: 34px !important;
+  height: 34px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+
+/* Modal footers and button bars */
+.modal-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-wrap: wrap;
+}
+
+.modal-footer .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Lead form: activity bar & unhidden remarks span full width inside flex capture section */
+[data-page-route="Form/Lead"] .ic-lead-activity,
+[data-page-route="Form/Lead"] [data-fieldname="ic_section_capture"] .ic-lead-activity,
+[data-page-route="Form/Lead"] [data-fieldname="ic_section_capture"] [data-fieldname="ic_remarks"] {
+  flex: 1 0 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lead-activity .ic-state-chip,
+.ic-lead-activity .ic-yesno-chip,
+.ic-lead-activity .ic-activity-count,
+.ic-lead-activity .ic-activity-count button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 30px !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lead-activity .ic-activity-count {
+  padding: 2px 6px !important;
+  gap: 6px !important;
+}
+
+.ic-lead-activity .ic-activity-count button {
+  width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+}
+
+.ic-website-query .ic-edit-query,
+.ic-lead-add-box .ic-lead-add-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 30px !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+/* Quick Lead modal: inline "Add a new one…" input + Add button alignment */
+.ic-choice-adder {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ic-choice-adder input[type="text"],
+.ic-choice-adder input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--ic-line-strong, #cbd5e1) !important;
+  border-radius: 8px !important;
+  background: var(--ic-surface, #ffffff) !important;
+  color: var(--ic-ink, #0f172a) !important;
+  font-size: 13px !important;
+  box-sizing: border-box !important;
+}
+
+.ic-choice-adder .ic-choice-add {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--ic-action, #315cf5) !important;
+  background: var(--ic-action, #315cf5) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.ic-choice-adder .ic-choice-add:hover {
+  background: var(--ic-action-hover, #254be0) !important;
+  border-color: var(--ic-action-hover, #254be0) !important;
+}
+
+.ic-need-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ic-need-colors {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px;
+}
+
+/* Lead Reminders page: unified button alignment & theme (overrides legacy orange btn) */
+.ic-lr-hero-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.ic-lr-hero-actions .ic-lr-counts {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn,
+.ic-lr-hero-actions a.ic-lr-btn,
+.ic-lr-hero-actions button.ic-lr-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-primary {
+  background: var(--ic-action, #315cf5) !important;
+  border: 1px solid var(--ic-action, #315cf5) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-primary:hover {
+  background: var(--ic-action-hover, #254be0) !important;
+  border-color: var(--ic-action-hover, #254be0) !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-default {
+  background: var(--ic-surface, #ffffff) !important;
+  border: 1px solid var(--ic-line-strong, #cbd5e1) !important;
+  color: var(--ic-ink, #0f172a) !important;
+  -webkit-text-fill-color: var(--ic-ink, #0f172a) !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-default:hover {
+  background: var(--ic-surface-subtle, #f8fafc) !important;
+  border-color: var(--ic-action, #315cf5) !important;
+  color: var(--ic-action, #315cf5) !important;
+  -webkit-text-fill-color: var(--ic-action, #315cf5) !important;
+}
+
+.ic-lr-filters {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.ic-lr-filters .ic-lr-filter {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lr-row-actions .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+
+/* CRM Home & Dashboard action groups */
+.ic-hero-actions,
+.ic-lead-hub-actions,
+.ic-crm-tracker-head,
+.ic-workdesk-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.ic-hero-actions .btn,
+.ic-lead-hub-actions .btn,
+.ic-crm-tracker-head .btn,
+.ic-workdesk-head .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+/* Quotation Print Sections board button & row vertical centering */
+#page-Quotation .ic-sec-row,
+#page-IC-Quotation-Template .ic-sec-row {
+  align-items: center !important;
+}
+
+#page-Quotation .ic-sec-row .ic-monday-chip,
+#page-IC-Quotation-Template .ic-sec-row .ic-monday-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 32px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+

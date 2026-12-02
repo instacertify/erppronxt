@@ -37,12 +37,12 @@ frappe.pages["lead-reminders"].on_page_load = function (wrapper) {
 					<button type="button" class="btn btn-default btn-sm ic-lr-btn" id="ic-lr-refresh">
 						${__("Refresh")}
 					</button>
-					<a class="btn btn-primary btn-sm ic-lr-btn" href="/app/lead/new">
-						${__("New Lead")}
-					</a>
-					<a class="btn btn-primary btn-sm ic-lr-btn" href="/app/lead">
+					<a class="btn btn-default btn-sm ic-lr-btn" href="/desk/lead">
 						${__("All Leads")}
 					</a>
+					<button type="button" class="btn btn-primary btn-sm ic-lr-btn" id="ic-lr-new-lead">
+						${__("New Lead")}
+					</button>
 				</div>
 			</header>
 			<div class="ic-lr-filters" id="ic-lr-filters" role="tablist">
@@ -195,7 +195,7 @@ frappe.pages["lead-reminders"].on_page_load = function (wrapper) {
 				state.due_count = d.due_count || 0;
 				state.upcoming_count = d.upcoming_count || 0;
 				$counts.text(
-					__((state.due_count || 0) + " due · " + (state.upcoming_count || 0) + " upcoming")
+					__("{0} due · {1} upcoming", [state.due_count || 0, state.upcoming_count || 0])
 				);
 				render();
 			},
@@ -207,12 +207,29 @@ frappe.pages["lead-reminders"].on_page_load = function (wrapper) {
 		load();
 	});
 	page.main.find("#ic-lr-refresh").on("click", () => load());
+	page.main.find("#ic-lr-new-lead").on("click", () => {
+		if (window.instacertify && instacertify.open_quick_lead) {
+			instacertify.open_quick_lead({ on_done: () => load() });
+		} else {
+			frappe.new_doc("Lead");
+		}
+	});
+
+	wrapper._ic_lr_reload = function (nextFilter) {
+		if (nextFilter) state.filter = nextFilter;
+		load();
+	};
 
 	load();
 };
 
-frappe.pages["lead-reminders"].on_page_show = function () {
+frappe.pages["lead-reminders"].on_page_show = function (wrapper) {
+	let nextFilter = null;
 	if (frappe.route_options && frappe.route_options.filter) {
+		nextFilter = frappe.route_options.filter;
 		frappe.route_options = null;
+	}
+	if (wrapper && typeof wrapper._ic_lr_reload === "function") {
+		wrapper._ic_lr_reload(nextFilter);
 	}
 };
