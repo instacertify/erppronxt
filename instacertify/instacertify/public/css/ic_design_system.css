@@ -4787,10 +4787,14 @@ html body .btn-danger {
    Eliminates entrance slide-ups, bouncy hover jumps, and header height shifts
    so every click and page switch feels instant, smooth, and composed.
    ========================================================================== */
+/* The desk scrolls inside .main-section, never on <html>. A gutter on <html> only
+   leaves an empty strip on the right and makes Bootstrap pad <body> each time a
+   dialog opens, which nudges the whole page sideways. */
+body .main-section {
+  scrollbar-gutter: stable;
+}
+
 @media (min-width: 992px) {
-  html {
-    scrollbar-gutter: stable;
-  }
   body .page-container .page-head {
     min-height: 54px;
   }
@@ -4860,8 +4864,130 @@ html body .btn-danger {
   vertical-align: middle;
 }
 
+/* ==========================================================================
+   FILLED BUTTONS ON EVERY FRAPPE 16 RELEASE
+   Frappe 16.50 and later draw page and dialog buttons as .es-button, and the
+   filled ones carry data-variant="solid" in place of .btn-primary. They get the
+   same brand fill as .btn-primary, and every icon takes the ink of its own
+   button, so a label and the glyph beside it can never differ.
+   ========================================================================== */
+html body .es-button:not([data-theme="red"]):not(.btn-danger) {
+  --bt-solid-bg: var(--ic-action, #315CF5);
+  --bt-solid-bg-hover: var(--ic-action-hover, #2448D8);
+  --bt-solid-bg-active: var(--ic-action-hover, #2448D8);
+  --bt-solid-fg: #ffffff;
+}
 
+html body .es-button.es-button[data-variant="solid"] {
+  color: var(--bt-solid-fg) !important;
+  -webkit-text-fill-color: var(--bt-solid-fg) !important;
+}
 
+html body .es-button.es-button:disabled,
+html body .es-button.es-button.disabled {
+  color: var(--bt-disabled-fg) !important;
+  -webkit-text-fill-color: var(--bt-disabled-fg) !important;
+}
 
+html body .es-button.es-button .es-button__label,
+html body .es-button.es-button .es-button__loading-label,
+html body .es-button.es-button .ic-action-label {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
 
+html body .es-button.es-button.es-button svg.icon:not(.es-icon),
+html body .es-button.es-button.es-button svg.icon:not(.es-icon) use,
+html body .es-button.es-button.es-button .ic-action-icon svg:not(.es-icon),
+html body .es-button.es-button.es-button .ic-action-icon svg:not(.es-icon) use {
+  color: inherit !important;
+  stroke: currentColor !important;
+  --icon-stroke: currentColor !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
 
+html body .es-button.es-button.es-button svg.es-icon,
+html body .es-button.es-button.es-button svg.es-icon use {
+  color: inherit !important;
+  fill: currentColor !important;
+  --icon-fill: currentColor !important;
+  stroke: none !important;
+  opacity: 1 !important;
+}
+
+/* Frappe hides page-action groups it has nothing to show in (bulk "Actions"
+   with no rows ticked, an empty menu). The alignment rules above set display
+   on those groups, so the hidden state is restored here. */
+.page-head .page-actions .actions-btn-group.hide,
+.page-head .page-actions .menu-btn-group.hide,
+.page-head .page-actions .inner-group-button.hide,
+.page-head .page-actions .custom-actions.hide,
+.page-head .page-actions .ic-more-actions.hide,
+.page-head .page-actions .es-button.hide,
+.page-head .page-actions .btn.hide {
+  display: none !important;
+}
+
+/* The two halves of a split primary button stay joined. */
+.page-head .page-actions .es-segmented-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+}
+
+/* Dark theme: icon buttons and chips that kept a light fill */
+html[data-theme="dark"] body .page-container .page-icon-group .icon-btn,
+html[data-theme="dark"] body .page-container .page-icon-group button {
+  background: var(--ic-card) !important;
+  border-color: var(--ic-line) !important;
+  color: var(--ic-text) !important;
+  -webkit-text-fill-color: var(--ic-text) !important;
+}
+
+html[data-theme="dark"] body .page-container .page-icon-group .icon-btn svg.icon:not(.es-icon),
+html[data-theme="dark"] body .page-container .page-icon-group .icon-btn svg.icon:not(.es-icon) use,
+html[data-theme="dark"] body .page-container .page-icon-group button svg.icon:not(.es-icon),
+html[data-theme="dark"] body .page-container .page-icon-group button svg.icon:not(.es-icon) use,
+html[data-theme="dark"] body .modal .btn-modal-close svg.icon:not(.es-icon),
+html[data-theme="dark"] body .modal .btn-modal-close svg.icon:not(.es-icon) use,
+html[data-theme="dark"] body .modal .btn-modal-minimize svg.icon:not(.es-icon),
+html[data-theme="dark"] body .modal .btn-modal-minimize svg.icon:not(.es-icon) use {
+  color: var(--ic-text) !important;
+  stroke: var(--ic-text) !important;
+  --icon-stroke: var(--ic-text) !important;
+}
+
+html[data-theme="dark"] body .modal .btn-modal-close,
+html[data-theme="dark"] body .modal .btn-modal-minimize {
+  color: var(--ic-text) !important;
+  -webkit-text-fill-color: var(--ic-text) !important;
+}
+
+html[data-theme="dark"] body .ic-more-filters svg,
+html[data-theme="dark"] body .ic-more-filters svg use {
+  color: var(--ic-text) !important;
+  stroke: var(--ic-text) !important;
+}
+
+html[data-theme="dark"] body .ic-new-quote-type-chip {
+  background: var(--ic-surface-2, #1F2937) !important;
+}
+
+html[data-theme="dark"] body .ic-new-quote-type-chip .ic-new-quote-type-name {
+  color: var(--ic-text, #EDF0F7) !important;
+}
+
+html[data-theme="dark"] body .ic-new-quote-type-chip .ic-new-quote-type-hint {
+  color: var(--ic-text-2, #9AA4BC) !important;
+}
+
+html[data-theme="dark"] body .ic-new-quote-type-chip.active {
+  background: rgba(91, 124, 250, 0.16) !important;
+  box-shadow: 0 0 0 2px var(--ic-brand, #5B7CFA) !important;
+}
+
+html[data-theme="dark"] body .ic-field-info {
+  background: var(--ic-surface-2, #1F2937) !important;
+  color: var(--ic-text-2, #9AA4BC) !important;
+}
