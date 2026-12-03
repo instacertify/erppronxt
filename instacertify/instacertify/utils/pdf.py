@@ -263,7 +263,9 @@ def get_quotation_pdf_bytes(name: str, print_format: str | None = None, no_lette
 	# The quotation format already draws the letterhead. A second letterhead
 	# from the Letter Head record only adds a blank wait and a duplicate header.
 	no_letterhead = 1
-	cache_key = f"ic-quote-pdf::{name}::{doc.modified}::{fmt}"
+	from instacertify import __version__ as _ic_ver
+
+	cache_key = f"ic-quote-pdf::{_ic_ver}::{name}::{doc.modified}::{fmt}"
 	try:
 		cached = frappe.cache.get_value(cache_key)
 	except Exception:
