@@ -57,6 +57,10 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertIn("{{ email }}", pf.LETTERHEAD_BLOCK_HTML)
 		self.assertIn("text-align: left !important", pf.QUOTE_PREMIUM_CSS)
 		self.assertIn("padding:1.5mm 12mm 2.5mm", pf.LETTERHEAD_BLOCK_HTML)
+		self.assertNotIn(">Revision<", pf.QUOTATION_HTML)
+		self.assertNotIn(">Type<", pf.QUOTATION_HTML)
+		self.assertNotIn(">Status<", pf.QUOTATION_HTML)
+		self.assertNotIn("Rev {{ doc.ic_revision_number", pf.QUOTATION_HTML)
 
 	def test_all_table_colgroups_sum_to_100_percent(self):
 		for name, html in self.FORMATS:

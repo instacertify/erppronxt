@@ -1320,11 +1320,8 @@ QUOTATION_HTML = """
     </div>
     <table class="ic-qmeta">
       <tr><td class="k">Quotation No.</td><td class="v">{{ doc.name }}</td></tr>
-      <tr><td class="k">Revision</td><td class="v">{{ doc.ic_revision_number or 0 }}</td></tr>
       <tr><td class="k">Date</td><td class="v">{{ frappe.utils.formatdate(doc.transaction_date) }}</td></tr>
-      {% if doc.ic_quotation_type %}<tr><td class="k">Type</td><td class="v">{{ doc.ic_quotation_type }}</td></tr>{% endif %}
       <tr><td class="k">Currency</td><td class="v">{{ doc.currency or 'INR' }}</td></tr>
-      {% if doc.ic_workflow_status or doc.status %}<tr><td class="k">Status</td><td class="v">{{ doc.ic_workflow_status or doc.status }}</td></tr>{% endif %}
     </table>
   </div>
   {% if _party %}
@@ -1595,7 +1592,7 @@ QUOTATION_HTML = """
     <p style="margin:0 0 8px;">Yours faithfully,</p>
     {% if stamp %}<div style="margin:10px 0 6px;"><img src="{{ stamp }}" alt="Company Stamp" style="max-height:105px;max-width:135px;"/></div>{% endif %}
     <div class="ic-sign-for">For Instacertify Labs Private Limited</div>
-    <div style="margin-top:10px;padding-top:6px;border-top:1px solid #d9e6ee;color:#6A727C;font-size:8.5pt;">Quotation {{ doc.name }} · Rev {{ doc.ic_revision_number or 0 }}</div>
+    <div style="margin-top:10px;padding-top:6px;border-top:1px solid #d9e6ee;color:#6A727C;font-size:8.5pt;">Quotation {{ doc.name }}</div>
   </div>
 </td></tr>
 """ + QUOTE_DOCUMENT_END_HTML + """

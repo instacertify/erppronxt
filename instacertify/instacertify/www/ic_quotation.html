@@ -164,7 +164,6 @@
       <div class="ic-portal-card" id="app">
         <div class="ic-portal-head-row">
           <h2>Quotation</h2>
-          <span id="portal-status-slot"></span>
         </div>
         <div id="content">Loading…</div>
         <div id="msg"></div>
@@ -198,12 +197,6 @@
     function money(v, c) {
       const n = Number(v || 0);
       return n.toLocaleString(undefined, {maximumFractionDigits: 2}) + (c ? (' ' + c) : '');
-    }
-    function statusClass(s) {
-      if (s === 'Accepted') return 'accepted';
-      if (s === 'Rejected / Lost') return 'rejected';
-      if (s === 'Changes Requested') return 'changes';
-      return '';
     }
     function showMsg(text, ok) {
       const el = document.getElementById('msg');
@@ -368,16 +361,12 @@
               esc(combinedStr) + '</span></div>';
           }
           const aboutText = d.ic_about_service || d.ic_scope_of_work || '';
-          const statusSlot = document.getElementById('portal-status-slot');
-          if (statusSlot) {
-            statusSlot.innerHTML = '<span class="ic-status-pill ' + statusClass(d.ic_workflow_status) + '">' + esc(d.ic_workflow_status || '') + '</span>';
-          }
           document.getElementById('content').innerHTML =
             (d.portal_notice ? ('<p class="ic-portal-muted" style="margin:0 0 12px;">' + esc(d.portal_notice) + '</p>') : '') +
             '<div class="ic-portal-meta-grid">' +
               '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Customer</span><span class="ic-portal-meta-v">' + esc(d.customer_name || d.reference || '—') + '</span></div>' +
-              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Service</span><span class="ic-portal-meta-v">' + esc(d.ic_service_name || d.ic_quotation_type || '—') + '</span></div>' +
-              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Currency &amp; Rev</span><span class="ic-portal-meta-v">' + esc(d.currency || 'INR') + (mixedCur ? ' (Multi)' : '') + ' · Rev ' + esc(d.ic_revision_number || 0) + '</span></div>' +
+              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Service</span><span class="ic-portal-meta-v">' + esc(d.ic_service_name || '—') + '</span></div>' +
+              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Currency</span><span class="ic-portal-meta-v">' + esc(d.currency || 'INR') + (mixedCur ? ' (Multi)' : '') + '</span></div>' +
               '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Date &amp; Validity</span><span class="ic-portal-meta-v">' + esc(d.transaction_date || '—') + (d.valid_till ? (' → ' + esc(d.valid_till)) : '') + '</span></div>' +
             '</div>' +
             (d.ic_show_timelines != 0 && d.ic_estimated_timeline ? ('<p class="ic-portal-muted" style="margin:0 0 12px;"><b>Estimated Timeline:</b> ' + esc(d.ic_estimated_timeline) + '</p>') : '') +
