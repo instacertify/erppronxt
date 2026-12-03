@@ -50,8 +50,13 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 				self.assertIn("print-color-adjust: exact", html)
 				self.assertIn("break-inside: avoid", html)
 				self.assertIn("page-break-inside: avoid", html)
-				self.assertIn("padding: 0 0 5mm 0 !important", html)
+				self.assertIn("padding: 0 0 2mm 0 !important", html)
 				self.assertNotIn("margin-top:-1px", html)
+		self.assertNotIn("{{ phone }}", pf.LETTERHEAD_BLOCK_HTML)
+		self.assertNotIn("{{ website }}", pf.LETTERHEAD_BLOCK_HTML)
+		self.assertIn("{{ email }}", pf.LETTERHEAD_BLOCK_HTML)
+		self.assertIn("text-align: left !important", pf.QUOTE_PREMIUM_CSS)
+		self.assertIn("padding:1.5mm 12mm 2.5mm", pf.LETTERHEAD_BLOCK_HTML)
 
 	def test_all_table_colgroups_sum_to_100_percent(self):
 		for name, html in self.FORMATS:

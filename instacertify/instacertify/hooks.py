@@ -4,7 +4,7 @@ app_publisher = "Instacertify"
 app_description = "Instacertify ERP customizations on ERPNext for certification, compliance, consulting and testing"
 app_email = "admin@instacertify.com"
 app_license = "mit"
-app_version = "1.2.3"
+app_version = "1.2.4"
 
 # Apps
 required_apps = ["erpnext", "india_compliance", "hrms"]
