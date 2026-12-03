@@ -169,6 +169,7 @@ def create_quick_lead(
 			"country": country_name or None,
 			"city": " ".join((city or "").split())[:140] or None,
 			"ic_lead_source_detail": source or None,
+			"source": source if source and frappe.db.exists("Lead Source", source) else None,
 			"ic_project_type": project_type or None,
 			"ic_call_remarks": note or None,
 			"status": "Lead",

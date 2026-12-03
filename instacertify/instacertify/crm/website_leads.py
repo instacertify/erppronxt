@@ -189,12 +189,18 @@ def _apply_row(doc, row: dict, *, creating: bool) -> bool:
 	if creating or not doc.get("ic_request_category"):
 		doc.ic_request_category = category
 		changed = True
-	if row.get("timeline") and (creating or not doc.get("ic_expected_timeline")):
-		doc.ic_expected_timeline = str(row.get("timeline"))[:140]
-		changed = True
-	if row.get("value") not in (None, "") and (creating or not doc.get("ic_estimated_value")):
-		doc.ic_estimated_value = flt(row.get("value"))
-		changed = True
+	# Timeline and value come from the website enquiry. Refresh them when the
+	# site sends a new figure, and leave a blank website value untouched.
+	if row.get("timeline"):
+		timeline = str(row.get("timeline"))[:140]
+		if (doc.get("ic_expected_timeline") or "") != timeline:
+			doc.ic_expected_timeline = timeline
+			changed = True
+	if row.get("value") not in (None, ""):
+		value = flt(row.get("value"))
+		if flt(doc.get("ic_estimated_value")) != value:
+			doc.ic_estimated_value = value
+			changed = True
 	follow = row.get("follow_up_at")
 	if follow and (creating or not doc.get("ic_next_contact_date")):
 		try:
@@ -232,14 +238,21 @@ def _write_enquiry(doc, text: str, *, creating: bool) -> bool:
 	characters and crash with ``'str' object has no attribute 'modified'``.
 	"""
 	changed = False
-	if creating or not (doc.get("ic_remarks") or "").strip():
-		doc.ic_remarks = text
+	incoming = (text or "").strip()
+	if (doc.get("ic_remarks") or "").strip() != incoming:
+		doc.ic_remarks = incoming
 		changed = True
 
 	notes_df = doc.meta.get_field("notes")
 	if notes_df and notes_df.fieldtype == "Table":
-		if creating or not (doc.get("notes") or []):
-			child = {"note": text}
+		notes = list(doc.get("notes") or [])
+		last = ""
+		if notes:
+			row = notes[-1]
+			last = (row.get("note") if isinstance(row, dict) else getattr(row, "note", "")) or ""
+		# A changed website message is stored once. The same text is not added again.
+		if incoming and (creating or changed) and last.strip() != incoming:
+			child = {"note": incoming}
 			child_meta = frappe.get_meta(notes_df.options) if notes_df.options else None
 			if child_meta and child_meta.has_field("added_by"):
 				child["added_by"] = frappe.session.user
@@ -250,8 +263,8 @@ def _write_enquiry(doc, text: str, *, creating: bool) -> bool:
 		return changed
 
 	current = doc.get("notes")
-	if isinstance(current, str) and (creating or not current.strip()):
-		doc.notes = text
+	if isinstance(current, str) and incoming and (creating or changed) and current.strip() != incoming:
+		doc.notes = incoming
 		changed = True
 	return changed
 
