@@ -131,22 +131,45 @@ frappe.provide("instacertify.ux");
 		if (bar.querySelector(":scope > .ic-more-actions.show, :scope > .ic-more-actions .dropdown-menu.show")) return;
 		if (state) state.busy = true;
 		try {
+			head.classList.add("ic-head-tidy");
+			if (window.innerWidth < 768 || !is_shown(bar)) {
+				if (state && state.lastKey) {
+					bar.querySelectorAll(":scope > .ic-folded").forEach((el) => el.classList.remove("ic-folded"));
+					const old = bar.querySelector(":scope > .ic-more-actions");
+					if (old) old.remove();
+					state.lastKey = "";
+				}
+				return;
+			}
+
+			const items = [...bar.children].filter(
+				(el) =>
+					!el.classList.contains("ic-more-actions") &&
+					!el.classList.contains("inner-page-message") &&
+					(el.classList.contains("ic-folded") || is_shown(el))
+			);
+			if (items.length < 2) {
+				if (state && state.lastKey) {
+					bar.querySelectorAll(":scope > .ic-folded").forEach((el) => el.classList.remove("ic-folded"));
+					const old = bar.querySelector(":scope > .ic-more-actions");
+					if (old) old.remove();
+					state.lastKey = "";
+				}
+				return;
+			}
+
+			const total = content.clientWidth;
+			const sig = `${total}|${items.map((el) => label_of(el)).join(",")}`;
+			if (state && state.lastSig === sig) return;
+			if (state) state.lastSig = sig;
+
 			bar.querySelectorAll(":scope > .ic-folded").forEach((el) => el.classList.remove("ic-folded"));
 			const old = bar.querySelector(":scope > .ic-more-actions");
 			if (old) old.remove();
-			head.classList.add("ic-head-tidy");
-			if (window.innerWidth < 768 || !is_shown(bar)) return;
-
-			const items = [...bar.children].filter(
-				(el) => is_shown(el) && !el.classList.contains("inner-page-message")
-			);
-			if (items.length < 2) return;
 
 			const title = head.querySelector(".title-area");
 			const standard = head.querySelector(".page-actions .standard-actions");
 			const toggle = head.querySelector(".page-title .sidebar-toggle-btn");
-			const total = content.clientWidth;
-			// measure the title at its full width, not at the width it has been squeezed to
 			head.classList.add("ic-head-measure");
 			const title_natural = title ? title.getBoundingClientRect().width : 0;
 			head.classList.remove("ic-head-measure");
@@ -159,7 +182,10 @@ frappe.provide("instacertify.ux");
 			const gap = 6;
 			const widths = items.map((el) => el.getBoundingClientRect().width + gap);
 			const sum = widths.reduce((a, b) => a + b, 0);
-			if (sum <= available) return;
+			if (sum <= available) {
+				if (state) state.lastKey = "";
+				return;
+			}
 
 			const more_width = 84;
 			let used = more_width;
@@ -171,14 +197,17 @@ frappe.provide("instacertify.ux");
 					folded.push(el);
 				}
 			});
-			if (!folded.length) return;
+			if (!folded.length) {
+				if (state) state.lastKey = "";
+				return;
+			}
 			folded.forEach((el) => el.classList.add("ic-folded"));
 			build_more(bar, folded);
+			if (state) state.lastKey = folded.map((el) => label_of(el)).join("|");
 		} catch (e) {
 			head.classList.remove("ic-head-tidy");
 		} finally {
 			if (state) {
-				// let the observer drain the changes we just made before listening again
 				Promise.resolve().then(() => {
 					state.busy = false;
 				});
@@ -192,7 +221,7 @@ frappe.provide("instacertify.ux");
 			const bar = head.querySelector(".page-actions .custom-actions");
 			const content = head.querySelector(".page-head-content");
 			if (!bar || !content) return;
-			const state = { busy: false, raf: 0 };
+			const state = { busy: false, raf: 0, lastSig: "", lastKey: "" };
 			tidy_state.set(head, state);
 			const run = () => {
 				if (state.raf) return;
@@ -203,15 +232,26 @@ frappe.provide("instacertify.ux");
 			};
 			new MutationObserver((changes) => {
 				if (state.busy) return;
-				// opening or closing our own menu is not a change to the buttons
-				const own = changes.every((m) => m.target.closest && m.target.closest(".ic-more-actions"));
-				if (!own) run();
+				const own = changes.every((m) => {
+					if (m.target.closest && m.target.closest(".ic-more-actions")) return true;
+					if (m.type === "attributes" && m.attributeName === "class") {
+						const cl = m.target.classList;
+						if (cl && cl.contains("ic-has-action-icon") && !cl.contains("hide")) return true;
+					}
+					return false;
+				});
+				if (!own) {
+					state.lastSig = "";
+					run();
+				}
 			}).observe(bar, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
 			const title = head.querySelector(".title-area");
 			if (title) {
-				// the page name arrives after the buttons on a form, so the room has to be measured again
 				new MutationObserver(() => {
-					if (!state.busy) run();
+					if (!state.busy) {
+						state.lastSig = "";
+						run();
+					}
 				}).observe(title, { childList: true, subtree: true, characterData: true });
 			}
 			if (window.ResizeObserver) {
@@ -1047,7 +1087,7 @@ frappe.provide("instacertify.ux");
 	});
 	$(document).on("page-change", function () {
 		ux.on_page();
-		setTimeout(ux.watch_headers, 300);
+		requestAnimationFrame(ux.watch_headers);
 	});
 	$(document).on("form-refresh", function () {
 		ux.watch_headers();

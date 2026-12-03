@@ -121,6 +121,14 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertIn(".ic-choice-adder", css)
 		self.assertIn(".ic-lr-hero-actions .ic-lr-btn", css)
 		self.assertIn(".page-head .page-actions .btn", css)
+		# Primary button white SVG/<use> icon guarantee (fixes black '+' on Add Quotation/Customer/Project)
+		self.assertIn("html body .page-container .btn-primary svg.icon:not(.es-icon) use", css)
+		self.assertIn("html body .page-container .btn-primary svg.es-icon use", css)
+		self.assertIn("html body .page-container .btn-primary svg.icon:not(.es-icon) use", js)
+		self.assertIn("html body .page-container .btn-primary svg.es-icon use", js)
+		# Frappe CRM-style zero-jitter desk layer (no slide-up/hover bounce jitter)
+		self.assertIn("scrollbar-gutter: stable", css)
+		self.assertIn("transform: none !important", css)
 
 
 if __name__ == "__main__":
