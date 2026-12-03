@@ -16,6 +16,7 @@ REQUIRED_DOCTYPES = (
 	"IC Laboratory",
 	"IC Test Request Form",
 	"IC Quotation Template",
+	"IC Document Checklist Template",
 	"IC Document Request",
 	"IC Settings",
 	"Customer",
@@ -77,14 +78,40 @@ def run():
 
 	# Public assets present on disk (desk JS/CSS)
 	try:
-		js = frappe.get_app_path("instacertify", "public", "js", "instacertify.js")
-		css = frappe.get_app_path("instacertify", "public", "css", "instacertify.css")
 		import os
 
-		check("public/js/instacertify.js", os.path.isfile(js))
-		check("public/css/instacertify.css", os.path.isfile(css))
+		for rel in (
+			"js/instacertify.js",
+			"js/ic_experience.js",
+			"css/instacertify.css",
+			"css/ic_design_system.css",
+		):
+			p = frappe.get_app_path("instacertify", "public", *rel.split("/"))
+			check(f"public/{rel}", os.path.isfile(p))
 	except Exception as e:
 		check("public assets", False, str(e))
+
+	# Workflow & Document Collection Library checks
+	try:
+		from instacertify.crm import workflow as _ic_wf
+
+		check(
+			"Lead->Quote->Delivery workflow APIs",
+			callable(getattr(_ic_wf, "accept_quotation_and_kickoff", None))
+			and callable(getattr(_ic_wf, "create_quotation_from_lead_library", None)),
+		)
+	except Exception as e:
+		check("Lead->Quote->Delivery workflow APIs", False, str(e))
+
+	try:
+		tpl_count = frappe.db.count("IC Document Checklist Template", {"is_active": 1})
+		check(
+			"Document Collection Library packs",
+			tpl_count >= 1,
+			f"{tpl_count} active template(s)",
+		)
+	except Exception as e:
+		check("Document Collection Library packs", False, str(e))
 
 	# Favicon / brand images used on desk + Hostinger static assets
 	try:

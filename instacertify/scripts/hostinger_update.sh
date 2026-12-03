@@ -104,9 +104,12 @@ if [[ "${SKIP_BUILD}" != "1" ]]; then
 	bench build --app instacertify
 fi
 
-echo "==> clear-cache + ensure_workspaces"
+echo "==> clear-cache + clear-website-cache + setup sync"
 bench --site "${SITE}" clear-cache
+bench --site "${SITE}" clear-website-cache || true
 bench --site "${SITE}" execute instacertify.setup.workspace_setup.ensure_workspaces
+bench --site "${SITE}" execute instacertify.setup.document_collection.ensure_document_collection_templates
+bench --site "${SITE}" execute instacertify.crm.kanban.ensure_kanban_boards || true
 
 echo "==> smoke check"
 bench --site "${SITE}" execute instacertify.setup.deploy_smoke.run || {
@@ -124,4 +127,4 @@ fi
 
 echo ""
 echo "OK — Instacertify ${GIT_SHA} deployed to ${SITE}"
-echo "Open the site, hard-refresh the browser (Ctrl+Shift+R), and verify Home + Testing & Samples."
+echo "Open the site, hard-refresh the browser (Ctrl+Shift+R), and verify Home, Document Collection Library, Lead -> Quote -> Delivery flow, Customer 360, and Testing & Samples."

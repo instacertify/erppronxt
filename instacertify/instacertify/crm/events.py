@@ -486,7 +486,19 @@ def get_customer_history(customer: str):
 	documents = list_docs(
 		"IC Document Request",
 		{"customer": customer},
-		["name", "title", "status", "modified", "company_legal_name", "gstin", "product_name"],
+		[
+			"name",
+			"title",
+			"status",
+			"modified",
+			"company_legal_name",
+			"gstin",
+			"product_name",
+			"checklist_template",
+			"project",
+			"share_token",
+			"share_url",
+		],
 	)
 	sample_dispatches = list_docs(
 		"IC Sample Dispatch Collection",

@@ -191,19 +191,28 @@ def get_document_collection_library(active_only: int | bool = 1, category: str |
 		limit_page_length=500,
 	)
 	item_meta = frappe.get_meta("IC Document Checklist Item")
+	item_fields = ["parent", "document_name", "category", "is_mandatory", "description"]
+	if item_meta.has_field("entry_type"):
+		item_fields.append("entry_type")
+	if item_meta.has_field("remark"):
+		item_fields.append("remark")
+
+	template_names = [r.name for r in rows]
+	items_by_parent: dict[str, list] = {}
+	if template_names:
+		all_items = frappe.get_all(
+			"IC Document Checklist Item",
+			filters={"parent": ["in", template_names]},
+			fields=item_fields,
+			order_by="parent asc, idx asc",
+			limit_page_length=5000,
+		)
+		for it in all_items:
+			items_by_parent.setdefault(it.parent, []).append(it)
+
 	out = []
 	for r in rows:
-		item_fields = ["document_name", "category", "is_mandatory", "description"]
-		if item_meta.has_field("entry_type"):
-			item_fields.append("entry_type")
-		if item_meta.has_field("remark"):
-			item_fields.append("remark")
-		items = frappe.get_all(
-			"IC Document Checklist Item",
-			filters={"parent": r.name},
-			fields=item_fields,
-			order_by="idx asc",
-		)
+		items = items_by_parent.get(r.name, [])
 		uploads = sum(1 for i in items if _entry_type(i) == "Upload File")
 		fills = sum(1 for i in items if _entry_type(i) == "Fill Field")
 		shown = (r.get("display_name") or r.template_name or r.name or "").strip()
@@ -602,7 +611,21 @@ def delete_checklist_template(template: str):
 		frappe.throw(_("Checklist template not found"))
 	frappe.has_permission("IC Document Checklist Template", "delete", throw=True)
 	frappe.delete_doc("IC Document Checklist Template", template, ignore_permissions=True)
-	return {"ok": 1, "template": template}
+	return {
+		"ok": 1,
+		"template": template,
+	}
+
+
+@frappe.whitelist()
+def seed_standard_certification_templates():
+	"""Seed any missing pre-formatted certification document collection templates."""
+	frappe.has_permission("IC Document Checklist Template", "create", throw=True)
+	from instacertify.setup.document_collection import (
+		seed_standard_certification_templates as _seed,
+	)
+
+	return _seed()
 
 
 @frappe.whitelist(allow_guest=True)

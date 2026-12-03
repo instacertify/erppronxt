@@ -361,9 +361,12 @@ frappe.pages["crm-kanban"].on_page_load = function (wrapper) {
 			</div>
 			<div class="ic-kb-drawer-body">
 				<div class="ic-kb-drawer-actions">
-					<button type="button" class="ic-kb-btn-primary" id="ic-kb-open-full">${__("Open Lead")}</button>
+					<button type="button" class="ic-kb-btn-primary" id="ic-kb-drawer-quote">${__("Share Quote")}</button>
+					<button type="button" class="ic-kb-btn-ghost" id="ic-kb-drawer-project">${__("Start Project")}</button>
+					<button type="button" class="ic-kb-btn-ghost" id="ic-kb-drawer-docs">${__("Collect Docs")}</button>
+					<button type="button" class="ic-kb-btn-ghost" id="ic-kb-drawer-align">${__("Align Team")}</button>
 					<button type="button" class="ic-kb-btn-ghost" id="ic-kb-drawer-call">+1 ${__("Call")} (${c.calls})</button>
-					<button type="button" class="ic-kb-btn-ghost" id="ic-kb-drawer-quote">${__("New Quotation")}</button>
+					<button type="button" class="ic-kb-btn-ghost" id="ic-kb-open-full">${__("Open Lead")}</button>
 				</div>
 				<div class="ic-kb-drawer-section">
 					<div class="ic-kb-drawer-label">${__("Pipeline Stage")}</div>
@@ -489,10 +492,42 @@ frappe.pages["crm-kanban"].on_page_load = function (wrapper) {
 		if (e.target.closest("#ic-kb-drawer-quote") && state.selectedCard) {
 			const name = state.selectedCard;
 			closeDrawer();
-			frappe.model.open_mapped_doc({
-				method: "erpnext.crm.doctype.lead.lead.make_quotation",
-				source_name: name,
-			});
+			if (window.instacertify && typeof instacertify.open_lead_quote_from_library === "function") {
+				instacertify.open_lead_quote_from_library(name, { on_done: () => load(true) });
+			} else {
+				frappe.model.open_mapped_doc({
+					method: "erpnext.crm.doctype.lead.lead.make_quotation",
+					source_name: name,
+				});
+			}
+			return;
+		}
+		if (e.target.closest("#ic-kb-drawer-project") && state.selectedCard) {
+			const name = state.selectedCard;
+			closeDrawer();
+			if (window.instacertify && typeof instacertify.open_start_project_from_lead === "function") {
+				instacertify.open_start_project_from_lead(name, { on_done: () => load(true) });
+			}
+			return;
+		}
+		if (e.target.closest("#ic-kb-drawer-docs") && state.selectedCard) {
+			const name = state.selectedCard;
+			closeDrawer();
+			if (window.instacertify && typeof instacertify.open_record_document_request_dialog === "function") {
+				instacertify.open_record_document_request_dialog("Lead", name, { on_done: () => load(true) });
+			}
+			return;
+		}
+		if (e.target.closest("#ic-kb-drawer-align") && state.selectedCard) {
+			const name = state.selectedCard;
+			const card = state.cardMap.get(name);
+			closeDrawer();
+			if (window.instacertify && typeof instacertify.open_align_team_dialog === "function") {
+				instacertify.open_align_team_dialog("Lead", name, {
+					default_user: (card && card.owner) || frappe.session.user,
+					on_done: () => load(true),
+				});
+			}
 		}
 	});
 
