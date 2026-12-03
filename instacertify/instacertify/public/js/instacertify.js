@@ -313,6 +313,48 @@ html body .es-button.es-button.es-button svg.es-icon use {
   stroke: none !important;
   opacity: 1 !important;
 }
+/* Outline actions stay on a light card with a coloured icon, so a white button still says what it does. */
+html body .page-head .custom-actions .btn-default.ic-has-action-icon,
+html body .layout-main-section .btn-default.ic-has-action-icon,
+html body .modal-footer .btn-default.ic-has-action-icon,
+html body .ic-flow-bar .btn-default,
+html body .es-button.ic-has-action-icon:not([data-variant="solid"]) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  background: var(--ic-card, #fff) !important;
+  border: 1px solid var(--ic-line, #E7EBF2) !important;
+  color: var(--ic-text, #1F2937) !important;
+  -webkit-text-fill-color: var(--ic-text, #1F2937) !important;
+}
+html body .btn-default[data-ic-tone="brand"] svg.icon:not(.es-icon),
+html body .btn-default[data-ic-tone="brand"] svg.icon:not(.es-icon) use,
+html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.icon:not(.es-icon),
+html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.icon:not(.es-icon) use {
+  stroke: var(--ic-brand, #315CF5) !important;
+  color: var(--ic-brand, #315CF5) !important;
+  --icon-stroke: var(--ic-brand, #315CF5) !important;
+  fill: none !important;
+}
+html body .btn-default[data-ic-tone="brand"] svg.es-icon,
+html body .btn-default[data-ic-tone="brand"] svg.es-icon use,
+html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.es-icon,
+html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.es-icon use {
+  fill: var(--ic-brand, #315CF5) !important;
+  color: var(--ic-brand, #315CF5) !important;
+  stroke: none !important;
+}
+html body .btn-default[data-ic-tone="danger"] svg.icon:not(.es-icon),
+html body .btn-default[data-ic-tone="danger"] svg.icon:not(.es-icon) use {
+  stroke: var(--ic-danger, #DC2626) !important;
+  color: var(--ic-danger, #DC2626) !important;
+}
+html body .btn-default[data-ic-tone="ok"] svg.icon:not(.es-icon),
+html body .btn-default[data-ic-tone="ok"] svg.icon:not(.es-icon) use {
+  stroke: var(--ic-ok, #0E7C50) !important;
+  color: var(--ic-ok, #0E7C50) !important;
+}
 `;
 };
 
@@ -2079,7 +2121,41 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		if (/previous|prev\b/i.test(n)) return "chevron-left";
 		if (/^next\b/i.test(n)) return "chevron-right";
 		if (/^back\b/i.test(n)) return "arrow-left";
-		return null;
+		// Every labelled action gets an icon that says what it does.
+		const hints = [
+			[/whatsapp/i, "message-circle"],
+			[/share/i, "share-2"],
+			[/download|excel|csv|export/i, "download"],
+			[/upload/i, "upload"],
+			[/\bpdf\b|print/i, "printer"],
+			[/copy/i, "copy"],
+			[/link|portal/i, "link"],
+			[/library|template/i, "file-text"],
+			[/align|team|assign/i, "user-plus"],
+			[/collect|document|\bdocs\b/i, "paperclip"],
+			[/project|delivery|kickoff|kick off/i, "folder"],
+			[/invoice|payment|bill/i, "file-text"],
+			[/ticket|complaint/i, "message-circle"],
+			[/customer/i, "user"],
+			[/lead/i, "user-plus"],
+			[/quot/i, "file-text"],
+			[/test|sample|\blab\b/i, "list"],
+			[/arrange|section|edit/i, "pencil"],
+			[/hide/i, "eye-off"],
+			[/show|view|open|preview/i, "eye"],
+			[/sync/i, "refresh-cw"],
+			[/login|vault|password/i, "settings"],
+			[/calendar|schedule|remind/i, "calendar"],
+			[/filter/i, "filter"],
+			[/search/i, "search"],
+			[/approve|accept|\bstart\b/i, "circle-check"],
+			[/revise|reject/i, "rotate-ccw"],
+			[/note|remark|\blog\b|update/i, "message-circle"],
+		];
+		for (let i = 0; i < hints.length; i++) {
+			if (hints[i][0].test(n)) return hints[i][1];
+		}
+		return n ? "arrow-right" : null;
 	}
 
 	// Frappe 16.50+ draws buttons as .es-button; older releases use .btn.
@@ -2110,6 +2186,10 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		$btn.removeClass("ic-has-action-icon");
 		const iconName = iconForLabel(label);
 		if (!iconName || !frappe.utils || !frappe.utils.icon) return;
+		$btn.attr(
+			"data-ic-tone",
+			iconName === "trash-2" || iconName === "ban" ? "danger" : iconName === "circle-check" ? "ok" : "brand"
+		);
 		if (isEs) {
 			// A bare <svg> child is what Frappe sizes, and what it swaps for the spinner while busy.
 			const $label = $btn.children(".es-button__label").first();
@@ -2318,7 +2398,9 @@ instacertify.apply_favicon_brand_icons = function (root) {
 				ensureIconOnButton($(this));
 			});
 		$(".page-container:not(.hide)")
-			.find(".page-head .page-actions, .standard-actions")
+			.find(
+				".page-head .page-actions, .standard-actions, .layout-main-section, .ic-flow-bar, .ic-quote-cmd, .ic-cust-actions, .ic-doclib"
+			)
 			.find(BTN)
 			.each(function () {
 				ensureIconOnButton($(this));
@@ -2343,7 +2425,9 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		const $head = $(".page-container:not(.hide) .page-head").first();
 		if (!$head.length) return false;
 		if ($head.find(".page-icon-group .icon-btn:not([data-ic-box])").length) return true;
-		return !!$head.find(".page-actions").find(BTN).not("[data-ic-icon-for]").length;
+		if ($head.find(".page-actions").find(BTN).not("[data-ic-icon-for]").length) return true;
+		const $body = $(".page-container:not(.hide) .layout-main-section, .page-container:not(.hide) .ic-flow-bar");
+		return !!$body.find(BTN).not("[data-ic-icon-for]").length;
 	}
 
 	// The icon goes in while Frappe is still building the button, so the page head is
