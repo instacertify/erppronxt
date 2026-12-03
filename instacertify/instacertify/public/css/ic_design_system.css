@@ -5012,3 +5012,18 @@ html[data-theme="dark"] body .ic-field-info {
   background: var(--ic-surface-2, #1F2937) !important;
   color: var(--ic-text-2, #9AA4BC) !important;
 }
+
+/* Entrance motion from the older stylesheet is paint work on every page open.
+   Spinners keep their own animation. */
+body .widget,
+body .widget *,
+body #ic-home-root,
+body #ic-home-root *,
+body .ic-greeting,
+body .ic-summary-card,
+body .ic-project-tile,
+body .ic-hero,
+body .layout-main-section > .page-form,
+body .desk-sidebar .standard-sidebar-item {
+  animation: none !important;
+}
