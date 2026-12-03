@@ -91,20 +91,20 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 				const trk = lab.tracking_number || lab.name || "";
 				const img =
 					lab.sticker_data_uri || lab.qr_data_uri || lab.sticker_url || lab.qr_code || "";
-				return `<div class="ic-ts-qr-card" data-sample="${frappe.utils.escape_html(lab.name)}" style="border:1.5px solid #9eb8c8;border-radius:12px;padding:12px;background:#fff;">
-					<div style="font-size:11px;font-weight:700;color:#065175;margin-bottom:8px;">50 × 25 mm · unique sample QR</div>
+				return `<div class="ic-ts-qr-card" data-sample="${frappe.utils.escape_html(lab.name)}">
+					<div class="ic-ts-qr-card-kicker">50 × 25 mm · ${__("Unique Sample QR")}</div>
 					${
 						img
 							? `<img src="${frappe.utils.escape_html(img)}" alt="QR ${frappe.utils.escape_html(
 									trk
-							  )}" style="width:200px;height:100px;object-fit:contain;border:1px solid #cfd8dc;background:#fff;display:block;"/>`
-							: `<div style="padding:20px;color:#c62828;">${__("QR image missing")}</div>`
+							  )}" class="ic-ts-qr-img" />`
+							: `<div class="ic-ts-qr-missing">${__("QR image missing")}</div>`
 					}
-					<div style="margin-top:8px;font-size:12px;display:flex;justify-content:space-between;gap:8px;">
+					<div class="ic-ts-qr-meta">
 						<span>${__("Sample code")}</span>
-						<b style="font-family:monospace;color:#065175;">${frappe.utils.escape_html(trk)}</b>
+						<code>${frappe.utils.escape_html(trk)}</code>
 					</div>
-					<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">
+					<div class="ic-ts-qr-actions">
 						<button type="button" class="btn btn-xs btn-primary ic-ts-print-one" data-sample="${frappe.utils.escape_html(
 							lab.name
 						)}">${__("Print QR")}</button>
@@ -397,6 +397,11 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 					</div>
 
 					<div class="ic-ts-filters">
+						<div class="ic-ts-filter ic-ts-filter-search">
+							<label class="control-label" style="font-size:11px;margin-bottom:4px;display:block;">${__("Quick search")}</label>
+							<input type="search" class="form-control input-sm" id="ic-ts-search"
+								placeholder="${__("TR #, product, test, standard, lab…")}" />
+						</div>
 						<div class="ic-ts-filter" id="ic-ts-filter-customer"></div>
 						<div class="ic-ts-filter" id="ic-ts-filter-project"></div>
 						<button type="button" class="btn btn-sm btn-default" id="ic-ts-clear-filters">${__("Clear")}</button>
@@ -446,6 +451,7 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 		manage_page_size: 20,
 		manage_visible: 20,
 		stage_filter: "",
+		search_query: "",
 	};
 
 	const form = new frappe.ui.FieldGroup({
@@ -1065,21 +1071,40 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 								callback(tr) {
 									const x = tr.message || {};
 									const url = x.url || x.share_url || "";
+									const waText = url
+										? encodeURIComponent(
+												`Hello, please fill the Test Request Form (TRF) for ${m.testing_request}:\n${url}`
+										  )
+										: "";
 									frappe.msgprint({
 										title: __("TRF customer fill link"),
-										message: `<p><a href="${frappe.utils.escape_html(
+										message: `<div class="ic-share-link-box"><a href="${frappe.utils.escape_html(
 											url
-										)}" target="_blank">${frappe.utils.escape_html(url)}</a></p>
-										<p>
-										<a class="btn btn-xs btn-primary" href="/app/ic-test-request-form/${encodeURIComponent(
-											x.name
-										)}">${__("Open TRF")}</a>
+										)}" target="_blank" rel="noopener">${frappe.utils.escape_html(url)}</a></div>
+										<div class="ic-share-link-actions">
+										<button type="button" class="btn btn-xs btn-primary" id="ic-ts-new-trf-copy">${__("Copy Link")}</button>
+										${
+											waText
+												? `<a class="btn btn-xs btn-default" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">${__(
+														"WhatsApp"
+												  )}</a>`
+												: ""
+										}
 										<a class="btn btn-xs btn-default" href="/app/ic-test-request-form/${encodeURIComponent(
 											x.name
-										)}">${__("Edit TRF")}</a>
-										</p>`,
+										)}">${__("Open TRF")}</a>
+										</div>`,
 										indicator: "green",
 									});
+									setTimeout(() => {
+										$("#ic-ts-new-trf-copy").on("click", () => {
+											if (url && navigator.clipboard && navigator.clipboard.writeText) {
+												navigator.clipboard.writeText(url).then(() => {
+													frappe.show_alert({ message: __("TRF link copied"), indicator: "green" });
+												});
+											}
+										});
+									}, 40);
 								},
 							});
 						}
@@ -1189,9 +1214,30 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 			return;
 		}
 
-		const filtered_raw = state.stage_filter
-			? rows.filter((tr) => (tr.status || "") === state.stage_filter)
+		const q = (state.search_query || "").toLowerCase().trim();
+		const q_rows = q
+			? rows.filter((tr) =>
+					[
+						tr.name,
+						tr.title,
+						tr.product,
+						tr.customer,
+						tr.customer_name,
+						tr.project,
+						tr.test_name,
+						tr.applicable_standard,
+						tr.laboratory,
+						tr.laboratory_name,
+						tr.status,
+					]
+						.join(" ")
+						.toLowerCase()
+						.includes(q)
+			  )
 			: rows;
+		const filtered_raw = state.stage_filter
+			? q_rows.filter((tr) => (tr.status || "") === state.stage_filter)
+			: q_rows;
 		const stage_rank = (tr) => {
 			const idx = TR_STAGES.findIndex((s) => s.name === tr.status);
 			return idx < 0 ? TR_STAGES.length : idx;
@@ -1251,8 +1297,7 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 									<th>${__("Location")}</th>
 									<th>${__("Tests")}</th>
 									<th>${__("Journey")}</th>
-									<th style="min-width:140px">${__("Move to")}</th>
-									<th style="width:72px"></th>
+									<th style="min-width:150px">${__("Move Location")}</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -1267,7 +1312,7 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 												)}</b></a>
 											</td>
 											<td class="ic-ts-desc-cell">${frappe.utils.escape_html(s.sample_description || "—")}</td>
-											<td><span class="ic-ts-pill" style="background:${color}22;color:${color}">${frappe.utils.escape_html(
+											<td><span class="ic-ts-pill" style="background:${color}1f;color:${color}">${frappe.utils.escape_html(
 												loc
 											)}</span></td>
 											<td style="text-align:center"><span class="ic-ts-count" title="${__(
@@ -1275,11 +1320,6 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 											)}">${cint(s.linked_test_count) || 1}</span></td>
 											<td>${journey_mini(loc)}</td>
 											<td>${location_select(s, loc)}</td>
-											<td>
-												<button type="button" class="btn btn-xs btn-default ic-ts-loc-apply" data-sample="${frappe.utils.escape_html(
-													s.name
-												)}">${__("Update")}</button>
-											</td>
 										</tr>`;
 									})
 									.join("")}
@@ -1367,13 +1407,6 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 								)}" data-trf="${frappe.utils.escape_html(tr.trf_name || "")}" data-pdf="${frappe.utils.escape_html(
 									tr.trf_pdf_file || ""
 								)}" title="${__("Download TRF PDF")}">${__("TRF PDF")}</button>
-								<button type="button" class="btn btn-xs btn-default ic-ts-edit-price" data-tr="${frappe.utils.escape_html(
-									tr.name
-								)}" data-buy="${frappe.utils.escape_html(String(tr.library_buying_price ?? ""))}" data-sell="${frappe.utils.escape_html(
-									String(tr.suggested_selling_price ?? "")
-								)}" data-currency="${frappe.utils.escape_html(
-									tr.price_currency || "INR"
-								)}" title="${__("Edit buying / selling price")}">${__("Edit Price")}</button>
 								<a class="btn btn-xs btn-default" href="/app/ic-testing-request/${encodeURIComponent(
 									tr.name
 								)}">${__("Open")}</a>
@@ -1468,20 +1501,7 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 			state.expanded[name] = !state.expanded[name];
 			render_manage(state.board_rows);
 		});
-		$board.find(".ic-ts-loc-apply").on("click", function (e) {
-			e.stopPropagation();
-			const sample = $(this).data("sample");
-			const $sel = $board.find(`.ic-ts-loc-select[data-sample="${CSS.escape(sample)}"]`);
-			const loc = $sel.val();
-			const current = $sel.data("current");
-			if (!loc || loc === current) {
-				frappe.show_alert({ message: __("Location unchanged"), indicator: "blue" });
-				return;
-			}
-			set_location(sample, loc);
-		});
 		$board.find(".ic-ts-loc-select").on("change", function () {
-			// optional auto-apply on change for faster workflow
 			const sample = $(this).data("sample");
 			const loc = $(this).val();
 			const current = $(this).data("current");
@@ -1533,24 +1553,30 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 					});
 					return;
 				}
+				const waText = encodeURIComponent(
+					`Hello, please fill the Test Request Form (TRF) for ${tr_name}:\n${url}`
+				);
 				frappe.msgprint({
 					title: __("TRF customer fill link"),
-					message: `<p><a href="${frappe.utils.escape_html(
+					message: `<div class="ic-share-link-box"><a href="${frappe.utils.escape_html(
 						url
-					)}" target="_blank" rel="noopener">${frappe.utils.escape_html(url)}</a></p>
-					<p><button type="button" class="btn btn-xs btn-default" id="ic-ts-copy-trf-url">${__(
-						"Copy link"
+					)}" target="_blank" rel="noopener">${frappe.utils.escape_html(url)}</a></div>
+					<div class="ic-share-link-actions"><button type="button" class="btn btn-xs btn-primary" id="ic-ts-copy-trf-url">${__(
+						"Copy Link"
 					)}</button>
+					<a class="btn btn-xs btn-default" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">${__(
+						"WhatsApp"
+					)}</a>
 					${
 						name
-							? ` <a class="btn btn-xs btn-primary" href="/app/ic-test-request-form/${encodeURIComponent(
+							? `<a class="btn btn-xs btn-default" href="/app/ic-test-request-form/${encodeURIComponent(
 									name
 							  )}">${__("Open TRF")}</a>
 							   <button type="button" class="btn btn-xs btn-default ic-ts-dlg-edit-trf" data-trf="${frappe.utils.escape_html(
 									name
-							  )}">${__("Edit TRF")}</button>`
+							  )}">${__("Reopen / Edit")}</button>`
 							: ""
-					}</p>`,
+					}</div>`,
 					indicator: "green",
 				});
 				setTimeout(() => {
@@ -1794,11 +1820,19 @@ frappe.pages["testing-samples"].on_page_load = function (wrapper) {
 	});
 	page.main.find("#ic-ts-goto-generate").on("click", () => switch_tab("generate"));
 	page.main.find("#ic-ts-goto-manage").on("click", () => switch_tab("manage"));
+	page.main.find("#ic-ts-search").on("input", function () {
+		state.search_query = this.value || "";
+		state.manage_visible = cint(state.manage_page_size) || 20;
+		render_manage(state.board_rows);
+	});
 	page.main.find("#ic-ts-clear-filters").on("click", () => {
 		filter_customer.set_value("");
 		filter_project.set_value("");
+		page.main.find("#ic-ts-search").val("");
 		state.filter_customer = "";
 		state.filter_project = "";
+		state.search_query = "";
+		state.stage_filter = "";
 		refresh_manage();
 	});
 
