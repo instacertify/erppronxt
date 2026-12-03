@@ -4363,6 +4363,215 @@ html[data-theme-mode="dark"] .ic-lr-card {
   color: var(--ic-text) !important;
 }
 
+/* ==========================================================================
+   Guided Lead -> Quote -> Document Collection -> Project Delivery Flow Bar
+   ========================================================================== */
+.ic-flow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 11px 14px;
+  margin-bottom: 12px;
+  background: var(--ic-card);
+  border: 1px solid var(--ic-line);
+  border-radius: 12px;
+  box-shadow: var(--ic-shadow);
+}
+
+.ic-flow-bar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.ic-flow-badges,
+.ic-flow-dlg-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ic-flow-dlg-banner {
+  margin-bottom: 10px;
+}
+
+.ic-flow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--ic-bg);
+  border: 1px solid var(--ic-line);
+  color: var(--ic-text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+
+.ic-flow-pill b {
+  color: var(--ic-text);
+  font-weight: 700;
+}
+
+.ic-flow-pill.is-source {
+  background: var(--ic-brand-soft);
+  border-color: transparent;
+  color: var(--ic-brand);
+}
+
+.ic-flow-pill.is-source b {
+  color: var(--ic-brand);
+}
+
+.ic-flow-pill.is-inquiry {
+  background: var(--ic-info-bg);
+  border-color: transparent;
+  color: var(--ic-info);
+}
+
+.ic-flow-pill.is-suggest {
+  background: var(--ic-ok-bg);
+  border-color: transparent;
+  color: var(--ic-ok);
+}
+
+.ic-flow-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.ic-flow-step {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--ic-bg);
+  color: var(--ic-text-2);
+  font-weight: 600;
+}
+
+.ic-flow-step.is-done {
+  background: var(--ic-ok-bg);
+  color: var(--ic-ok);
+}
+
+.ic-flow-sep {
+  color: var(--ic-text-3, #94A3B8);
+  font-size: 11px;
+}
+
+.ic-flow-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.ic-flow-bar-actions .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+}
+
+.ic-quote-cmd-actions .ic-qcmd-kickoff.is-accept {
+  background: var(--ic-ok-bg) !important;
+  border-color: rgba(14, 124, 80, 0.25) !important;
+  color: var(--ic-ok) !important;
+}
+
+.ic-quote-cmd-actions .ic-qcmd-kickoff.is-accept:hover {
+  background: var(--ic-ok-solid) !important;
+  border-color: var(--ic-ok-solid) !important;
+  color: #fff !important;
+}
+
+.ic-flow-hint {
+  font-size: 12px;
+  color: var(--ic-text-2);
+  line-height: 1.45;
+}
+
+.ic-flow-preview-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ic-flow-preview-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ic-text);
+}
+
+.ic-flow-result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ic-flow-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--ic-bg);
+  border: 1px solid var(--ic-line);
+  font-size: 12.5px;
+}
+
+.ic-flow-result-row span {
+  color: var(--ic-text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ic-flow-result-row b {
+  flex: 1;
+  color: var(--ic-text);
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .ic-flow-bar,
+html[data-theme-mode="dark"] .ic-flow-bar {
+  background: var(--ic-card) !important;
+  border-color: var(--ic-line) !important;
+}
+
+html[data-theme="dark"] .ic-flow-bar .btn-default,
+html[data-theme-mode="dark"] .ic-flow-bar .btn-default {
+  background: var(--ic-surface-2, #1F2937) !important;
+  border-color: var(--ic-line) !important;
+  color: var(--ic-text) !important;
+}
+
+
 
 
 

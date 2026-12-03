@@ -1404,7 +1404,12 @@ def _advance_linked_lead(doc, stage: str):
 
 
 @frappe.whitelist()
-def start_project_from_quotation(quotation: str):
+def start_project_from_quotation(
+	quotation: str,
+	primary_assignee: str | None = None,
+	team_users=None,
+	customer_override: str | None = None,
+):
 	qt = frappe.get_doc("Quotation", quotation)
 	if qt.ic_workflow_status != "Accepted" and qt.get("workflow_state") != "IC Accepted":
 		# Allow if explicitly accepted via status
@@ -1415,9 +1420,23 @@ def start_project_from_quotation(quotation: str):
 	if existing:
 		return {"project": existing}
 
-	customer = None
-	if qt.quotation_to == "Customer":
-		customer = qt.party_name
+	customer = customer_override
+	if not customer:
+		if qt.quotation_to == "Customer":
+			customer = qt.party_name
+		elif qt.quotation_to == "Lead" and qt.party_name:
+			try:
+				from instacertify.crm.workflow import ensure_customer_for_lead
+
+				customer = ensure_customer_for_lead(qt.party_name)
+			except Exception:
+				customer = frappe.db.get_value("Lead", qt.party_name, "customer")
+
+	party_label = (
+		(frappe.db.get_value("Customer", customer, "customer_name") if customer else None)
+		or qt.get("customer_name")
+		or qt.party_name
+	)
 
 	products = []
 	for p in qt.get("ic_products") or []:
@@ -1429,10 +1448,51 @@ def start_project_from_quotation(quotation: str):
 	for t in qt.get("ic_test_items") or []:
 		testing.append(f"{t.product_name} / {t.test_name} ({t.applicable_standard or ''})")
 
+	# Seed team: explicitly selected primary/team first, then quotation assignees / owner
+	from instacertify.team.assignees import get_assignee_users
+
+	chosen_team = []
+	if isinstance(team_users, str):
+		import json
+
+		try:
+			parsed = json.loads(team_users) if team_users.strip().startswith("[") else team_users.split(",")
+		except Exception:
+			parsed = team_users.split(",")
+		chosen_team = [str(u).strip() for u in parsed if str(u).strip()]
+	elif isinstance(team_users, (list, tuple)):
+		chosen_team = [str(u).strip() for u in team_users if str(u).strip()]
+
+	seed_candidates = []
+	if primary_assignee:
+		seed_candidates.append(primary_assignee)
+	seed_candidates.extend(chosen_team)
+	seed_candidates.extend(get_assignee_users(qt, primary_field="ic_primary_assignee"))
+	seed_candidates.extend(
+		[
+			getattr(qt, "ic_assigned_salesperson", None),
+			getattr(qt, "ic_assigned_operations_manager", None),
+			qt.owner,
+		]
+	)
+
+	team_users_clean = []
+	for u in seed_candidates:
+		if u and u not in team_users_clean and frappe.db.exists("User", u):
+			team_users_clean.append(u)
+
+	lead_owner = (
+		primary_assignee
+		or (team_users_clean[0] if team_users_clean else None)
+		or qt.get("ic_primary_assignee")
+		or getattr(qt, "ic_assigned_salesperson", None)
+		or qt.owner
+	)
+
 	project = frappe.get_doc(
 		{
 			"doctype": "Project",
-			"project_name": f"{qt.ic_service_name or 'Project'} – {qt.party_name}",
+			"project_name": f"{qt.ic_service_name or 'Project'} – {party_label}"[:140],
 			"customer": customer,
 			"company": qt.company,
 			"expected_start_date": frappe.utils.today(),
@@ -1446,25 +1506,10 @@ def start_project_from_quotation(quotation: str):
 			"ic_deliverables": frappe.utils.strip_html(qt.ic_deliverables or "")[:500],
 			"ic_testing_requirements": "\n".join(testing),
 			"ic_timeline": frappe.utils.strip_html(qt.get("ic_timeline_details") or "")[:500],
-			"ic_assigned_employee": (
-				qt.get("ic_primary_assignee")
-				or getattr(qt, "ic_assigned_salesperson", None)
-				or qt.owner
-			),
+			"ic_assigned_employee": lead_owner,
 		}
 	)
-	# Seed team: quotation assignees first, then legacy salesperson / ops / owner
-	from instacertify.team.assignees import get_assignee_users
-
-	team_users = []
-	for u in get_assignee_users(qt, primary_field="ic_primary_assignee") + [
-		getattr(qt, "ic_assigned_salesperson", None),
-		getattr(qt, "ic_assigned_operations_manager", None),
-		qt.owner,
-	]:
-		if u and u not in team_users and frappe.db.exists("User", u):
-			team_users.append(u)
-	for i, user in enumerate(team_users):
+	for i, user in enumerate(team_users_clean):
 		project.append(
 			"ic_team_members",
 			{
@@ -1494,7 +1539,7 @@ def start_project_from_quotation(quotation: str):
 				"ic_customer": customer,
 			}
 		)
-		append_assignees_from_users(task, team_users)
+		append_assignees_from_users(task, team_users_clean)
 		task.insert(ignore_permissions=True)
 
 	_notify_project_assigned(project)

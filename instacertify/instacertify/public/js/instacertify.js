@@ -3080,24 +3080,8 @@ frappe.ui.form.on("Quotation", {
 					);
 				}, __("Actions"));
 
-				frm.add_custom_button(__("Start Project"), () => {
-					frappe.call({
-						method: "instacertify.quotation.events.start_project_from_quotation",
-						args: { quotation: frm.doc.name },
-						freeze: true,
-						callback(r) {
-							const created = (r.message && r.message.testing_requests) || [];
-							if (created.length) {
-								frappe.show_alert({
-									message: __("Created {0} testing request(s) from lab library lines", [
-										created.length,
-									]),
-									indicator: "green",
-								});
-							}
-							frappe.set_route("Form", "Project", r.message.project);
-						},
-					});
+				frm.add_custom_button(__("Start Project & Docs"), () => {
+					instacertify.open_quote_accepted_kickoff_dialog(frm);
 				}, __("Actions"));
 
 				if ((frm.doc.ic_test_items || []).length) {
@@ -7604,6 +7588,9 @@ function ic_bind_customer_related_actions(frm) {
 frappe.ui.form.on("Project", {
 	refresh(frm) {
 		instacertify.render_project_progress_tracker(frm);
+		if (!frm.is_new()) {
+			instacertify.render_project_flow_bar(frm);
+		}
 
 		// Optional Quotation map — filter to this customer's quotes
 		frm.set_query("ic_quotation", () => {
@@ -9967,7 +9954,14 @@ instacertify.render_customer_currency_banner = function (frm) {
 						? `
 							<button type="button" class="btn btn-default btn-sm ic-qcmd-preview">${__("Preview")}</button>
 							<button type="button" class="btn btn-default btn-sm ic-qcmd-pdf">${__("PDF")}</button>
-							<button type="button" class="btn btn-primary btn-sm ic-qcmd-share">${__("Share Link")}</button>
+							<button type="button" class="btn btn-default btn-sm ic-qcmd-align">${__("Align Team")}</button>
+							<button type="button" class="btn btn-default btn-sm ic-qcmd-docs">${__("Ask Docs")}</button>
+							${
+								wf === "Accepted"
+									? `<button type="button" class="btn btn-primary btn-sm ic-qcmd-kickoff">${__("Start Delivery & Docs")}</button>`
+									: `<button type="button" class="btn btn-default btn-sm ic-qcmd-kickoff is-accept">${__("Customer Accepted")}</button>
+									   <button type="button" class="btn btn-primary btn-sm ic-qcmd-share">${__("Share Link")}</button>`
+							}
 						`
 						: ""
 				}
@@ -9988,6 +9982,15 @@ instacertify.render_customer_currency_banner = function (frm) {
 	});
 	wrap.find(".ic-qcmd-share").off("click.icShare").on("click.icShare", () => {
 		instacertify.share_quotation_with_customer_action(frm);
+	});
+	wrap.find(".ic-qcmd-align").off("click.icAlign").on("click.icAlign", () => {
+		instacertify.open_align_team_dialog("Quotation", frm.doc.name, { frm });
+	});
+	wrap.find(".ic-qcmd-docs").off("click.icDocs").on("click.icDocs", () => {
+		instacertify.open_record_document_request_dialog("Quotation", frm.doc.name, { frm });
+	});
+	wrap.find(".ic-qcmd-kickoff").off("click.icKickoff").on("click.icKickoff", () => {
+		instacertify.open_quote_accepted_kickoff_dialog(frm);
 	});
 	instacertify.set_df_if_changed(
 		frm,
@@ -11103,7 +11106,20 @@ frappe.ui.form.on("Lead", {
 			});
 			instacertify.load_lead_related(frm);
 			instacertify.render_lead_reminder_banner(frm);
-			frm.add_custom_button(__("Create Quotation"), () => {
+			instacertify.render_lead_flow_bar(frm);
+			frm.add_custom_button(__("Share Quote from Library"), () => {
+				instacertify.open_lead_quote_from_library(frm.doc.name, { frm });
+			}, __("Create"));
+			frm.add_custom_button(__("Start Project"), () => {
+				instacertify.open_start_project_from_lead(frm.doc.name, { frm });
+			}, __("Create"));
+			frm.add_custom_button(__("Collect Customer Documents"), () => {
+				instacertify.open_record_document_request_dialog("Lead", frm.doc.name, { frm });
+			}, __("Create"));
+			frm.add_custom_button(__("Align Teammate"), () => {
+				instacertify.open_align_team_dialog("Lead", frm.doc.name, { frm });
+			}, __("Create"));
+			frm.add_custom_button(__("Blank Quotation"), () => {
 				frappe.model.open_mapped_doc({
 					method: "erpnext.crm.doctype.lead.lead.make_quotation",
 					frm: frm,
@@ -13019,3 +13035,856 @@ frappe.listview_settings["IC Testing Request"] = {
 		},
 	},
 };
+
+/* ==========================================================================
+   Guided Lead -> Quote -> Document Collection -> Project Delivery Flow
+   Library-driven, low-logic next-step actions & team alignment everywhere
+   ========================================================================== */
+
+instacertify._fetch_workflow_context = function (doctype, name, cb) {
+	frappe.call({
+		method: "instacertify.crm.workflow.get_workflow_context",
+		args: { doctype, name },
+		callback(r) {
+			cb((r && r.message) || {});
+		},
+	});
+};
+
+instacertify._render_doc_pack_preview_html = function (templates, selectedName) {
+	const row = (templates || []).find((t) => t.name === selectedName);
+	if (!row) {
+		return `<div class="ic-flow-hint">${__(
+			"Select a certification document pack from the library to preview required uploads and data fields."
+		)}</div>`;
+	}
+	const esc = frappe.utils.escape_html;
+	const items = row.items || [];
+	const uploads = items.filter((i) => i.entry_type !== "Fill Field");
+	const fills = items.filter((i) => i.entry_type === "Fill Field");
+	const previewRows = items
+		.slice(0, 6)
+		.map((i) => {
+			const isFill = i.entry_type === "Fill Field";
+			return `<li><span class="ic-doclib-badge ${isFill ? "is-fill" : "is-upload"}">${
+				isFill ? __("Fill") : __("Upload")
+			}</span><span>${esc(i.document_name || "")}${i.is_mandatory ? " *" : ""}</span></li>`;
+		})
+		.join("");
+	const more =
+		items.length > 6
+			? `<div class="ic-flow-hint" style="margin-top:6px;">${__("+{0} more checklist item(s)", [
+					items.length - 6,
+			  ])}</div>`
+			: "";
+	return `
+		<div class="ic-doc-dlg-preview">
+			<div class="ic-doc-dlg-preview-head">
+				<strong>${esc(row.display_name || row.template_name || row.name)}</strong>
+				<span>${esc(row.category || "General")} · ${__("{0} uploads · {1} fields", [
+					uploads.length,
+					fills.length,
+				])}</span>
+			</div>
+			${row.notes ? `<p class="ic-doc-dlg-preview-desc">${esc(row.notes)}</p>` : ""}
+			<ul class="ic-flow-preview-list">${previewRows}</ul>
+			${more}
+		</div>
+	`;
+};
+
+instacertify._render_quote_template_preview_html = function (templates, selectedName) {
+	const row = (templates || []).find((t) => t.name === selectedName);
+	if (!row) {
+		return `<div class="ic-flow-hint">${__(
+			"Choose a pre-formatted Quote Template from the library, or leave blank to start a standard quotation."
+		)}</div>`;
+	}
+	const esc = frappe.utils.escape_html;
+	return `
+		<div class="ic-doc-dlg-preview">
+			<div class="ic-doc-dlg-preview-head">
+				<strong>${esc(row.display_name || row.template_name || row.name)}</strong>
+				<span>${esc(row.quotation_type || "Consulting")}${
+					row.service_family ? ` · ${esc(row.service_family)}` : ""
+				}</span>
+			</div>
+			${
+				row.service_name
+					? `<p class="ic-doc-dlg-preview-desc">${__("Service")}: <b>${esc(row.service_name)}</b></p>`
+					: ""
+			}
+			<div class="ic-flow-hint">${__(
+				"Auto-fills deliverables, terms, timelines, commercials, and print format from this library template."
+			)}</div>
+		</div>
+	`;
+};
+
+instacertify._show_kickoff_result_dialog = function (title, res) {
+	const esc = frappe.utils.escape_html;
+	const docUrl = (res && (res.doc_share_url || res.url || res.share_url)) || "";
+	const waText = docUrl
+		? encodeURIComponent(
+				`Hello, thank you for confirming with Instacertify! Please upload the required certification documents and fill your details using this secure link:\n${docUrl}`
+		  )
+		: "";
+	const summaryChips = [];
+	if (res.project) {
+		summaryChips.push(
+			`<div class="ic-flow-result-row"><span>${__("Delivery Project")}</span><b>${esc(
+				res.project_name || res.project
+			)}</b><a class="btn btn-xs btn-default" href="/app/project/${encodeURIComponent(
+				res.project
+			)}">${__("Open Project")}</a></div>`
+		);
+	}
+	if (res.document_request) {
+		summaryChips.push(
+			`<div class="ic-flow-result-row"><span>${__("Document Sheet")}</span><b>${esc(
+				res.document_request
+			)}</b><a class="btn btn-xs btn-default" href="/app/ic-document-request/${encodeURIComponent(
+				res.document_request
+			)}">${__("Open Sheet")}</a></div>`
+		);
+	}
+	if (res.invoice) {
+		summaryChips.push(
+			`<div class="ic-flow-result-row"><span>${__("Draft Invoice")}</span><b>${esc(
+				res.invoice
+			)}</b><a class="btn btn-xs btn-default" href="/app/sales-invoice/${encodeURIComponent(
+				res.invoice
+			)}">${__("Open Invoice")}</a></div>`
+		);
+	}
+	if ((res.testing_requests || []).length) {
+		summaryChips.push(
+			`<div class="ic-flow-result-row"><span>${__("Testing Requests")}</span><b>${esc(
+				res.testing_requests.join(", ")
+			)}</b><a class="btn btn-xs btn-default" href="/app/testing-samples">${__("Open Testing")}</a></div>`
+		);
+	}
+
+	const d = new frappe.ui.Dialog({
+		title: title || __("Ready for Delivery"),
+		fields: [
+			{
+				fieldtype: "HTML",
+				options: `
+					<div class="ic-flow-result-list">${summaryChips.join("")}</div>
+					${
+						docUrl
+							? `
+								<div style="margin-top:12px;">
+									<div style="font-size:12px;font-weight:700;margin-bottom:4px;">${__(
+										"Customer Document Collection Portal Link"
+									)}</div>
+									<div class="ic-share-link-box"><a href="${esc(docUrl)}" target="_blank" rel="noopener">${esc(
+										docUrl
+									)}</a></div>
+									<div class="ic-share-link-actions">
+										<button type="button" class="btn btn-primary btn-sm ic-flow-copy-url">${__("Copy Link")}</button>
+										<a class="btn btn-default btn-sm" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">${__(
+											"Send via WhatsApp"
+										)}</a>
+										<a class="btn btn-default btn-sm" href="${esc(docUrl)}" target="_blank" rel="noopener">${__(
+											"Open Portal"
+										)}</a>
+									</div>
+								</div>
+							`
+							: ""
+					}
+				`,
+			},
+		],
+		primary_action_label: res.project ? __("Open Project") : __("Done"),
+		primary_action() {
+			d.hide();
+			if (res.project) frappe.set_route("Form", "Project", res.project);
+		},
+	});
+	d.$body.find(".ic-flow-copy-url").on("click", () => {
+		if (docUrl && navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(docUrl).then(() => {
+				frappe.show_alert({ message: __("Document portal link copied"), indicator: "green" });
+			});
+		}
+	});
+	if (docUrl && navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(docUrl).catch(() => {});
+	}
+	d.show();
+};
+
+/** 1-click Quote from Library modal launched from a Lead form or CRM Kanban drawer. */
+instacertify.open_lead_quote_from_library = function (leadName, opts) {
+	opts = opts || {};
+	instacertify._fetch_workflow_context("Lead", leadName, (ctx) => {
+		const qTemplates = ctx.quote_templates || [];
+		const qOptions = [""]
+			.concat(qTemplates.map((t) => t.name))
+			.join("\n");
+		const suggested = ctx.suggested_quote_template || "";
+		const esc = frappe.utils.escape_html;
+
+		const d = new frappe.ui.Dialog({
+			title: __("Share Quote from Library"),
+			size: "large",
+			fields: [
+				{
+					fieldtype: "HTML",
+					options: `<div class="ic-flow-dlg-banner">
+						${ctx.source ? `<span class="ic-flow-pill is-source">${__("Source")}: ${esc(ctx.source)}</span>` : ""}
+						${ctx.inquiry ? `<span class="ic-flow-pill is-inquiry">${__("Inquiry")}: ${esc(ctx.inquiry)}</span>` : ""}
+						${
+							suggested
+								? `<span class="ic-flow-pill is-suggest">${__("Suggested match pre-selected")}</span>`
+								: ""
+						}
+					</div>`,
+				},
+				{
+					fieldname: "template",
+					fieldtype: "Select",
+					label: __("Choose Quote Format from Library"),
+					options: qOptions,
+					default: suggested,
+					description: __("Pre-formatted certification & testing quotation templates."),
+					onchange() {
+						const val = d.get_value("template");
+						d.fields_dict.tpl_preview.$wrapper.html(
+							instacertify._render_quote_template_preview_html(qTemplates, val)
+						);
+						const match = qTemplates.find((t) => t.name === val);
+						if (match && match.quotation_type) {
+							d.set_value("quotation_type", match.quotation_type);
+						}
+					},
+				},
+				{
+					fieldname: "tpl_preview",
+					fieldtype: "HTML",
+					options: instacertify._render_quote_template_preview_html(qTemplates, suggested),
+				},
+				{ fieldtype: "Section Break", label: __("Align & Share") },
+				{
+					fieldname: "quotation_type",
+					fieldtype: "Select",
+					label: __("Quotation Type"),
+					options: "Consulting\nTesting\nRenewal\nService\nMultiple Products / Multiple Services\nOther",
+					default:
+						(qTemplates.find((t) => t.name === suggested) || {}).quotation_type || "Consulting",
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "primary_assignee",
+					fieldtype: "Link",
+					options: "User",
+					label: __("Align Person (Owner)"),
+					default: ctx.aligned_primary || frappe.session.user,
+				},
+				{ fieldtype: "Section Break" },
+				{
+					fieldname: "share_now",
+					fieldtype: "Check",
+					label: __("Generate customer portal share link immediately (skip opening draft first)"),
+					default: 0,
+				},
+				{
+					fieldname: "handoff_note",
+					fieldtype: "Small Text",
+					label: __("Quick note for aligned teammate (optional)"),
+				},
+			],
+			primary_action_label: __("Create Quotation"),
+			primary_action(values) {
+				frappe.call({
+					method: "instacertify.crm.workflow.create_quotation_from_lead_library",
+					args: {
+						lead: leadName,
+						template: values.template || null,
+						quotation_type: values.quotation_type || "Consulting",
+						primary_assignee: values.primary_assignee || null,
+						share_now: values.share_now ? 1 : 0,
+						handoff_note: values.handoff_note || null,
+					},
+					freeze: true,
+					freeze_message: __("Creating quotation from library…"),
+					callback(r) {
+						d.hide();
+						const res = (r && r.message) || {};
+						if (opts.on_done) opts.on_done(res);
+						if (opts.frm && typeof opts.frm.reload_doc === "function") opts.frm.reload_doc();
+						if (res.url) {
+							const wa = encodeURIComponent(
+								`Hello, please review your Instacertify quotation (${res.quotation}):\n${res.url}`
+							);
+							const sd = new frappe.ui.Dialog({
+								title: __("Quotation Created & Ready to Share"),
+								fields: [
+									{
+										fieldtype: "HTML",
+										options: `
+											<p class="text-muted">${__("Quotation {0} is ready for {1}.", [
+												esc(res.quotation),
+												esc(res.customer_name || ""),
+											])}</p>
+											<div class="ic-share-link-box"><a href="${esc(res.url)}" target="_blank" rel="noopener">${esc(
+												res.url
+											)}</a></div>
+											<div class="ic-share-link-actions">
+												<button type="button" class="btn btn-primary btn-sm ic-ql-copy">${__("Copy Link")}</button>
+												<a class="btn btn-default btn-sm" href="https://wa.me/?text=${wa}" target="_blank" rel="noopener">${__(
+													"Share via WhatsApp"
+												)}</a>
+												<a class="btn btn-default btn-sm" href="/app/quotation/${encodeURIComponent(
+													res.quotation
+												)}">${__("Open Quotation")}</a>
+											</div>
+										`,
+									},
+								],
+							});
+							sd.$body.find(".ic-ql-copy").on("click", () => {
+								if (navigator.clipboard && navigator.clipboard.writeText) {
+									navigator.clipboard.writeText(res.url).then(() => {
+										frappe.show_alert({ message: __("Quotation link copied"), indicator: "green" });
+									});
+								}
+							});
+							sd.show();
+						} else if (res.quotation) {
+							frappe.show_alert({
+								message: __("Quotation {0} created from library", [res.quotation]),
+								indicator: "green",
+							});
+							frappe.set_route("Form", "Quotation", res.quotation);
+						}
+					},
+				});
+			},
+		});
+		d.$wrapper.find(".modal-footer").prepend(
+			`<button type="button" class="btn btn-default btn-sm ic-browse-qlib" style="margin-right:auto;">${__(
+				"Browse Quote Library"
+			)}</button>`
+		);
+		d.$wrapper.find(".ic-browse-qlib").on("click", () => {
+			d.hide();
+			frappe.set_route("quote-format-library");
+		});
+		d.show();
+	});
+};
+
+/** 1-click Start Project directly from a Lead (+ Align Team + Optional Document Collection Pack). */
+instacertify.open_start_project_from_lead = function (leadName, opts) {
+	opts = opts || {};
+	instacertify._fetch_workflow_context("Lead", leadName, (ctx) => {
+		const docTemplates = ctx.doc_templates || [];
+		const docOptions = [""].concat(docTemplates.map((t) => t.name)).join("\n");
+		const suggestedDoc = ctx.suggested_doc_template || "";
+		const esc = frappe.utils.escape_html;
+
+		const d = new frappe.ui.Dialog({
+			title: __("Start Delivery Project from Lead"),
+			size: "large",
+			fields: [
+				{
+					fieldtype: "HTML",
+					options: `<div class="ic-flow-dlg-banner">
+						${ctx.source ? `<span class="ic-flow-pill is-source">${__("Source")}: ${esc(ctx.source)}</span>` : ""}
+						${ctx.inquiry ? `<span class="ic-flow-pill is-inquiry">${__("Inquiry")}: ${esc(ctx.inquiry)}</span>` : ""}
+						<span class="ic-flow-pill">${__("Customer record will be linked automatically")}</span>
+					</div>`,
+				},
+				{
+					fieldname: "project_name",
+					fieldtype: "Data",
+					label: __("Project Title (leave blank to auto-name)"),
+					default: ctx.inquiry ? `${ctx.inquiry}` : "",
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "primary_assignee",
+					fieldtype: "Link",
+					options: "User",
+					label: __("Align Primary Owner"),
+					default: ctx.aligned_primary || frappe.session.user,
+					reqd: 1,
+				},
+				{ fieldtype: "Section Break", label: __("Ask Customer for Documents Now (Optional)") },
+				{
+					fieldname: "doc_template",
+					fieldtype: "Select",
+					label: __("Certification Document Pack from Library"),
+					options: docOptions,
+					default: suggestedDoc,
+					onchange() {
+						d.fields_dict.doc_preview.$wrapper.html(
+							instacertify._render_doc_pack_preview_html(docTemplates, d.get_value("doc_template"))
+						);
+					},
+				},
+				{
+					fieldname: "doc_preview",
+					fieldtype: "HTML",
+					options: instacertify._render_doc_pack_preview_html(docTemplates, suggestedDoc),
+				},
+				{
+					fieldname: "share_docs",
+					fieldtype: "Check",
+					label: __("Generate customer document upload link right away"),
+					default: 1,
+					depends_on: "eval:doc.doc_template",
+				},
+				{
+					fieldname: "handoff_note",
+					fieldtype: "Small Text",
+					label: __("Handoff note for aligned owner (optional)"),
+				},
+			],
+			primary_action_label: __("Start Project"),
+			primary_action(values) {
+				frappe.call({
+					method: "instacertify.crm.workflow.start_project_from_lead",
+					args: {
+						lead: leadName,
+						project_name: values.project_name || null,
+						primary_assignee: values.primary_assignee || null,
+						doc_template: values.doc_template || null,
+						share_docs: values.share_docs ? 1 : 0,
+						handoff_note: values.handoff_note || null,
+					},
+					freeze: true,
+					freeze_message: __("Starting project & preparing documents…"),
+					callback(r) {
+						d.hide();
+						const res = (r && r.message) || {};
+						if (opts.on_done) opts.on_done(res);
+						if (opts.frm && typeof opts.frm.reload_doc === "function") opts.frm.reload_doc();
+						instacertify._show_kickoff_result_dialog(__("Project Started"), res);
+					},
+				});
+			},
+		});
+		d.show();
+	});
+};
+
+/** 1-click "Customer Accepted -> Kick Off Project + Align Team + Ask Documents" modal on Quotation. */
+instacertify.open_quote_accepted_kickoff_dialog = function (frm) {
+	if (!frm || !frm.doc || frm.is_new()) {
+		frappe.msgprint(__("Save the quotation first."));
+		return;
+	}
+	instacertify._fetch_workflow_context("Quotation", frm.doc.name, (ctx) => {
+		const docTemplates = ctx.doc_templates || [];
+		const docOptions = [""].concat(docTemplates.map((t) => t.name)).join("\n");
+		const suggestedDoc = ctx.suggested_doc_template || "";
+		const alreadyAccepted = frm.doc.ic_workflow_status === "Accepted";
+		const existingProj = ctx.project || "";
+		const esc = frappe.utils.escape_html;
+
+		const d = new frappe.ui.Dialog({
+			title: alreadyAccepted
+				? __("Kick Off Delivery & Customer Documents")
+				: __("Customer Accepted — Kick Off Delivery"),
+			size: "large",
+			fields: [
+				{
+					fieldtype: "HTML",
+					options: `<div class="ic-flow-dlg-banner">
+						<span class="ic-flow-pill is-suggest">${
+							alreadyAccepted
+								? __("Quotation Accepted")
+								: __("Marks Quotation Accepted & launches selected steps")
+						}</span>
+						${
+							existingProj
+								? `<span class="ic-flow-pill">${__("Linked Project")}: ${esc(existingProj)}</span>`
+								: ""
+						}
+					</div>`,
+				},
+				{
+					fieldname: "start_project",
+					fieldtype: "Check",
+					label: existingProj
+						? __("Use existing Project ({0})", [existingProj])
+						: __("Start Delivery Project (with starter tasks & testing requests)"),
+					default: 1,
+				},
+				{
+					fieldname: "primary_assignee",
+					fieldtype: "Link",
+					options: "User",
+					label: __("Align Primary Delivery Owner"),
+					default: ctx.aligned_primary || frappe.session.user,
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "extra_teammate",
+					fieldtype: "Link",
+					options: "User",
+					label: __("Also Align Teammate (optional)"),
+				},
+				{
+					fieldname: "create_invoice",
+					fieldtype: "Check",
+					label: __("Also create Draft Sales Invoice"),
+					default: 0,
+				},
+				{ fieldtype: "Section Break", label: __("Ask Customer for Certification Documents") },
+				{
+					fieldname: "doc_template",
+					fieldtype: "Select",
+					label: __("Select Document Pack from Library"),
+					options: docOptions,
+					default: suggestedDoc,
+					description: __("Pre-formatted certification checklist. Leave blank to skip document request for now."),
+					onchange() {
+						d.fields_dict.doc_preview.$wrapper.html(
+							instacertify._render_doc_pack_preview_html(docTemplates, d.get_value("doc_template"))
+						);
+					},
+				},
+				{
+					fieldname: "doc_preview",
+					fieldtype: "HTML",
+					options: instacertify._render_doc_pack_preview_html(docTemplates, suggestedDoc),
+				},
+				{
+					fieldname: "share_docs",
+					fieldtype: "Check",
+					label: __("Generate customer portal upload link immediately"),
+					default: 1,
+					depends_on: "eval:doc.doc_template",
+				},
+				{
+					fieldname: "acceptance_note",
+					fieldtype: "Small Text",
+					label: __("Confirmation / handoff note (optional)"),
+					placeholder: __("e.g. Customer confirmed over WhatsApp, urgent BIS timeline…"),
+				},
+			],
+			primary_action_label: __("Confirm & Launch"),
+			primary_action(values) {
+				const team = [];
+				if (values.primary_assignee) team.push(values.primary_assignee);
+				if (values.extra_teammate && values.extra_teammate !== values.primary_assignee) {
+					team.push(values.extra_teammate);
+				}
+				frappe.call({
+					method: "instacertify.crm.workflow.accept_quotation_and_kickoff",
+					args: {
+						quotation: frm.doc.name,
+						acceptance_note: values.acceptance_note || null,
+						start_project: values.start_project ? 1 : 0,
+						primary_assignee: values.primary_assignee || null,
+						team_users: JSON.stringify(team),
+						doc_template: values.doc_template || null,
+						share_docs: values.share_docs ? 1 : 0,
+						create_invoice: values.create_invoice ? 1 : 0,
+					},
+					freeze: true,
+					freeze_message: __("Launching delivery project & customer checklist…"),
+					callback(r) {
+						d.hide();
+						const res = (r && r.message) || {};
+						frm.reload_doc();
+						instacertify._show_kickoff_result_dialog(__("Delivery Kicked Off"), res);
+					},
+				});
+			},
+		});
+		d.$wrapper.find(".modal-footer").prepend(
+			`<button type="button" class="btn btn-default btn-sm ic-open-dlib" style="margin-right:auto;">${__(
+				"Browse Document Library"
+			)}</button>`
+		);
+		d.$wrapper.find(".ic-open-dlib").on("click", () => {
+			d.hide();
+			frappe.route_options = { customer: ctx.customer || undefined, project: ctx.project || undefined };
+			frappe.set_route("document-collection-library");
+		});
+		d.show();
+	});
+};
+
+/** Universal 1-click "Ask Customer for Documents" from Lead, Quotation, Project, or Customer. */
+instacertify.open_record_document_request_dialog = function (doctype, name, opts) {
+	opts = opts || {};
+	instacertify._fetch_workflow_context(doctype, name, (ctx) => {
+		const docTemplates = ctx.doc_templates || [];
+		const docOptions = docTemplates.map((t) => t.name).join("\n");
+		const suggestedDoc = ctx.suggested_doc_template || (docTemplates[0] && docTemplates[0].name) || "";
+
+		const d = new frappe.ui.Dialog({
+			title: __("Ask Customer for Documents"),
+			size: "large",
+			fields: [
+				{
+					fieldname: "template",
+					fieldtype: "Select",
+					label: __("Choose Pre-Formatted Pack from Document Library"),
+					options: docOptions,
+					default: suggestedDoc,
+					reqd: 1,
+					onchange() {
+						const v = d.get_value("template");
+						d.fields_dict.doc_preview.$wrapper.html(
+							instacertify._render_doc_pack_preview_html(docTemplates, v)
+						);
+						const match = docTemplates.find((t) => t.name === v);
+						if (match) {
+							d.set_value("title", __("Documents — {0}", [match.display_name || match.template_name || v]));
+						}
+					},
+				},
+				{
+					fieldname: "doc_preview",
+					fieldtype: "HTML",
+					options: instacertify._render_doc_pack_preview_html(docTemplates, suggestedDoc),
+				},
+				{
+					fieldname: "title",
+					fieldtype: "Data",
+					label: __("Sheet Title"),
+					default: suggestedDoc ? __("Documents — {0}", [suggestedDoc]) : "",
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "align_user",
+					fieldtype: "Link",
+					options: "User",
+					label: __("Align Coordinator to Follow Up"),
+					default: ctx.aligned_primary || frappe.session.user,
+				},
+				{ fieldtype: "Section Break" },
+				{
+					fieldname: "share",
+					fieldtype: "Check",
+					label: __("Generate customer portal upload link now"),
+					default: 1,
+				},
+			],
+			primary_action_label: __("Create & Get Share Link"),
+			primary_action(values) {
+				frappe.call({
+					method: "instacertify.crm.workflow.request_documents_from_record",
+					args: {
+						doctype,
+						name,
+						template: values.template,
+						title: values.title || null,
+						project: ctx.project || null,
+						align_user: values.align_user || null,
+						share: values.share ? 1 : 0,
+					},
+					freeze: true,
+					freeze_message: __("Creating customer document checklist…"),
+					callback(r) {
+						d.hide();
+						const res = (r && r.message) || {};
+						if (opts.on_done) opts.on_done(res);
+						if (opts.frm && typeof opts.frm.reload_doc === "function") opts.frm.reload_doc();
+						instacertify._show_kickoff_result_dialog(__("Document Collection Link Ready"), res);
+					},
+				});
+			},
+		});
+		d.$wrapper.find(".modal-footer").prepend(
+			`<button type="button" class="btn btn-default btn-sm ic-open-dlib-full" style="margin-right:auto;">${__(
+				"Open Full Document Library"
+			)}</button>`
+		);
+		d.$wrapper.find(".ic-open-dlib-full").on("click", () => {
+			d.hide();
+			frappe.route_options = { customer: ctx.customer || undefined, project: ctx.project || undefined };
+			frappe.set_route("document-collection-library");
+		});
+		d.show();
+	});
+};
+
+/** Universal 1-click "Align Teammate" modal for Lead, Quotation, Project, or IC Document Request. */
+instacertify.open_align_team_dialog = function (doctype, name, opts) {
+	opts = opts || {};
+	const d = new frappe.ui.Dialog({
+		title: __("Align Teammate — {0}", [name]),
+		fields: [
+			{
+				fieldname: "primary_user",
+				fieldtype: "Link",
+				options: "User",
+				label: __("Primary Person to Align"),
+				reqd: 1,
+				default: opts.default_user || frappe.session.user,
+			},
+			{
+				fieldname: "support_user",
+				fieldtype: "Link",
+				options: "User",
+				label: __("Additional Teammate (optional)"),
+			},
+			{
+				fieldname: "note",
+				fieldtype: "Small Text",
+				label: __("What needs to be done? (sent as alert + ToDo)"),
+				placeholder: __("e.g. Please share BIS CRS quote or follow up on pending factory license…"),
+			},
+		],
+		primary_action_label: __("Align & Notify"),
+		primary_action(values) {
+			const users = [values.primary_user];
+			if (values.support_user && values.support_user !== values.primary_user) {
+				users.push(values.support_user);
+			}
+			frappe.call({
+				method: "instacertify.crm.workflow.align_teammates",
+				args: {
+					doctype,
+					name,
+					primary_user: values.primary_user,
+					team_users: JSON.stringify(users),
+					note: values.note || null,
+				},
+				freeze: true,
+				freeze_message: __("Aligning teammate…"),
+				callback(r) {
+					d.hide();
+					frappe.show_alert({
+						message: __("Aligned {0} and sent notification", [values.primary_user]),
+						indicator: "green",
+					});
+					if (opts.on_done) opts.on_done(r && r.message);
+					if (opts.frm && typeof opts.frm.reload_doc === "function") opts.frm.reload_doc();
+				},
+			});
+		},
+	});
+	d.show();
+};
+
+/** Guided Next-Step Action Strip rendered cleanly at top of saved Lead forms. */
+instacertify.render_lead_flow_bar = function (frm) {
+	if (!frm || !frm.doc || frm.is_new() || !frm.$wrapper) return;
+	const $host = frm.$wrapper.find(".form-layout").first();
+	if (!$host.length) return;
+	const source = (frm.doc.ic_lead_source_detail || frm.doc.source || "").trim();
+	const inquiry = (frm.doc.ic_project_type || "").trim();
+	const stage = (frm.doc.ic_pipeline_stage || "Lead").trim();
+	const owner = (frm.doc.ic_assigned_salesperson || frm.doc.owner || "").trim();
+	const customer = (frm.doc.customer || "").trim();
+	const sig = `${frm.doc.name}|${source}|${inquiry}|${stage}|${owner}|${customer}`;
+
+	let $bar = $host.children(".ic-flow-bar[data-flow='lead']");
+	if ($bar.length && $bar.data("sig") === sig) return;
+	if (!$bar.length) {
+		$bar = $('<div class="ic-flow-bar" data-flow="lead"></div>').prependTo($host);
+	}
+	$bar.data("sig", sig);
+
+	const esc = frappe.utils.escape_html;
+	const steps = [
+		{ label: __("Lead"), done: true },
+		{ label: __("Quote"), done: ["Quotation", "Order", "Project / Case"].includes(stage) || cint(frm.doc.ic_quote_sent) === 1 },
+		{ label: __("Customer"), done: !!customer },
+		{ label: __("Delivery"), done: stage === "Project / Case" },
+	];
+
+	$bar.html(`
+		<div class="ic-flow-bar-left">
+			<div class="ic-flow-badges">
+				<span class="ic-flow-pill is-source">${__("Source")}: <b>${esc(source || __("Direct"))}</b></span>
+				${inquiry ? `<span class="ic-flow-pill is-inquiry">${esc(inquiry)}</span>` : ""}
+				<span class="ic-flow-pill">${__("Owner")}: ${esc(owner || "—")}</span>
+			</div>
+			<div class="ic-flow-stepper">
+				${steps
+					.map(
+						(s) => `<span class="ic-flow-step ${s.done ? "is-done" : ""}">${esc(s.label)}</span>`
+					)
+					.join('<span class="ic-flow-sep">→</span>')}
+			</div>
+		</div>
+		<div class="ic-flow-bar-actions">
+			<button type="button" class="btn btn-primary btn-sm ic-lf-quote">${__("Share Quote")}</button>
+			<button type="button" class="btn btn-default btn-sm ic-lf-project">${__("Start Project")}</button>
+			<button type="button" class="btn btn-default btn-sm ic-lf-docs">${__("Collect Docs")}</button>
+			<button type="button" class="btn btn-default btn-sm ic-lf-align">${__("Align Team")}</button>
+		</div>
+	`);
+
+	$bar.find(".ic-lf-quote").on("click", () => instacertify.open_lead_quote_from_library(frm.doc.name, { frm }));
+	$bar.find(".ic-lf-project").on("click", () => instacertify.open_start_project_from_lead(frm.doc.name, { frm }));
+	$bar.find(".ic-lf-docs").on("click", () => instacertify.open_record_document_request_dialog("Lead", frm.doc.name, { frm }));
+	$bar.find(".ic-lf-align").on("click", () =>
+		instacertify.open_align_team_dialog("Lead", frm.doc.name, { frm, default_user: owner })
+	);
+};
+
+/** Guided Delivery Command Strip rendered cleanly at top of saved Project forms. */
+instacertify.render_project_flow_bar = function (frm) {
+	if (!frm || !frm.doc || frm.is_new() || !frm.$wrapper) return;
+	const $host = frm.$wrapper.find(".form-layout").first();
+	if (!$host.length) return;
+	const stage = (frm.doc.ic_project_stage || "Project Initiated").trim();
+	const customer = (frm.doc.customer || "").trim();
+	const quote = (frm.doc.ic_quotation || "").trim();
+	const team = (frm.doc.ic_team_members || []).map((r) => r.full_name || r.user).filter(Boolean);
+	const sig = `${frm.doc.name}|${stage}|${customer}|${quote}|${team.join(",")}`;
+
+	let $bar = $host.children(".ic-flow-bar[data-flow='project']");
+	if ($bar.length && $bar.data("sig") === sig) return;
+	if (!$bar.length) {
+		$bar = $('<div class="ic-flow-bar" data-flow="project"></div>').prependTo($host);
+	}
+	$bar.data("sig", sig);
+
+	const esc = frappe.utils.escape_html;
+	$bar.html(`
+		<div class="ic-flow-bar-left">
+			<div class="ic-flow-badges">
+				<span class="ic-flow-pill is-suggest">${esc(stage)}</span>
+				${customer ? `<a class="ic-flow-pill" href="/app/customer/${encodeURIComponent(customer)}">${__("Customer")}: ${esc(customer)}</a>` : ""}
+				${quote ? `<a class="ic-flow-pill" href="/app/quotation/${encodeURIComponent(quote)}">${__("Quote")}: ${esc(quote)}</a>` : ""}
+				${
+					team.length
+						? `<span class="ic-flow-pill">${__("Team")}: ${esc(team.slice(0, 3).join(", "))}${
+								team.length > 3 ? ` +${team.length - 3}` : ""
+						  }</span>`
+						: ""
+				}
+			</div>
+		</div>
+		<div class="ic-flow-bar-actions">
+			<button type="button" class="btn btn-primary btn-sm ic-pf-docs">${__("Ask Customer Docs")}</button>
+			<button type="button" class="btn btn-default btn-sm ic-pf-align">${__("Align Team")}</button>
+			<button type="button" class="btn btn-default btn-sm ic-pf-test">${__("Testing & Samples")}</button>
+			<button type="button" class="btn btn-default btn-sm ic-pf-log">${__("Log Update")}</button>
+		</div>
+	`);
+
+	$bar.find(".ic-pf-docs").on("click", () =>
+		instacertify.open_record_document_request_dialog("Project", frm.doc.name, { frm })
+	);
+	$bar.find(".ic-pf-align").on("click", () =>
+		instacertify.open_align_team_dialog("Project", frm.doc.name, {
+			frm,
+			default_user: frm.doc.ic_assigned_employee || frappe.session.user,
+		})
+	);
+	$bar.find(".ic-pf-test").on("click", () => {
+		frappe.route_options = { customer: frm.doc.customer, project: frm.doc.name };
+		frappe.set_route("testing-samples");
+	});
+	$bar.find(".ic-pf-log").on("click", () => {
+		if (typeof instacertify.open_progress_log_dialog === "function") {
+			instacertify.open_progress_log_dialog(frm);
+		}
+	});
+};
+
