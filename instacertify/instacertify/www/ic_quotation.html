@@ -8,120 +8,167 @@
   <link rel="apple-touch-icon" href="/assets/instacertify/images/apple-touch-icon.png"/>
   <link rel="stylesheet" href="/assets/instacertify/css/instacertify.css"/>
   <style>
-    body.ic-portal-body {
-      margin:0; background:#eceef1; color:#111111;
-      font-family:Arial,Helvetica,"Segoe UI",sans-serif;
+    :root {
+      --p-brand: #315CF5;
+      --p-brand-hover: #2449D8;
+      --p-brand-soft: #EEF3FF;
+      --p-accent: #EC691F;
+      --p-bg: #F5F7FB;
+      --p-card: #FFFFFF;
+      --p-surface: #F8FAFC;
+      --p-line: #E7EBF2;
+      --p-text: #202938;
+      --p-muted: #64748B;
+      --p-ok: #0E7C50;
+      --p-ok-bg: #EAF8F0;
+      --p-warn: #9A5B00;
+      --p-warn-bg: #FFF6E5;
+      --p-danger: #BE3535;
+      --p-danger-bg: #FFF0F0;
     }
-    .ic-portal-wrap { width:min(900px, calc(100% - 32px)); margin:32px auto 56px; }
+    body.ic-portal-body {
+      margin:0; background:var(--p-bg); color:var(--p-text);
+      font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    .ic-portal-wrap { width:min(920px, calc(100% - 32px)); margin:32px auto 56px; }
+    .ic-portal-shell {
+      background:var(--p-card); border:1px solid var(--p-line); border-radius:14px;
+      box-shadow:0 4px 16px rgba(23,37,84,.06), 0 18px 40px rgba(23,37,84,.05);
+      overflow:hidden;
+    }
     .ic-portal-mast {
       display:flex; justify-content:space-between; align-items:flex-start; gap:24px;
-      padding:18px 22px 14px; background:#fff; border:1px solid #b7bcc4; border-bottom:none;
+      padding:22px 26px 18px; background:var(--p-card);
     }
-    .ic-portal-mast img { max-height:46px; max-width:280px; display:block; }
+    .ic-portal-mast img { max-height:46px; max-width:260px; display:block; }
     .ic-portal-mast-meta {
-      text-align:right; font-size:12px; line-height:1.7; letter-spacing:0.02em; word-spacing:0.06em;
-      color:#111111; max-width:58%; margin-left:auto;
+      text-align:right; font-size:12px; line-height:1.65;
+      color:var(--p-muted); max-width:58%; margin-left:auto;
     }
     .ic-portal-mast-meta .legal {
-      color:#111111; font-size:15px; font-weight:800; line-height:1.35;
-      letter-spacing:0.01em; padding:2px 0 3px; margin-bottom:6px;
+      color:var(--p-text); font-size:14.5px; font-weight:700; line-height:1.35;
+      margin-bottom:4px;
     }
-    .ic-portal-mast-rule { height:1px; background:#065175; }
-    .ic-portal-mast-accent { height:1px; width:56px; background:#EC691F; }
+    .ic-portal-mast-rule { height:2px; background:linear-gradient(90deg, var(--p-brand) 0%, var(--p-brand) 78%, var(--p-accent) 78%, var(--p-accent) 100%); }
+    .ic-portal-mast-accent { display:none; }
     .ic-portal-card {
-      background:#fff; border:1px solid #b7bcc4; border-top:none;
-      box-shadow:0 18px 40px rgba(20,24,31,.06); padding:24px 22px 22px; color:#111111;
+      background:var(--p-card); padding:26px; color:var(--p-text);
     }
-    .ic-portal-card h2, .ic-portal-card h4, .ic-portal-card p, .ic-portal-card b,
-    .ic-portal-section h4 {
-      color:#111111;
+    .ic-portal-head-row {
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      gap:10px 16px; margin-bottom:16px;
     }
     .ic-portal-card h2 {
-      margin:4px 0 14px; letter-spacing:0.14em; font-size:1.45rem;
-      text-transform:uppercase; font-weight:700; line-height:1.3;
+      margin:0; letter-spacing:0.06em; font-size:1.35rem;
+      text-transform:uppercase; font-weight:800; line-height:1.25; color:var(--p-text);
     }
-    .ic-portal-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; align-items:center; }
+    .ic-portal-meta-grid {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+      gap:10px; padding:14px 16px; margin:14px 0 18px;
+      background:var(--p-surface); border:1px solid var(--p-line); border-radius:10px;
+    }
+    .ic-portal-meta-cell { display:flex; flex-direction:column; gap:2px; }
+    .ic-portal-meta-k { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--p-muted); }
+    .ic-portal-meta-v { font-size:13.5px; font-weight:700; color:var(--p-text); }
+    .ic-portal-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; padding-top:18px; border-top:1px solid var(--p-line); align-items:center; }
     .ic-portal-actions > p.ic-portal-muted { flex:1 0 100%; margin:0 0 4px; }
-    .ic-portal-muted { color:#6a727c; font-size:0.92rem; line-height:1.6; }
-    .ic-table-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    .ic-portal-table { width:100%; border-collapse:collapse; margin:8px 0 4px; font-size:0.95rem; min-width:560px; }
-    .ic-portal-table th, .ic-portal-table td { border:1px solid #b7bcc4; padding:12px 10px; text-align:left; vertical-align:top; line-height:1.55; }
+    .ic-portal-muted { color:var(--p-muted); font-size:0.88rem; line-height:1.55; }
+    .ic-table-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--p-line); border-radius:10px; margin:8px 0 4px; }
+    .ic-portal-table { width:100%; border-collapse:collapse; margin:0; font-size:0.9rem; min-width:540px; }
+    .ic-portal-table th, .ic-portal-table td { border-bottom:1px solid var(--p-line); padding:11px 12px; text-align:left; vertical-align:top; line-height:1.5; }
+    .ic-portal-table tr:last-child td, .ic-portal-table tr:last-child th { border-bottom:none; }
     .ic-portal-table th {
-      color:#111111; background:#f1f2f4; font-weight:700; font-size:0.75rem;
+      color:var(--p-muted); background:var(--p-surface); font-weight:700; font-size:0.74rem;
       letter-spacing:.04em; text-transform:uppercase;
     }
-    .ic-portal-table td { font-variant-numeric:tabular-nums; color:#111111; letter-spacing:0.02em; word-spacing:0.06em; }
-    .ic-portal-table td.amt, .ic-portal-table .amt { color:#111111; font-weight:700; }
-    .ic-status-pill { display:inline-block; padding:3px 10px; border-radius:0; background:#f1f2f4; color:#065175; font-size:0.85rem; font-weight:600; }
-    .ic-status-pill.accepted { background:#e7f7ee; color:#1b7a45; }
-    .ic-status-pill.rejected { background:#fdecea; color:#b42318; }
-    .ic-status-pill.changes { background:#fff4e5; color:#b54708; }
-    .ic-portal-prose { white-space:pre-wrap; line-height:1.65; letter-spacing:0.02em; word-spacing:0.06em; margin:0; color:#111111; }
+    .ic-portal-table td { font-variant-numeric:tabular-nums; color:var(--p-text); }
+    .ic-portal-table td.amt, .ic-portal-table .amt { color:var(--p-text); font-weight:700; text-align:right; }
+    .ic-status-pill { display:inline-flex; align-items:center; padding:4px 11px; border-radius:999px; background:var(--p-brand-soft); color:var(--p-brand); font-size:0.8rem; font-weight:700; }
+    .ic-status-pill.accepted { background:var(--p-ok-bg); color:var(--p-ok); }
+    .ic-status-pill.rejected { background:var(--p-danger-bg); color:var(--p-danger); }
+    .ic-status-pill.changes { background:var(--p-warn-bg); color:var(--p-warn); }
+    .ic-portal-prose { white-space:pre-wrap; line-height:1.65; margin:0; color:var(--p-text); font-size:0.92rem; }
     .ic-portal-total {
-      margin-top:14px; padding:14px 0; border-top:1px solid #b7bcc4; border-bottom:1px solid #b7bcc4;
-      background:transparent; display:flex; justify-content:space-between;
-      gap:12px; font-weight:700; color:#111111; font-size:1.05rem; letter-spacing:0.02em;
+      margin-top:14px; padding:14px 16px; border:1px solid var(--p-brand); border-radius:10px;
+      background:var(--p-brand-soft); display:flex; justify-content:space-between; align-items:center;
+      gap:12px; font-weight:800; color:var(--p-brand); font-size:1.05rem; font-variant-numeric:tabular-nums;
     }
-    .ic-portal-section { margin-top:14px; }
+    .ic-portal-section { margin-top:18px; }
     .ic-portal-section h4, .ic-portal-card h4 {
-      margin:14px 0 8px; color:#111111; font-size:0.85rem; letter-spacing:0.05em; text-transform:uppercase;
-      padding:10px 12px; background:#f1f2f4; border-left:1px solid #b7bcc4; border:1px solid #b7bcc4;
+      margin:16px 0 8px; color:var(--p-text); font-size:0.78rem; font-weight:700;
+      letter-spacing:0.05em; text-transform:uppercase;
+      padding:8px 12px; background:var(--p-surface);
+      border:1px solid var(--p-line); border-left:3px solid var(--p-brand); border-radius:8px;
     }
-    #msg { margin-top:12px; padding:10px 12px; display:none; border:1px solid #b7bcc4; }
-    #msg.ok { display:block; background:#e7f7ee; color:#1b7a45; }
-    #msg.err { display:block; background:#fdecea; color:#b42318; }
+    .ic-copy-chip {
+      margin-left:8px; border:1px solid var(--p-line); background:var(--p-surface); color:var(--p-brand);
+      border-radius:6px; padding:2px 8px; font-size:11px; font-weight:600; cursor:pointer;
+    }
+    .ic-copy-chip:hover { background:var(--p-brand-soft); border-color:var(--p-brand); }
+    #msg { margin-top:14px; padding:11px 14px; display:none; border-radius:10px; font-size:0.9rem; font-weight:600; }
+    #msg.ok { display:block; background:var(--p-ok-bg); color:var(--p-ok); border:1px solid rgba(14,124,80,.2); }
+    #msg.err { display:block; background:var(--p-danger-bg); color:var(--p-danger); border:1px solid rgba(190,53,53,.2); }
     .ic-btn {
       display:inline-flex; align-items:center; justify-content:center; gap:6px;
-      border-radius:4px; min-height:40px; height:40px; padding:0 16px;
-      font-family:Arial,Helvetica,sans-serif; font-weight:600; font-size:0.92rem;
+      border-radius:8px; min-height:40px; height:40px; padding:0 18px;
+      font-family:inherit; font-weight:600; font-size:0.9rem;
       line-height:1.2; text-decoration:none; box-sizing:border-box;
-      vertical-align:middle; cursor:pointer;
+      vertical-align:middle; cursor:pointer; border:1px solid transparent;
+      transition:background-color .12s ease, border-color .12s ease, transform .08s ease;
     }
+    .ic-btn-primary { background:var(--p-brand); color:#fff; border-color:var(--p-brand); }
+    .ic-btn-primary:hover { background:var(--p-brand-hover); border-color:var(--p-brand-hover); }
+    .ic-btn-accent { background:var(--p-warn-bg); color:var(--p-warn); border-color:rgba(154,91,0,.25); }
+    .ic-btn-accent:hover { background:#FDE9C4; }
+    .ic-btn-ghost { background:#fff; color:var(--p-text); border-color:var(--p-line); }
+    .ic-btn-ghost:hover { background:var(--p-surface); border-color:var(--p-brand); color:var(--p-brand); }
     @media (max-width: 1000px) {
-      .ic-portal-wrap { width:100%; box-sizing:border-box; }
+      .ic-portal-wrap { width:calc(100% - 24px); box-sizing:border-box; }
     }
     @media (max-width: 700px) {
-      .ic-portal-wrap { width:100%; box-sizing:border-box; margin:12px auto 28px; }
-      .ic-portal-mast { flex-direction:column; align-items:flex-start; }
+      .ic-portal-wrap { width:calc(100% - 16px); box-sizing:border-box; margin:12px auto 28px; }
+      .ic-portal-mast { flex-direction:column; align-items:flex-start; padding:18px 16px; }
       .ic-portal-mast-meta { text-align:left; max-width:100%; margin-left:0; }
-      .ic-portal-card { padding:16px 14px; }
-      .ic-portal-card h2 { font-size:1.2rem; }
+      .ic-portal-card { padding:18px 16px; }
+      .ic-portal-card h2 { font-size:1.18rem; }
       .ic-portal-actions .ic-btn, .ic-portal-actions a.ic-btn { flex:1 1 100%; text-align:center; }
     }
   </style>
 </head>
 <body class="ic-portal-body">
   <div class="ic-portal-wrap">
-    <div class="ic-portal-mast">
-      <img src="/assets/instacertify/images/instacertify_logo_tagline_print.png" alt="Instacertify"/>
-      <div class="ic-portal-mast-meta">
-        <div class="legal">Instacertify Labs Private Limited</div>
-        <div>PK 01 Sector 63A Noida, Gautam Buddha Nagar, UP-201301</div>
-        <div>CIN U74999UP2022PTC170291</div>
-        <div>+91 9999118039</div>
-        <div>contact@instacertify.com</div>
-        <div>www.instacertify.com</div>
-        <div>GSTIN 09AAGCI8396C1Z7</div>
+    <div class="ic-portal-shell">
+      <div class="ic-portal-mast">
+        <img src="/assets/instacertify/images/instacertify_logo_tagline_print.png" alt="Instacertify"/>
+        <div class="ic-portal-mast-meta">
+          <div class="legal">Instacertify Labs Private Limited</div>
+          <div>PK 01 Sector 63A Noida, Gautam Buddha Nagar, UP-201301</div>
+          <div>CIN U74999UP2022PTC170291 · GSTIN 09AAGCI8396C1Z7</div>
+          <div>+91 9999118039 · contact@instacertify.com · www.instacertify.com</div>
+        </div>
       </div>
-    </div>
-    <div class="ic-portal-mast-rule"></div>
-    <div class="ic-portal-mast-accent"></div>
-    <div class="ic-portal-card" id="app">
-      <h2>Quotation</h2>
-      <div id="content">Loading…</div>
-      <div id="msg"></div>
-      <div class="ic-portal-actions" id="actions" style="display:none;">
-        <p class="ic-portal-muted">Approve or ask to revise — and download the PDF. This page does not provide access to the Instacertify ERP desk.</p>
-        <button class="ic-btn ic-btn-primary" id="btn-accept">Approve Quotation</button>
-        <button class="ic-btn ic-btn-accent" id="btn-changes">Ask to Revise</button>
-        <a class="ic-btn ic-btn-ghost" id="btn-download" href="#" target="_blank" rel="noopener">Download PDF</a>
-      </div>
-      <div id="remarks-box" style="display:none;margin-top:12px;">
-        <label class="ic-portal-muted" id="remarks-label">Remarks</label>
-        <textarea id="remarks" rows="4" style="width:100%;border-radius:10px;border:1px solid #cfe0ea;padding:10px;margin-top:6px;" placeholder="Enter remarks"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <button class="ic-btn ic-btn-accent" id="btn-submit-action">Submit</button>
-          <button class="ic-btn ic-btn-ghost" id="btn-cancel-remarks">Cancel</button>
+      <div class="ic-portal-mast-rule"></div>
+      <div class="ic-portal-card" id="app">
+        <div class="ic-portal-head-row">
+          <h2>Quotation</h2>
+          <span id="portal-status-slot"></span>
+        </div>
+        <div id="content">Loading…</div>
+        <div id="msg"></div>
+        <div class="ic-portal-actions" id="actions" style="display:none;">
+          <p class="ic-portal-muted">Approve or ask to revise — and download the PDF. This secure page is view-only and does not provide access to the Instacertify ERP desk.</p>
+          <button class="ic-btn ic-btn-primary" id="btn-accept">Approve Quotation</button>
+          <button class="ic-btn ic-btn-accent" id="btn-changes">Ask to Revise</button>
+          <a class="ic-btn ic-btn-ghost" id="btn-download" href="#" target="_blank" rel="noopener">Download PDF</a>
+        </div>
+        <div id="remarks-box" style="display:none;margin-top:14px;">
+          <label class="ic-portal-muted" id="remarks-label">Remarks</label>
+          <textarea id="remarks" rows="4" style="width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #E7EBF2;padding:10px 12px;margin-top:6px;font-family:inherit;font-size:0.9rem;" placeholder="Enter remarks"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button class="ic-btn ic-btn-primary" id="btn-submit-action">Submit</button>
+            <button class="ic-btn ic-btn-ghost" id="btn-cancel-remarks">Cancel</button>
+          </div>
         </div>
       </div>
     </div>
@@ -252,18 +299,20 @@
     function paymentBankBlock(pay) {
       if (!pay || (!pay.account_number && !pay.upi_id && !pay.bank_name)) return '';
       const rows = [
-        pay.beneficiary_name ? ['Beneficiary', pay.beneficiary_name] : null,
-        pay.bank_name ? ['Bank', pay.bank_name] : null,
-        pay.account_number ? ['Account No.', pay.account_number] : null,
-        pay.ifsc_code ? ['IFSC', pay.ifsc_code] : null,
-        pay.swift_code ? ['SWIFT', pay.swift_code] : null,
-        pay.upi_id ? ['UPI ID', pay.upi_id] : null,
-        pay.gstin ? ['GSTIN', pay.gstin] : null,
+        pay.beneficiary_name ? ['Beneficiary', pay.beneficiary_name, false] : null,
+        pay.bank_name ? ['Bank', pay.bank_name, false] : null,
+        pay.account_number ? ['Account No.', pay.account_number, true] : null,
+        pay.ifsc_code ? ['IFSC', pay.ifsc_code, true] : null,
+        pay.swift_code ? ['SWIFT', pay.swift_code, true] : null,
+        pay.upi_id ? ['UPI ID', pay.upi_id, true] : null,
+        pay.gstin ? ['GSTIN', pay.gstin, false] : null,
       ].filter(Boolean);
       return '<div class="ic-portal-section"><h4>Bank &amp; Payment Details</h4>' +
         (pay.prompt ? '<p class="ic-portal-muted" style="margin:0 0 8px;">' + esc(pay.prompt) + '</p>' : '') +
         '<div class="ic-table-scroll"><table class="ic-portal-table"><tbody>' +
-        rows.map(r => '<tr><th style="width:180px;">' + esc(r[0]) + '</th><td><b>' + esc(r[1]) + '</b></td></tr>').join('') +
+        rows.map(r => '<tr><th style="width:180px;">' + esc(r[0]) + '</th><td><b>' + esc(r[1]) + '</b>' +
+          (r[2] ? '<button type="button" class="ic-copy-chip" data-copy="' + esc(r[1]) + '">Copy</button>' : '') +
+          '</td></tr>').join('') +
         '</tbody></table></div></div>';
     }
     function paymentGstNote(currency) {
@@ -307,25 +356,27 @@
               esc(combinedStr) + '</span></div>';
           }
           const aboutText = d.ic_about_service || d.ic_scope_of_work || '';
+          const statusSlot = document.getElementById('portal-status-slot');
+          if (statusSlot) {
+            statusSlot.innerHTML = '<span class="ic-status-pill ' + statusClass(d.ic_workflow_status) + '">' + esc(d.ic_workflow_status || '') + '</span>';
+          }
           document.getElementById('content').innerHTML =
-            (d.portal_notice ? ('<p class="ic-portal-muted">' + esc(d.portal_notice) + '</p>') : '') +
-            '<p><b>' + esc(d.reference || d.customer_name || 'Quotation') + '</b> · Revision ' + esc(d.ic_revision_number || 0) +
-            ' · <span class="ic-status-pill ' + statusClass(d.ic_workflow_status) + '">' + esc(d.ic_workflow_status || '') + '</span></p>' +
-            '<p>Customer: <b>' + esc(d.customer_name || '') + '</b>' +
-              ' · Currency: <b>' + esc(d.currency || 'INR') + '</b>' +
-              (mixedCur ? ' <span class="ic-portal-muted">(multi-currency quotation — totals shown per currency)</span>' : '') + '</p>' +
-            '<p>Service: <b>' + esc(d.ic_service_name || d.ic_quotation_type || '') + '</b></p>' +
-            '<p class="ic-portal-muted">Date: ' + esc(d.transaction_date || '') +
-              (d.valid_till ? (' · Valid till ' + esc(d.valid_till)) : '') +
-              (d.ic_show_timelines != 0 && d.ic_estimated_timeline ? (' · Timeline: ' + esc(d.ic_estimated_timeline)) : '') + '</p>' +
-            (d.ic_show_about != 0 && aboutText ? ('<div style="margin-top:10px;white-space:pre-wrap;">' + esc(aboutText) + '</div>') : '') +
+            (d.portal_notice ? ('<p class="ic-portal-muted" style="margin:0 0 12px;">' + esc(d.portal_notice) + '</p>') : '') +
+            '<div class="ic-portal-meta-grid">' +
+              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Customer</span><span class="ic-portal-meta-v">' + esc(d.customer_name || d.reference || '—') + '</span></div>' +
+              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Service</span><span class="ic-portal-meta-v">' + esc(d.ic_service_name || d.ic_quotation_type || '—') + '</span></div>' +
+              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Currency &amp; Rev</span><span class="ic-portal-meta-v">' + esc(d.currency || 'INR') + (mixedCur ? ' (Multi)' : '') + ' · Rev ' + esc(d.ic_revision_number || 0) + '</span></div>' +
+              '<div class="ic-portal-meta-cell"><span class="ic-portal-meta-k">Date &amp; Validity</span><span class="ic-portal-meta-v">' + esc(d.transaction_date || '—') + (d.valid_till ? (' → ' + esc(d.valid_till)) : '') + '</span></div>' +
+            '</div>' +
+            (d.ic_show_timelines != 0 && d.ic_estimated_timeline ? ('<p class="ic-portal-muted" style="margin:0 0 12px;"><b>Estimated Timeline:</b> ' + esc(d.ic_estimated_timeline) + '</p>') : '') +
+            (d.ic_show_about != 0 && aboutText ? ('<div class="ic-portal-section"><h4>Overview</h4><div class="ic-portal-prose">' + esc(aboutText) + '</div></div>') : '') +
             (d.ic_show_applicable_standards != 0 && d.ic_applicable_standards_text ? ('<div class="ic-portal-section"><h4>Applicable Standards</h4><div class="ic-portal-prose">' + esc(d.ic_applicable_standards_text) + '</div></div>') : '') +
             (d.ic_show_process != 0 && d.ic_process_steps ? ('<div class="ic-portal-section"><h4>Process Steps</h4><div class="ic-portal-prose">' + esc(d.ic_process_steps) + '</div></div>') : '') +
             (d.ic_show_validity != 0
               ? ('<div class="ic-portal-section"><h4>Validity</h4>' +
                 (d.ic_validity_text
                   ? ('<div class="ic-portal-prose">' + esc(d.ic_validity_text) + '</div>')
-                  : ('<p>This quotation is valid for ' + esc(d.ic_validity_days || 90) + ' days from the date of issuance unless otherwise specified.</p>')) + '</div>')
+                  : ('<p class="ic-portal-prose">This quotation is valid for ' + esc(d.ic_validity_days || 90) + ' days from the date of issuance unless otherwise specified.</p>')) + '</div>')
               : '') +
             (d.ic_show_sample_required != 0 && d.ic_sample_required ? ('<div class="ic-portal-section"><h4>Sample Required</h4><div class="ic-portal-prose">' + esc(d.ic_sample_required) + '</div></div>') : '') +
             (d.ic_show_documents_required != 0 && d.ic_documents_required ? ('<div class="ic-portal-section"><h4>Documents Required</h4><div class="ic-portal-prose">' + esc(d.ic_documents_required) + '</div></div>') : '') +
@@ -341,6 +392,17 @@
               : '') +
             (d.ic_show_banking != 0 ? paymentBankBlock(d.payment) : '') +
             (d.ic_customer_remarks ? ('<p class="ic-portal-muted" style="margin-top:12px;"><b>Your earlier remarks:</b> ' + esc(d.ic_customer_remarks) + '</p>') : '');
+          document.querySelectorAll('#content .ic-copy-chip').forEach(function (btn) {
+            btn.onclick = function () {
+              const val = btn.getAttribute('data-copy') || '';
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(val).then(function () {
+                  btn.textContent = 'Copied';
+                  setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+                });
+              }
+            };
+          });
           document.getElementById('btn-download').href = d.pdf_url || ('/api/method/instacertify.quotation.events.download_quotation_pdf?token=' + encodeURIComponent(token));
           const show = !!d.can_decide;
           document.getElementById('actions').style.display = 'flex';
