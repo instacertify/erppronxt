@@ -295,24 +295,21 @@ IC_PRINT_TYPOGRAPHY_CSS = """
 # Expects Jinja vars: logo, legal, address, phone, email, website, cin, gstin.
 LETTERHEAD_BLOCK_HTML = """
 <div class="ic-masthead ic-lh" style="width:100%;box-sizing:border-box;margin:0;padding:0;">
-  <div class="ic-mast-pad" style="padding:8mm 12mm 6px;">
-    <div class="ic-mast-row" style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;">
+  <div class="ic-mast-pad" style="padding:6mm 12mm 5px;">
+    <div class="ic-mast-row" style="display:flex;justify-content:space-between;align-items:center;gap:18px;">
       <div class="ic-mast-logo" style="flex:0 0 auto;min-width:0;">
-        <img src="{{ logo }}" alt="Instacertify" style="max-height:58px;max-width:280px;display:block;"/>
+        <img src="{{ logo }}" alt="Instacertify" style="max-height:46px;max-width:230px;display:block;"/>
       </div>
-      <div class="ic-mast-details" style="flex:1 1 auto;max-width:64%;text-align:right;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:10px;line-height:1.45;letter-spacing:0;color:#111111;overflow:visible;white-space:normal;">
-        <div class="ic-mast-legal" style="color:#111111;font-size:11.5px;font-weight:700;line-height:1.35;letter-spacing:0.01em;padding:1px 0 2px;margin-bottom:6px;"><b>{{ legal }}</b></div>
+      <div class="ic-mast-details" style="flex:1 1 auto;max-width:72%;text-align:right;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:7.9pt;line-height:1.32;letter-spacing:0;color:#111111;overflow:visible;white-space:normal;">
+        <div class="ic-mast-legal" style="color:#065175;font-size:10.5pt;font-weight:700;line-height:1.22;letter-spacing:0.01em;padding:0;margin-bottom:2px;"><b>{{ legal }}</b></div>
         <div class="ic-mast-plain" style="font-weight:400;">{{ address }}</div>
-        {% if cin %}<div class="ic-mast-plain" style="font-weight:400;">CIN {{ cin }}</div>{% endif %}
-        <div class="ic-mast-plain" style="font-weight:400;margin-top:3px;">{{ phone }}</div>
-        <div class="ic-mast-plain" style="font-weight:400;">{{ email }}</div>
-        {% if website %}<div class="ic-mast-plain" style="font-weight:400;">{{ website }}</div>{% endif %}
-        {% if gstin %}<div class="ic-mast-plain" style="font-weight:400;">GSTIN {{ gstin }}</div>{% endif %}
+        {% if cin or gstin %}<div class="ic-mast-plain" style="font-weight:400;">{% if cin %}CIN: {{ cin }}{% endif %}{% if cin and gstin %} &nbsp;·&nbsp; {% endif %}{% if gstin %}GSTIN: {{ gstin }}{% endif %}</div>{% endif %}
+        <div class="ic-mast-plain" style="font-weight:400;">{{ phone }}{% if email %} &nbsp;·&nbsp; {{ email }}{% endif %}{% if website %} &nbsp;·&nbsp; {{ website }}{% endif %}</div>
       </div>
     </div>
   </div>
   <div class="ic-bleed-rule ic-bleed-navy" style="height:3px;background:#065175;width:100%;margin:0;padding:0;border:0;"></div>
-  <div class="ic-bleed-rule ic-bleed-orange" style="height:3px;background:#EC691F;width:100%;margin:0;padding:0;border:0;"></div>
+  <div class="ic-bleed-rule ic-bleed-orange" style="height:2.5px;background:#EC691F;width:100%;margin:0;padding:0;border:0;"></div>
 </div>
 """
 
@@ -323,22 +320,24 @@ LETTERHEAD_BLOCK_HTML = """
 QUOTE_PAGE_CHROME_CSS = """
   @page {
     size: A4 portrait;
-    margin: 0 0 24mm 0;
+    margin: 0 0 14mm 0;
     @bottom-center {
       content: "Certification Made Simple";
       font-family: Figtree, Arial, Helvetica, sans-serif;
-      font-size: 9pt;
+      font-size: 8.5pt;
       font-weight: 600;
       letter-spacing: 0.06em;
-      color: #111111;
+      color: #334155;
+      vertical-align: middle;
     }
     @bottom-right {
-      content: counter(page) " / " counter(pages);
+      content: "Page " counter(page) " of " counter(pages);
       font-family: Figtree, Arial, Helvetica, sans-serif;
-      font-size: 9pt;
+      font-size: 8.5pt;
       font-weight: 700;
-      color: #111111;
+      color: #065175;
       margin-right: 12mm;
+      vertical-align: middle;
     }
   }
   html, body, .print-format, table.ic-page-frame, table.ic-page-frame *,
@@ -353,16 +352,27 @@ QUOTE_PAGE_CHROME_CSS = """
     width: 100%;
     box-sizing: border-box;
   }
+  .print-format-gutter {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
   .print-format {
     padding: 0 !important;
     margin: 0 auto !important;
     max-width: none !important;
     width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
     position: relative;
     box-sizing: border-box !important;
     background: #fff !important;
   }
   @media screen {
+    .print-format-gutter {
+      background: #f1f5f9 !important;
+      padding: 14px 0 !important;
+    }
     .print-format {
       max-width: 210mm !important;
       margin: 0 auto !important;
@@ -384,30 +394,44 @@ QUOTE_PAGE_CHROME_CSS = """
     height: auto !important;
     max-height: none !important;
   }
-  .ic-mast-logo img { max-height: 58px !important; max-width: 280px !important; }
+  .ic-mast-logo img { max-height: 46px !important; max-width: 230px !important; }
   .ic-print-header { position: relative; z-index: 2; background: #fff; }
   table.ic-page-frame > thead > tr > td.ic-print-header {
+    display: table-cell !important;
+    width: 100%;
     border: 0 !important;
     padding: 0 0 5mm 0 !important;
     background: #fff;
     vertical-align: top;
   }
   table.ic-page-frame > tfoot { display: table-footer-group; }
-  /* The footer line and QR sit in the bottom page band on print; this repeating
-     spacer keeps section rows from ever colliding with them on Chrome & Edge. */
+  /* Compact repeating clearance above the fixed bottom rule & QR so content
+     never overlaps the footer while avoiding a giant blank gap at page bottom. */
   table.ic-page-frame > tfoot > tr > td.ic-foot-space {
-    height: 24mm !important;
+    height: 10.5mm !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
   }
   /* Each quotation section is its own table row so Chrome and Microsoft Edge
-     keep the section together with its header and move the entire section to
-     the next page whenever it does not fit in the remaining space. */
+     keep normal sections intact on one page without splitting mid-section. */
   table.ic-page-frame > tbody > tr.ic-sec-row,
   table.ic-page-frame > tbody > tr.ic-sec-row > td {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+  }
+  /* Oversized commercial tables (> 8 rows) flow cleanly across pages with
+     repeating table column headers and intact individual rows instead of
+     creating a massive blank gap on the preceding page. */
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-allow-split,
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-allow-split > td,
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-allow-split .cq-sec,
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-allow-split .ic-box,
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-allow-split .ic-keep,
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-allow-split table.tq-grid,
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-allow-split table.tq-grid > tbody > tr {
+    page-break-inside: auto !important;
+    break-inside: auto !important;
   }
   /* Prevent inner break-after rules from cancelling Chrome/Edge row keep-together. */
   table.ic-page-frame tr.ic-sec-row * {
@@ -416,6 +440,12 @@ QUOTE_PAGE_CHROME_CSS = """
     page-break-before: auto !important;
     break-before: auto !important;
   }
+  table.ic-page-frame tr.ic-sec-row.ic-sec-allow-split .cq-bar,
+  table.ic-page-frame tr.ic-sec-row.ic-sec-allow-split .ic-box > h3,
+  table.ic-page-frame tr.ic-sec-row.ic-sec-allow-split .tq-label {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
   table.ic-page-frame > tfoot > tr > td,
   table.ic-page-frame > tbody > tr > td.ic-print-main {
     border: 0 !important;
@@ -423,7 +453,7 @@ QUOTE_PAGE_CHROME_CSS = """
     background: #fff;
     vertical-align: top;
   }
-  .ic-print-header, .ic-print-footer {
+  .ic-print-footer {
     display: block !important;
     position: static !important;
     width: 100%;
@@ -441,7 +471,7 @@ QUOTE_PAGE_CHROME_CSS = """
     box-sizing: border-box;
   }
   .ic-bleed-navy { height: 3px !important; background: #065175 !important; }
-  .ic-bleed-orange { height: 3px !important; background: #EC691F !important; }
+  .ic-bleed-orange { height: 2.5px !important; background: #EC691F !important; }
   /* One straight footer line: left half navy, right half orange */
   .ic-footer-rules {
     display: flex;
@@ -465,8 +495,8 @@ QUOTE_PAGE_CHROME_CSS = """
   .ic-footer-half.orange { background: #EC691F; }
   .ic-print-body,
   table.ic-page-frame > tbody > tr > td.ic-print-main {
-    /* A4 content band with consistent 12mm side margins and clean gap between sections */
-    padding: 0 12mm 3mm 12mm !important;
+    /* A4 content band with consistent 12mm side margins and tight uniform gap between sections */
+    padding: 0 12mm 2.2mm 12mm !important;
     min-height: 0;
     box-sizing: border-box;
   }
@@ -474,7 +504,7 @@ QUOTE_PAGE_CHROME_CSS = """
     padding-top: 0 !important;
   }
   table.ic-page-frame > tbody > tr.ic-sec-row:last-child > td.ic-print-main {
-    padding-bottom: 2mm !important;
+    padding-bottom: 1mm !important;
   }
   .ic-sec-row .ic-footer { overflow: visible !important; }
   table.tq-grid, table.tq-comm, table.cq-comm, table.ic-table, table.tq-bank, table.cq-bank, table.ic-bank-tbl {
@@ -497,7 +527,7 @@ QUOTE_PAGE_CHROME_CSS = """
   }
   table.ic-bank-tbl td {
     border: 1px solid var(--ic-line) !important;
-    padding: 6px 8px !important;
+    padding: 4.5px 7px !important;
     vertical-align: top;
   }
   table.ic-bank-tbl td.k {
@@ -521,7 +551,7 @@ QUOTE_PAGE_CHROME_CSS = """
     padding: 4px 12mm 8px 12mm;
     text-align: center;
   }
-  .ic-doc-foot { margin-top: 10px; break-inside: avoid; page-break-inside: avoid; }
+  .ic-doc-foot { margin-top: 8px; break-inside: avoid; page-break-inside: avoid; }
   .ic-page-rule {
     display: none;
   }
@@ -529,13 +559,21 @@ QUOTE_PAGE_CHROME_CSS = """
     display: none;
   }
   @media print {
+    .print-format-gutter, .print-format {
+      padding: 0 !important;
+      margin: 0 !important;
+      min-height: 0 !important;
+      height: auto !important;
+      box-shadow: none !important;
+      background: #fff !important;
+    }
     .ic-page-rule {
       display: flex !important;
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 8mm;
-      height: 3px;
+      bottom: 0;
+      height: 2.5px;
       z-index: 3;
       margin: 0;
       padding: 0;
@@ -545,32 +583,32 @@ QUOTE_PAGE_CHROME_CSS = """
       position: fixed;
       left: auto;
       right: 12mm;
-      bottom: 11.5mm;
+      bottom: 1.8mm;
       z-index: 4;
-      width: 36px;
+      width: 30px;
       text-align: center;
       background: #fff;
     }
   }
   @media screen {
     table.ic-page-frame > tfoot > tr > td.ic-foot-space {
-      height: 8mm !important;
+      height: 6mm !important;
     }
   }
   .ic-footer-qr img {
-    width: 32px !important;
-    height: 32px !important;
-    max-width: 32px !important;
-    max-height: 32px !important;
+    width: 28px !important;
+    height: 28px !important;
+    max-width: 28px !important;
+    max-height: 28px !important;
     display: block;
     margin: 0 auto;
     opacity: 1;
     filter: none;
   }
   .ic-footer-qr .cap {
-    font-size: 7px;
-    color: #6A727C;
-    line-height: 1.1;
+    font-size: 6.5px;
+    color: #64748b;
+    line-height: 1.05;
     text-align: center;
     margin-top: 1px;
     font-family: Figtree, Arial, Helvetica, sans-serif;
@@ -579,7 +617,7 @@ QUOTE_PAGE_CHROME_CSS = """
   .ic-page-rule .orange {
     display: block;
     width: 50%;
-    height: 3px;
+    height: 2.5px;
     margin: 0;
     padding: 0;
   }
@@ -681,37 +719,56 @@ QUOTE_EVEN_TYPE_CSS = """
   table.cq-bank td, table.cq-bank td.k,
   table.ic-bank-tbl td, .ic-bank-tbl td {
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
-    font-size: 10pt !important;
-    letter-spacing: 0.01em !important;
+    font-size: 9.2pt !important;
+    letter-spacing: 0.005em !important;
   }
   .ic-doc-title, .tq-title, .cq-title {
-    font-size: 14pt !important;
+    font-size: 13.5pt !important;
     font-weight: 700 !important;
-    letter-spacing: 0.05em !important;
-    line-height: 1.25 !important;
-    margin: 0 0 6px !important;
+    letter-spacing: 0.06em !important;
+    line-height: 1.2 !important;
+    margin: 0 0 4px !important;
+    color: #065175 !important;
   }
   .cq-service {
-    font-size: 10.5pt !important;
+    font-size: 10pt !important;
     font-weight: 600 !important;
-    margin: 0 0 8px !important;
+    margin: 0 0 6px !important;
+    line-height: 1.32 !important;
   }
-  .cq-bar, .tq-label, .ic-box > h3 {
-    font-size: 9pt !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.04em !important;
-    padding: 6px 9px !important;
+  .tq-meta, .cq-meta {
+    margin: 0 0 6px !important;
+    font-size: 8.8pt !important;
     line-height: 1.3 !important;
   }
-  .cq-bar, .tq-label {
+  .ic-meta {
+    padding: 6px 0 !important;
+    margin: 0 0 6px !important;
+  }
+  .ic-party-strip {
+    margin: 0 0 7px !important;
+    padding: 6px 0 !important;
+    line-height: 1.35 !important;
+  }
+  .cq-bar, .tq-label, .ic-box > h3 {
+    font-size: 8.4pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    padding: 4.5px 9px !important;
+    line-height: 1.28 !important;
+  }
+  .cq-bar, .ic-box > h3 {
+    border-left: 3px solid var(--ic-navy) !important;
+  }
+  .tq-label {
     border-left: 0 !important;
   }
   .ic-box {
     border: 1px solid var(--ic-line) !important;
-    border-radius: 4px !important;
+    border-radius: 3px !important;
     padding: 0 !important;
     margin-bottom: 0 !important;
-    overflow: hidden;
+    overflow: visible !important;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
@@ -722,8 +779,8 @@ QUOTE_EVEN_TYPE_CSS = """
     border-bottom: 1px solid var(--ic-line) !important;
   }
   .ic-box-body {
-    padding: 7px 10px !important;
-    line-height: 1.45 !important;
+    padding: 5.5px 9px !important;
+    line-height: 1.38 !important;
   }
   .ic-box-body > :first-child { margin-top: 0 !important; }
   .ic-box-body > :last-child { margin-bottom: 0 !important; }
@@ -733,17 +790,34 @@ QUOTE_EVEN_TYPE_CSS = """
     -webkit-box-decoration-break: clone;
   }
   .cq-body, .tq-value {
-    padding: 7px 10px !important;
-    line-height: 1.45 !important;
+    padding: 5.5px 9px !important;
+    line-height: 1.38 !important;
   }
   .cq-body > :first-child, .tq-value > :first-child { margin-top: 0 !important; }
   .cq-body > :last-child, .tq-value > :last-child { margin-bottom: 0 !important; }
-  .cq-body p, .tq-value p, .ic-box-body p { margin: 0 0 5px; }
+  .cq-body p, .tq-value p, .ic-box-body p { margin: 0 0 4px !important; line-height: 1.38 !important; }
+  .cq-body p:empty, .tq-value p:empty, .ic-box-body p:empty { display: none !important; margin: 0 !important; }
+  .cq-body ul, .cq-body ol, .tq-value ul, .tq-value ol, .ic-box-body ul, .ic-box-body ol {
+    margin: 3px 0 3px 16px !important;
+    padding: 0 !important;
+  }
+  .cq-body li, .tq-value li, .ic-box-body li {
+    margin-bottom: 3px !important;
+    line-height: 1.38 !important;
+  }
+  .cq-body li:last-child, .tq-value li:last-child, .ic-box-body li:last-child {
+    margin-bottom: 0 !important;
+  }
+  .cq-body ol > li, .tq-value ol > li, .ic-process-steps ol > li {
+    border-left: 1.5px solid var(--ic-line) !important;
+    padding: 2px 8px !important;
+    margin-bottom: 3px !important;
+  }
   .cq-h, .tq-h {
-    font-size: 9pt !important;
+    font-size: 8.4pt !important;
     font-weight: 700 !important;
     letter-spacing: 0.03em !important;
-    margin: 0 0 6px !important;
+    margin: 0 0 4px !important;
   }
   /* Commercial tables: clean proportional sizing so multi-column amounts never clip or collide */
   table.ic-table, table.tq-comm, table.cq-comm {
@@ -751,30 +825,30 @@ QUOTE_EVEN_TYPE_CSS = """
     max-width: 100% !important;
     border-collapse: collapse !important;
     table-layout: fixed !important;
-    margin-top: 4px !important;
+    margin-top: 3px !important;
   }
   table.ic-table th, table.tq-comm th, table.cq-comm th {
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
-    font-size: 8pt !important;
+    font-size: 7.8pt !important;
     font-weight: 700 !important;
-    line-height: 1.25 !important;
+    line-height: 1.22 !important;
     letter-spacing: 0.02em !important;
     text-transform: uppercase !important;
     background: var(--ic-half) !important;
     color: #111111 !important;
     border: 1px solid var(--ic-line) !important;
-    padding: 6px 5px !important;
+    padding: 4.5px 5px !important;
     vertical-align: middle !important;
-    overflow-wrap: break-word !important;
+    overflow-wrap: normal !important;
     word-break: normal !important;
   }
   table.ic-table td, table.tq-comm td, table.cq-comm td {
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
-    font-size: 8.75pt !important;
-    line-height: 1.4 !important;
+    font-size: 8.4pt !important;
+    line-height: 1.34 !important;
     letter-spacing: 0 !important;
     border: 1px solid var(--ic-line) !important;
-    padding: 6px 5px !important;
+    padding: 4.5px 5px !important;
     vertical-align: top !important;
     color: #111111 !important;
     overflow-wrap: break-word !important;
@@ -784,16 +858,18 @@ QUOTE_EVEN_TYPE_CSS = """
   table.tq-comm th.num, table.tq-comm td.num,
   table.cq-comm th.num, table.cq-comm td.num {
     text-align: center !important;
+    white-space: nowrap !important;
   }
   table.ic-table th.amt, table.tq-comm th.amt, table.cq-comm th.amt {
     text-align: right !important;
+    white-space: nowrap !important;
   }
   table.ic-table td.amt, table.tq-comm td.amt, table.cq-comm td.amt {
     text-align: right !important;
     white-space: nowrap !important;
     font-weight: 600 !important;
     font-variant-numeric: tabular-nums !important;
-    font-size: 8.75pt !important;
+    font-size: 8.4pt !important;
     width: auto !important;
   }
   table.ic-table tr.ic-subtotal-row td,
@@ -806,13 +882,13 @@ QUOTE_EVEN_TYPE_CSS = """
     width: 100% !important;
     border-collapse: collapse !important;
     table-layout: fixed !important;
-    margin-top: 8px !important;
+    margin-top: 5px !important;
   }
   table.ic-final-tbl td {
     border: 1px solid #4a5568 !important;
     background: var(--ic-half) !important;
-    padding: 7px 8px !important;
-    font-size: 9.5pt !important;
+    padding: 5.5px 8px !important;
+    font-size: 9pt !important;
     font-weight: 700 !important;
     color: #111111 !important;
   }
@@ -821,7 +897,11 @@ QUOTE_EVEN_TYPE_CSS = """
     white-space: nowrap !important;
     font-variant-numeric: tabular-nums !important;
   }
-  .cq-close, .tq-close, .ic-sign { margin-top: 8px !important; }
+  .cq-close, .tq-close, .ic-sign { margin-top: 4px !important; }
+  .cq-close p, .tq-close p, .ic-sign p { margin: 0 0 4px !important; line-height: 1.38 !important; }
+  .cq-stamp, .tq-stamp { margin: 6px 0 3px !important; }
+  .cq-stamp img, .tq-stamp img, .ic-sign img { max-height: 76px !important; max-width: 112px !important; margin-top: 0 !important; }
+  .cq-sign, .tq-sign { margin-top: 3px !important; }
   .cq-sec, table.tq-grid, table.tq-grid > tbody > tr, .ic-box, .ic-keep,
   .cq-close, .tq-close, .ic-sign {
     page-break-inside: avoid !important;
@@ -844,16 +924,16 @@ QUOTE_EVEN_TYPE_CSS = """
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
-  .tq-label { width: 24% !important; }
-  .tq-value { width: 76% !important; }
+  .tq-label { width: 22% !important; }
+  .tq-value { width: 78% !important; }
   .ic-print-header, .ic-print-header .ic-mast-details, .ic-print-footer, .ic-print-footer-tag {
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
   }
   .ic-print-header .ic-mast-details,
   .ic-print-header .ic-mast-details div {
-    font-size: 9pt !important;
+    font-size: 7.9pt !important;
     letter-spacing: 0 !important;
-    line-height: 1.4 !important;
+    line-height: 1.32 !important;
     font-weight: 400 !important;
     white-space: normal !important;
     overflow: visible !important;
@@ -863,8 +943,9 @@ QUOTE_EVEN_TYPE_CSS = """
     font-size: 10.5pt !important;
     font-weight: 700 !important;
     letter-spacing: 0 !important;
+    color: #065175 !important;
   }
-  .ic-print-footer-tag { font-size: 9.5pt !important; letter-spacing: 0.04em !important; }
+  .ic-print-footer-tag { font-size: 9pt !important; letter-spacing: 0.04em !important; }
   td.tq-label[colspan], td.tq-value[colspan] { width: auto !important; }
   .tq-value table, .cq-body table, .ic-box table {
     width: 100% !important;
@@ -905,8 +986,8 @@ QUOTATION_HTML = """
 """ + QUOTE_RUNNING_HEADER_HTML + QUOTE_RUNNING_FOOTER_HTML + """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-doc-title">Quotation</div>
-  <p style="margin:0 0 8px;">Dear {{ doc.customer_name or doc.party_name or 'Sir or Madam' }},</p>
-  <p style="margin:0 0 12px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The particulars are set out below.</p>
+  <p style="margin:0 0 4px;">Dear {{ doc.customer_name or doc.party_name or 'Sir or Madam' }},</p>
+  <p style="margin:0 0 6px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The particulars are set out below.</p>
   <div class="ic-meta">
     <div>
       <div><b>Quotation:</b> {{ doc.name }}</div>
@@ -970,19 +1051,19 @@ QUOTATION_HTML = """
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
 {% if doc.ic_test_items %}
-<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</h3>
     <div class="ic-box-body">
       {% if not doc.ic_cost_items %}<div class="cq-h">Testing Charges</div>{% endif %}
       <table class="ic-table">
         <colgroup>
-          <col style="width:18%"><col style="width:14%"><col style="width:20%">
-          <col style="width:9%"><col style="width:7%"><col style="width:16%"><col style="width:16%">
+          <col style="width:18%"><col style="width:14%"><col style="width:19%">
+          <col style="width:10%"><col style="width:7%"><col style="width:16%"><col style="width:16%">
         </colgroup>
         <thead><tr>
           <th>Test Name</th><th>Standard</th><th>Description</th>
-          <th class="num">No. of Samples</th><th class="num">Cur</th>
+          <th class="num">Samples</th><th class="num">Cur</th>
           <th class="amt">Price</th><th class="amt">Total Price</th>
         </tr></thead>
         <tbody>
@@ -1037,7 +1118,7 @@ QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if doc.ic_cost_items %}
-<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_test_items %} — Other Charges{% endif %}</h3>
     <div class="ic-box-body">
@@ -1050,7 +1131,7 @@ QUOTATION_HTML = """
         <thead><tr>
           <th class="num">#</th><th>Particulars</th><th>Description</th>
           <th class="num">Cur</th><th class="amt">Unit Price</th>
-          <th class="num">No. of Units</th><th class="amt">Total Charges</th>
+          <th class="num">Units</th><th class="amt">Total Charges</th>
         </tr></thead>
         <tbody>
         {% for row in doc.ic_cost_items %}
@@ -1506,8 +1587,8 @@ TESTING_QUOTATION_HTML = """
     <div><b>Prepared for:</b> {{ _party }}</div>
     <div><b>Currency:</b> {{ _sym }} {{ _cur }}</div>
   </div>
-  <p style="margin:0 0 8px;">Dear {{ _party or 'Sir or Madam' }},</p>
-  <p style="margin:0 0 12px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
+  <p style="margin:0 0 4px;">Dear {{ _party or 'Sir or Madam' }},</p>
+  <p style="margin:0;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
 </td></tr>
 <tr class="ic-sec-row"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
@@ -1623,7 +1704,7 @@ TESTING_QUOTATION_HTML = """
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
 {% if doc.ic_test_items %}
-<tr class="ic-sec-row"><td class="ic-print-main tq">
+<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</td>
@@ -1633,9 +1714,9 @@ TESTING_QUOTATION_HTML = """
               {% if not doc.ic_cost_items %}<div class="tq-h">Testing Charges</div>{% endif %}
               <table class="tq-comm">
                 <colgroup>
-                  <col style="width:5%"><col style="width:16%"><col style="width:13%">
-                  <col style="width:16%"><col style="width:9%"><col style="width:6%">
-                  <col style="width:16.5%"><col style="width:18.5%">
+                  <col style="width:6%"><col style="width:16%"><col style="width:13%">
+                  <col style="width:16%"><col style="width:10%"><col style="width:6%">
+                  <col style="width:16%"><col style="width:17%">
                 </colgroup>
                 <thead>
                   <tr>
@@ -1703,7 +1784,7 @@ TESTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if doc.ic_cost_items %}
-<tr class="ic-sec-row"><td class="ic-print-main tq">
+<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }} — Other Charges</td>
@@ -1712,8 +1793,8 @@ TESTING_QUOTATION_HTML = """
             <td class="tq-value" colspan="2">
               <table class="tq-comm">
                 <colgroup>
-                  <col style="width:6%"><col style="width:24%"><col style="width:20%">
-                  <col style="width:7%"><col style="width:16%"><col style="width:10%"><col style="width:17%">
+                  <col style="width:7%"><col style="width:24%"><col style="width:21%">
+                  <col style="width:7%"><col style="width:15%"><col style="width:9%"><col style="width:17%">
                 </colgroup>
                 <thead>
                   <tr>
@@ -1722,7 +1803,7 @@ TESTING_QUOTATION_HTML = """
                     <th>Description</th>
                     <th class="num">Cur</th>
                     <th class="amt">Unit Price</th>
-                    <th class="num">No. of Units</th>
+                    <th class="num">Units</th>
                     <th class="amt">Total</th>
                   </tr>
                 </thead>
@@ -1999,8 +2080,8 @@ CONSULTING_QUOTATION_HTML = """
     <div><b>Prepared for:</b> {{ _party }}</div>
     <div><b>Currency:</b> {{ _sym }} {{ _cur }}</div>
   </div>
-  <p style="margin:0 0 8px;">Dear {{ _party or 'Sir or Madam' }},</p>
-  <p style="margin:0 0 12px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
+  <p style="margin:0 0 4px;">Dear {{ _party or 'Sir or Madam' }},</p>
+  <p style="margin:0;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
 </td></tr>
 {% for _sk in quote_section_order(doc) %}
 {% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_about_service or doc.ic_scope_of_work) %}
@@ -2050,7 +2131,7 @@ CONSULTING_QUOTATION_HTML = """
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items or doc.ic_commercials_notes) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
 {% if doc.ic_test_items %}
-<tr class="ic-sec-row"><td class="ic-print-main cq">
+<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main cq">
 <div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</div>
       <div class="cq-body">
@@ -2060,13 +2141,13 @@ CONSULTING_QUOTATION_HTML = """
         <div class="cq-h">Test Lines — Laboratory, Scope &amp; Charges</div>
         <table class="cq-comm">
           <colgroup>
-            <col style="width:27%"><col style="width:21%"><col style="width:11%">
+            <col style="width:28%"><col style="width:21%"><col style="width:10%">
             <col style="width:7%"><col style="width:17%"><col style="width:17%">
           </colgroup>
           <thead><tr>
             <th>Test Name</th>
             <th>Standard</th>
-            <th class="num">No. of Samples</th>
+            <th class="num">Samples</th>
             <th class="num">Cur</th>
             <th class="amt">Price</th>
             <th class="amt">Total</th>
@@ -2127,7 +2208,7 @@ CONSULTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if doc.ic_cost_items %}
-<tr class="ic-sec-row"><td class="ic-print-main cq">
+<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main cq">
 <div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_test_items %} — Cost Breakdown{% endif %}</div>
       <div class="cq-body">
@@ -2139,14 +2220,14 @@ CONSULTING_QUOTATION_HTML = """
         {% endif %}
         <table class="cq-comm">
           <colgroup>
-            <col style="width:44%"><col style="width:8%"><col style="width:18%">
-            <col style="width:12%"><col style="width:18%">
+            <col style="width:45%"><col style="width:8%"><col style="width:18%">
+            <col style="width:11%"><col style="width:18%">
           </colgroup>
           <thead><tr>
             <th>{{ doc.ic_label_particulars_col or 'Particulars' }}</th>
             <th class="num">Cur</th>
             <th class="amt">Unit Price</th>
-            <th class="num">No. of Units</th>
+            <th class="num">Units</th>
             <th class="amt">{{ doc.ic_label_charges_col or 'Total Charges' }}</th>
           </tr></thead>
           <tbody>
