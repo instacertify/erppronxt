@@ -174,6 +174,7 @@
 				});
 			}
 
+			listview.page.add_inner_button(__("Kanban View"), () => frappe.set_route("crm-kanban"));
 			listview.page.add_inner_button(__("Full form"), () => frappe.new_doc("Lead"));
 		},
 	});

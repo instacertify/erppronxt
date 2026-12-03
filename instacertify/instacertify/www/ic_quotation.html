@@ -41,6 +41,7 @@
       text-transform:uppercase; font-weight:700; line-height:1.3;
     }
     .ic-portal-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; align-items:center; }
+    .ic-portal-actions > p.ic-portal-muted { flex:1 0 100%; margin:0 0 4px; }
     .ic-portal-muted { color:#6a727c; font-size:0.92rem; line-height:1.6; }
     .ic-table-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
     .ic-portal-table { width:100%; border-collapse:collapse; margin:8px 0 4px; font-size:0.95rem; min-width:560px; }
@@ -69,7 +70,13 @@
     #msg { margin-top:12px; padding:10px 12px; display:none; border:1px solid #b7bcc4; }
     #msg.ok { display:block; background:#e7f7ee; color:#1b7a45; }
     #msg.err { display:block; background:#fdecea; color:#b42318; }
-    .ic-btn { border-radius:0; min-height:40px; padding:8px 14px; font-family:Arial,Helvetica,sans-serif; }
+    .ic-btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px;
+      border-radius:4px; min-height:40px; height:40px; padding:0 16px;
+      font-family:Arial,Helvetica,sans-serif; font-weight:600; font-size:0.92rem;
+      line-height:1.2; text-decoration:none; box-sizing:border-box;
+      vertical-align:middle; cursor:pointer;
+    }
     @media (max-width: 1000px) {
       .ic-portal-wrap { width:100%; box-sizing:border-box; }
     }
@@ -169,27 +176,40 @@
       document.getElementById('remarks').value = '';
       document.getElementById('remarks-box').style.display = 'block';
     }
+    function formatByCurrency(totalsMap) {
+      const keys = Object.keys(totalsMap).filter(k => totalsMap[k] > 0);
+      if (!keys.length) return '';
+      return keys.map(k => money(totalsMap[k], k)).join('  +  ');
+    }
     function costTable(rows, currency, showTotals) {
-      if (!rows || !rows.length) return { html: '', total: 0 };
-      let grand = 0;
+      if (!rows || !rows.length) return { html: '', totals: {} };
+      const totals = {};
       const body = rows.map(r => {
+        const cur = r.currency || currency || 'INR';
         const qty = Number(r.quantity || 1);
         const unit = Number(r.unit_price != null ? r.unit_price : r.amount || 0);
         const amount = Number(r.amount != null ? r.amount : (unit * qty));
-        grand += amount;
+        const custom = (r.charges_display || '').trim();
+        const excluded = Number(r.exclude_from_total || 0) === 1;
+        if (!excluded && !(custom && !unit && !amount)) {
+          totals[cur] = (totals[cur] || 0) + amount;
+        }
+        const unitCell = custom && !unit ? '—' : money(unit, cur);
+        const amtCell = custom && !amount ? custom : (money(amount, cur) + (excluded ? ' (Optional)' : ''));
         return '<tr><td>' + esc(r.particulars || '') +
           (r.description ? '<div class="ic-portal-muted">' + esc(r.description) + '</div>' : '') +
           (r.payment_destination ? '<div class="ic-portal-muted">' + esc(r.payment_destination) + '</div>' : '') +
-          '</td><td>' + esc(money(unit, currency)) + '</td>' +
+          '</td><td>' + esc(unitCell) + '</td>' +
           '<td>' + esc(qty) + '</td>' +
-          '<td><b>' + esc(money(amount, currency)) + '</b></td></tr>';
+          '<td><b>' + esc(amtCell) + '</b></td></tr>';
       }).join('');
-      const totalRow = showTotals
+      const totalStr = formatByCurrency(totals);
+      const totalRow = (showTotals && totalStr)
         ? ('<tr><td colspan="3" style="text-align:right;font-weight:700;">Commercials Total</td>' +
-          '<td><b>' + esc(money(grand, currency)) + '</b></td></tr>')
+          '<td><b>' + esc(totalStr) + '</b></td></tr>')
         : '';
       return {
-        total: grand,
+        totals: totals,
         html: '<h4>Commercials / Cost Breakdown</h4><div class="ic-table-scroll">' +
           '<table class="ic-portal-table"><thead><tr><th>Particulars</th><th>Unit Price</th><th>No. of Units</th><th>Total Charges</th></tr></thead><tbody>' +
           body + totalRow +
@@ -197,28 +217,30 @@
       };
     }
     function testTable(rows, currency, showTotals) {
-      if (!rows || !rows.length) return { html: '', total: 0 };
-      let grand = 0;
+      if (!rows || !rows.length) return { html: '', totals: {} };
+      const totals = {};
       const body = rows.map(r => {
+        const cur = r.currency || currency || 'INR';
         const qty = Number(r.quantity || 1);
         const price = Number(r.price || 0);
         const amount = Number(r.amount != null ? r.amount : (price * qty));
-        grand += amount;
+        totals[cur] = (totals[cur] || 0) + amount;
         return '<tr>' +
           '<td>' + esc(r.test_name || '') + '</td>' +
           '<td>' + esc(r.applicable_standard || '') + '</td>' +
           '<td>' + esc(r.description || '') + '</td>' +
           '<td>' + esc(qty) + '</td>' +
-          '<td>' + esc(money(price, currency)) + '</td>' +
-          '<td><b>' + esc(money(amount, currency)) + '</b></td>' +
+          '<td>' + esc(money(price, cur)) + '</td>' +
+          '<td><b>' + esc(money(amount, cur)) + '</b></td>' +
           '</tr>';
       }).join('');
-      const totalRow = showTotals
+      const totalStr = formatByCurrency(totals);
+      const totalRow = (showTotals && totalStr)
         ? ('<tr><td colspan="5" style="text-align:right;font-weight:700;">Testing Total</td>' +
-          '<td><b>' + esc(money(grand, currency)) + '</b></td></tr>')
+          '<td><b>' + esc(totalStr) + '</b></td></tr>')
         : '';
       return {
-        total: grand,
+        totals: totals,
         html: '<h4>Test Lines — Laboratory, Scope &amp; Charges</h4><div class="ic-table-scroll">' +
           '<table class="ic-portal-table"><thead><tr>' +
           '<th>Test Name</th><th>Standard</th><th>Description</th>' +
@@ -226,6 +248,23 @@
           '</tr></thead><tbody>' + body + totalRow +
           '</tbody></table></div>'
       };
+    }
+    function paymentBankBlock(pay) {
+      if (!pay || (!pay.account_number && !pay.upi_id && !pay.bank_name)) return '';
+      const rows = [
+        pay.beneficiary_name ? ['Beneficiary', pay.beneficiary_name] : null,
+        pay.bank_name ? ['Bank', pay.bank_name] : null,
+        pay.account_number ? ['Account No.', pay.account_number] : null,
+        pay.ifsc_code ? ['IFSC', pay.ifsc_code] : null,
+        pay.swift_code ? ['SWIFT', pay.swift_code] : null,
+        pay.upi_id ? ['UPI ID', pay.upi_id] : null,
+        pay.gstin ? ['GSTIN', pay.gstin] : null,
+      ].filter(Boolean);
+      return '<div class="ic-portal-section"><h4>Bank &amp; Payment Details</h4>' +
+        (pay.prompt ? '<p class="ic-portal-muted" style="margin:0 0 8px;">' + esc(pay.prompt) + '</p>' : '') +
+        '<div class="ic-table-scroll"><table class="ic-portal-table"><tbody>' +
+        rows.map(r => '<tr><th style="width:180px;">' + esc(r[0]) + '</th><td><b>' + esc(r[1]) + '</b></td></tr>').join('') +
+        '</tbody></table></div></div>';
     }
     function paymentGstNote(currency) {
       const cur = currency || 'INR';
@@ -257,11 +296,15 @@
           const showTotals = d.ic_show_total != 0;
           const tests = testTable(d.test_items, d.currency, showTotals);
           const costs = costTable(d.cost_items, d.currency, showTotals);
-          const combined = tests.total + costs.total;
+          const combinedMap = {};
+          Object.keys(tests.totals || {}).forEach(k => { combinedMap[k] = (combinedMap[k] || 0) + tests.totals[k]; });
+          Object.keys(costs.totals || {}).forEach(k => { combinedMap[k] = (combinedMap[k] || 0) + costs.totals[k]; });
+          const combinedStr = formatByCurrency(combinedMap);
+          const mixedCur = Object.keys(combinedMap).length > 1;
           let commercials = tests.html + costs.html;
-          if (showTotals && combined > 0) {
-            commercials += '<div class="ic-portal-total"><span>Total</span><span>' +
-              esc(money(combined, d.currency)) + '</span></div>';
+          if (showTotals && combinedStr) {
+            commercials += '<div class="ic-portal-total"><span>Final Costing</span><span>' +
+              esc(combinedStr) + '</span></div>';
           }
           const aboutText = d.ic_about_service || d.ic_scope_of_work || '';
           document.getElementById('content').innerHTML =
@@ -270,23 +313,24 @@
             ' · <span class="ic-status-pill ' + statusClass(d.ic_workflow_status) + '">' + esc(d.ic_workflow_status || '') + '</span></p>' +
             '<p>Customer: <b>' + esc(d.customer_name || '') + '</b>' +
               ' · Currency: <b>' + esc(d.currency || 'INR') + '</b>' +
-              ' <span class="ic-portal-muted">(all charges use this currency)</span></p>' +
+              (mixedCur ? ' <span class="ic-portal-muted">(multi-currency quotation — totals shown per currency)</span>' : '') + '</p>' +
             '<p>Service: <b>' + esc(d.ic_service_name || d.ic_quotation_type || '') + '</b></p>' +
             '<p class="ic-portal-muted">Date: ' + esc(d.transaction_date || '') +
               (d.valid_till ? (' · Valid till ' + esc(d.valid_till)) : '') +
               (d.ic_show_timelines != 0 && d.ic_estimated_timeline ? (' · Timeline: ' + esc(d.ic_estimated_timeline)) : '') + '</p>' +
             (d.ic_show_about != 0 && aboutText ? ('<div style="margin-top:10px;white-space:pre-wrap;">' + esc(aboutText) + '</div>') : '') +
+            (d.ic_show_applicable_standards != 0 && d.ic_applicable_standards_text ? ('<div class="ic-portal-section"><h4>Applicable Standards</h4><div class="ic-portal-prose">' + esc(d.ic_applicable_standards_text) + '</div></div>') : '') +
+            (d.ic_show_process != 0 && d.ic_process_steps ? ('<div class="ic-portal-section"><h4>Process Steps</h4><div class="ic-portal-prose">' + esc(d.ic_process_steps) + '</div></div>') : '') +
             (d.ic_show_validity != 0
-              ? ('<h4 style="color:#0D47A1;">Validity</h4>' +
+              ? ('<div class="ic-portal-section"><h4>Validity</h4>' +
                 (d.ic_validity_text
-                  ? ('<div style="white-space:pre-wrap;">' + esc(d.ic_validity_text) + '</div>')
-                  : ('<p>This quotation is valid for ' + esc(d.ic_validity_days || 90) + ' days from the date of issuance unless otherwise specified.</p>')))
+                  ? ('<div class="ic-portal-prose">' + esc(d.ic_validity_text) + '</div>')
+                  : ('<p>This quotation is valid for ' + esc(d.ic_validity_days || 90) + ' days from the date of issuance unless otherwise specified.</p>')) + '</div>')
               : '') +
-            (d.ic_show_sample_required != 0 && d.ic_sample_required ? ('<h4 style="color:#0D47A1;">Sample Required</h4><div style="white-space:pre-wrap;">' + esc(d.ic_sample_required) + '</div>') : '') +
-            (d.ic_show_documents_required != 0 && d.ic_documents_required ? ('<h4 style="color:#0D47A1;">Documents Required</h4><div style="white-space:pre-wrap;">' + esc(d.ic_documents_required) + '</div>') : '') +
-            (d.ic_show_deliverables != 0 && d.ic_deliverables ? ('<h4 style="color:#0D47A1;">Deliverables</h4><div style="white-space:pre-wrap;">' + esc(d.ic_deliverables) + '</div>') : '') +
-            (d.ic_show_commercials != 0 ? ('<h4 style="color:#0D47A1;margin-bottom:4px;">Commercials (' + esc(d.currency || 'INR') + ')</h4>' +
-            (commercials || '<p class="ic-portal-muted">No commercial lines yet.</p>')) : '') +
+            (d.ic_show_sample_required != 0 && d.ic_sample_required ? ('<div class="ic-portal-section"><h4>Sample Required</h4><div class="ic-portal-prose">' + esc(d.ic_sample_required) + '</div></div>') : '') +
+            (d.ic_show_documents_required != 0 && d.ic_documents_required ? ('<div class="ic-portal-section"><h4>Documents Required</h4><div class="ic-portal-prose">' + esc(d.ic_documents_required) + '</div></div>') : '') +
+            (d.ic_show_deliverables != 0 && d.ic_deliverables ? ('<div class="ic-portal-section"><h4>Deliverables</h4><div class="ic-portal-prose">' + esc(d.ic_deliverables) + '</div></div>') : '') +
+            (d.ic_show_commercials != 0 ? (commercials || '<p class="ic-portal-muted">No commercial lines yet.</p>') : '') +
             (d.ic_show_payment_terms != 0
               ? ('<div class="ic-portal-section"><h4>Payment Terms</h4>' +
                 (d.ic_payment_terms
@@ -295,7 +339,8 @@
                 (d.show_gst_note != 0 ? paymentGstNote(d.currency) : '') +
                 '</div>')
               : '') +
-            (d.ic_customer_remarks ? ('<p class="ic-portal-muted"><b>Your earlier remarks:</b> ' + esc(d.ic_customer_remarks) + '</p>') : '');
+            (d.ic_show_banking != 0 ? paymentBankBlock(d.payment) : '') +
+            (d.ic_customer_remarks ? ('<p class="ic-portal-muted" style="margin-top:12px;"><b>Your earlier remarks:</b> ' + esc(d.ic_customer_remarks) + '</p>') : '');
           document.getElementById('btn-download').href = d.pdf_url || ('/api/method/instacertify.quotation.events.download_quotation_pdf?token=' + encodeURIComponent(token));
           const show = !!d.can_decide;
           document.getElementById('actions').style.display = 'flex';
@@ -317,6 +362,8 @@
       document.getElementById('remarks-box').style.display = 'none';
     };
     document.getElementById('btn-submit-action').onclick = function () {
+      const btn = this;
+      if (btn.disabled) return;
       const remarks = document.getElementById('remarks').value || '';
       if (pendingAction === 'changes' && !remarks.trim()) {
         showMsg('Please enter revision remarks.', false);
@@ -329,12 +376,16 @@
         method = 'instacertify.quotation.events.customer_request_changes';
         okText = 'Revision request submitted. We will send an updated quote.';
       }
+      btn.disabled = true;
+      const origText = btn.textContent;
+      btn.textContent = 'Submitting…';
       post(method, body).then((res) => {
         const msg = (res && res.message) ? res.message : okText;
         showMsg(msg, true);
         pendingAction = null;
         load();
-      }).catch((e) => showMsg(e.message || 'Request failed', false));
+      }).catch((e) => showMsg(e.message || 'Request failed', false))
+        .finally(() => { btn.disabled = false; btn.textContent = origText; });
     };
     load();
   </script>

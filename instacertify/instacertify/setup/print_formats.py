@@ -10,21 +10,22 @@ import frappe
 # UPI row is omitted when the account has no UPI ID.
 BANK_UPI_PAYMENT_HTML = """
 {%- set upi_id = (bank.upi_id if bank else '') or '' -%}
-<table class="ic-bank-tbl" style="width:100%;border-collapse:collapse;margin-top:6px;">
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">Particulars</td><td style="border:1px solid #555;padding:7px 8px;"><b>Details</b></td></tr>
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">Beneficiary Name</td><td style="border:1px solid #555;padding:7px 8px;">{{ bank.beneficiary_name or 'Instacertify Labs Private Limited' }}</td></tr>
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">Bank Name</td><td style="border:1px solid #555;padding:7px 8px;">{{ bank.bank_name or '' }}</td></tr>
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">Account Number</td><td style="border:1px solid #555;padding:7px 8px;">{{ bank.account_number or '' }}</td></tr>
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">IFSC Code</td><td style="border:1px solid #555;padding:7px 8px;">{{ bank.ifsc_code or '' }}</td></tr>
+<table class="ic-bank-tbl" style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px;">
+  <colgroup><col style="width:32%"><col style="width:68%"></colgroup>
+  <tr><td class="k">Particulars</td><td><b>Details</b></td></tr>
+  <tr><td class="k">Beneficiary Name</td><td>{{ bank.beneficiary_name or 'Instacertify Labs Private Limited' }}</td></tr>
+  <tr><td class="k">Bank Name</td><td>{{ bank.bank_name or '' }}</td></tr>
+  <tr><td class="k">Account Number</td><td>{{ bank.account_number or '' }}</td></tr>
+  <tr><td class="k">IFSC Code</td><td>{{ bank.ifsc_code or '' }}</td></tr>
   {% if upi_id %}
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">UPI ID</td><td style="border:1px solid #555;padding:7px 8px;"><b>{{ upi_id }}</b></td></tr>
+  <tr><td class="k">UPI ID</td><td><b>{{ upi_id }}</b></td></tr>
   {% endif %}
   {% if bank.swift_code %}
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">SWIFT Code</td><td style="border:1px solid #555;padding:7px 8px;">{{ bank.swift_code }}</td></tr>
+  <tr><td class="k">SWIFT Code</td><td>{{ bank.swift_code }}</td></tr>
   {% endif %}
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">GSTIN</td><td style="border:1px solid #555;padding:7px 8px;">{{ bank.gstin or gstin or '09AAGCI8396C1Z7' }}</td></tr>
+  <tr><td class="k">GSTIN</td><td>{{ bank.gstin or gstin or '09AAGCI8396C1Z7' }}</td></tr>
   {% if bank.branch_address %}
-  <tr><td class="k" style="width:34%;background:#f5f5f5;font-weight:600;border:1px solid #555;padding:7px 8px;">Branch Address</td><td style="border:1px solid #555;padding:7px 8px;">{{ bank.branch_address }}</td></tr>
+  <tr><td class="k">Branch Address</td><td>{{ bank.branch_address }}</td></tr>
   {% endif %}
 </table>
 <div style="margin-top:8px;"><b>Kindly share the payment transaction details/remittance advice after making the payment for our records and further processing.</b></div>
@@ -321,8 +322,8 @@ LETTERHEAD_BLOCK_HTML = """
 # and footer repeat on every page while staying in the document.
 QUOTE_PAGE_CHROME_CSS = """
   @page {
-    size: A4;
-    margin: 0 0 26mm 0;
+    size: A4 portrait;
+    margin: 0 0 24mm 0;
     @bottom-center {
       content: "Certification Made Simple";
       font-family: Figtree, Arial, Helvetica, sans-serif;
@@ -337,14 +338,42 @@ QUOTE_PAGE_CHROME_CSS = """
       font-size: 9pt;
       font-weight: 700;
       color: #111111;
-      margin-right: 10mm;
+      margin-right: 12mm;
     }
   }
-  .print-format { padding: 0 !important; margin: 0 !important; position: relative; }
+  html, body, .print-format, table.ic-page-frame, table.ic-page-frame *,
+  .ic-page-rule, .ic-page-rule *, .ic-footer-qr, .ic-footer-qr * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .print-format {
+    padding: 0 !important;
+    margin: 0 auto !important;
+    max-width: none !important;
+    width: 100% !important;
+    position: relative;
+    box-sizing: border-box !important;
+    background: #fff !important;
+  }
+  @media screen {
+    .print-format {
+      max-width: 210mm !important;
+      margin: 0 auto !important;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.08);
+    }
+  }
   table.ic-page-frame {
     width: 100%;
     border-collapse: collapse;
     border-spacing: 0;
+    table-layout: fixed;
     page-break-inside: auto !important;
     break-inside: auto !important;
   }
@@ -357,44 +386,36 @@ QUOTE_PAGE_CHROME_CSS = """
   }
   .ic-mast-logo img { max-height: 58px !important; max-width: 280px !important; }
   .ic-print-header { position: relative; z-index: 2; background: #fff; }
+  table.ic-page-frame > thead > tr > td.ic-print-header {
+    border: 0 !important;
+    padding: 0 0 5mm 0 !important;
+    background: #fff;
+    vertical-align: top;
+  }
   table.ic-page-frame > tfoot { display: table-footer-group; }
-  /* The footer line and QR are fixed inside the page area; this repeating
-     band keeps section rows from printing underneath them. */
+  /* The footer line and QR sit in the bottom page band on print; this repeating
+     spacer keeps section rows from ever colliding with them on Chrome & Edge. */
   table.ic-page-frame > tfoot > tr > td.ic-foot-space {
-    height: 27mm !important;
+    height: 24mm !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
   }
-  tr.ic-sec-row:has(+ tr.ic-sec-row .ic-box-cont) .ic-box {
-    margin-bottom: 0 !important;
-    border-bottom-left-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-  }
-  .ic-box.ic-box-cont {
-    border-top: 0 !important;
-    border-top-left-radius: 0 !important;
-    border-top-right-radius: 0 !important;
-  }
-  .cq-sec.cq-cont { border-top: 0 !important; }
-  /* Each quotation section is its own row. Chrome splits a block that lives
-     inside one tall cell; it keeps a row together and moves the whole row
-     to the next page when the row does not fit what is left. */
+  /* Each quotation section is its own table row so Chrome and Microsoft Edge
+     keep the section together with its header and move the entire section to
+     the next page whenever it does not fit in the remaining space. */
   table.ic-page-frame > tbody > tr.ic-sec-row,
   table.ic-page-frame > tbody > tr.ic-sec-row > td {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
-  /* A heading already shares its row with its content. Chrome drops the
-     row's keep-together when a "break-after: avoid" sits inside it, and
-     then splits the section across pages. */
+  /* Prevent inner break-after rules from cancelling Chrome/Edge row keep-together. */
   table.ic-page-frame tr.ic-sec-row * {
     page-break-after: auto !important;
     break-after: auto !important;
     page-break-before: auto !important;
     break-before: auto !important;
   }
-  table.ic-page-frame > thead > tr > td,
   table.ic-page-frame > tfoot > tr > td,
   table.ic-page-frame > tbody > tr > td.ic-print-main {
     border: 0 !important;
@@ -444,31 +465,45 @@ QUOTE_PAGE_CHROME_CSS = """
   .ic-footer-half.orange { background: #EC691F; }
   .ic-print-body,
   table.ic-page-frame > tbody > tr > td.ic-print-main {
-    /* A4 content band. No forced blank height — short quotes stay on one page. */
-    padding: 0 12mm !important;
+    /* A4 content band with consistent 12mm side margins and clean gap between sections */
+    padding: 0 12mm 3mm 12mm !important;
     min-height: 0;
     box-sizing: border-box;
   }
   table.ic-page-frame > tbody > tr.ic-sec-row:first-child > td.ic-print-main {
-    padding-top: 3mm !important;
+    padding-top: 0 !important;
   }
   table.ic-page-frame > tbody > tr.ic-sec-row:last-child > td.ic-print-main {
     padding-bottom: 2mm !important;
-  }
-  tr.ic-sec-row:has(table.tq-grid) + tr.ic-sec-row table.tq-grid {
-    margin-top: 0 !important;
-  }
-  tr.ic-sec-row:has(table.tq-grid) + tr.ic-sec-row table.tq-grid > tbody > tr:first-child > td {
-    border-top: 0 !important;
-  }
-  tr.ic-sec-row:has(.cq-sec) + tr.ic-sec-row .cq-sec {
-    border-top: 0 !important;
   }
   .ic-sec-row .ic-footer { overflow: visible !important; }
   table.tq-grid, table.tq-comm, table.cq-comm, table.ic-table, table.tq-bank, table.cq-bank, table.ic-bank-tbl {
     width: 100% !important;
     max-width: 100% !important;
     table-layout: fixed;
+    border-collapse: collapse;
+    box-sizing: border-box;
+  }
+  table.tq-comm thead, table.cq-comm thead, table.ic-table thead {
+    display: table-header-group;
+  }
+  table.tq-comm th, table.tq-comm td,
+  table.cq-comm th, table.cq-comm td,
+  table.ic-table th, table.ic-table td,
+  table.ic-bank-tbl td, table.tq-bank td, table.cq-bank td {
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  table.ic-bank-tbl td {
+    border: 1px solid var(--ic-line) !important;
+    padding: 6px 8px !important;
+    vertical-align: top;
+  }
+  table.ic-bank-tbl td.k {
+    background: var(--ic-half) !important;
+    font-weight: 600 !important;
+    color: #111111 !important;
   }
   .ic-print-footer-inner {
     display: flex;
@@ -477,11 +512,9 @@ QUOTE_PAGE_CHROME_CSS = """
     gap: 12px;
     width: 100%;
     box-sizing: border-box;
-    /* QR sits above the straight rule with a little space */
     padding: 6px 12mm 8px 12mm;
   }
   .ic-print-footer-spacer { width: 56px; flex: 0 0 56px; }
-  /* Tagline below the dual-tone line, inside the 0.7in bottom band */
   .ic-print-footer-below {
     box-sizing: border-box;
     min-height: 0;
@@ -490,25 +523,39 @@ QUOTE_PAGE_CHROME_CSS = """
   }
   .ic-doc-foot { margin-top: 10px; break-inside: avoid; page-break-inside: avoid; }
   .ic-page-rule {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 11mm;
-    height: 3px;
-    display: flex;
-    z-index: 3;
-    margin: 0;
-    padding: 0;
+    display: none;
   }
   .ic-footer-qr {
-    position: fixed;
-    left: auto;
-    right: 10mm;
-    bottom: 14.5mm;
-    z-index: 4;
-    width: 36px;
-    text-align: right;
-    background: #fff;
+    display: none;
+  }
+  @media print {
+    .ic-page-rule {
+      display: flex !important;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 8mm;
+      height: 3px;
+      z-index: 3;
+      margin: 0;
+      padding: 0;
+    }
+    .ic-footer-qr {
+      display: block !important;
+      position: fixed;
+      left: auto;
+      right: 12mm;
+      bottom: 11.5mm;
+      z-index: 4;
+      width: 36px;
+      text-align: center;
+      background: #fff;
+    }
+  }
+  @media screen {
+    table.ic-page-frame > tfoot > tr > td.ic-foot-space {
+      height: 8mm !important;
+    }
   }
   .ic-footer-qr img {
     width: 32px !important;
@@ -524,6 +571,8 @@ QUOTE_PAGE_CHROME_CSS = """
     font-size: 7px;
     color: #6A727C;
     line-height: 1.1;
+    text-align: center;
+    margin-top: 1px;
     font-family: Figtree, Arial, Helvetica, sans-serif;
   }
   .ic-page-rule .navy,
@@ -534,8 +583,8 @@ QUOTE_PAGE_CHROME_CSS = """
     margin: 0;
     padding: 0;
   }
-  .ic-page-rule .navy { background: #065175; }
-  .ic-page-rule .orange { background: #EC691F; }
+  .ic-page-rule .navy { background: #065175 !important; }
+  .ic-page-rule .orange { background: #EC691F !important; }
   .ic-print-header { background: #fff; }
   .ic-print-footer-tag {
     display: block;
@@ -617,7 +666,8 @@ LETTERHEAD_CONTEXT_JINJA = """
 # Kept for callers that still compose with the old name — now running page header.
 QUOTE_LETTERHEAD_HTML = QUOTE_RUNNING_HEADER_HTML
 
-# One reading size on every quotation. Only the word Quotation is larger.
+# Balanced typography on every quotation: clean readable narrative + properly
+# proportioned commercial tables that never clip or overlap amounts on A4.
 QUOTE_EVEN_TYPE_CSS = """
   .ic-quote, .ic-quote *,
   .tq, .tq *,
@@ -627,40 +677,155 @@ QUOTE_EVEN_TYPE_CSS = """
   .ic-box > h3, .tq-label, .cq-bar, .tq-h, .cq-h, .cq-service,
   .tq-meta, .cq-meta, .ic-meta, .ic-party-strip, .ic-party-strip *,
   .tq-note, .tq-value, .cq-body, .ic-grand-total, .ic-sign, .tq-close, .cq-close,
-  table.ic-table th, table.ic-table td,
-  table.tq-comm th, table.tq-comm td, table.tq-comm td.amt,
-  table.cq-comm th, table.cq-comm td, table.cq-comm td.amt,
   table.tq-bank td, table.tq-bank td.k,
   table.cq-bank td, table.cq-bank td.k,
   table.ic-bank-tbl td, .ic-bank-tbl td {
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
-    font-size: 11pt !important;
+    font-size: 10pt !important;
     letter-spacing: 0.01em !important;
   }
   .ic-doc-title, .tq-title, .cq-title {
-    font-size: 13pt !important;
+    font-size: 14pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    line-height: 1.25 !important;
+    margin: 0 0 6px !important;
+  }
+  .cq-service {
+    font-size: 10.5pt !important;
+    font-weight: 600 !important;
+    margin: 0 0 8px !important;
+  }
+  .cq-bar, .tq-label, .ic-box > h3 {
+    font-size: 9pt !important;
     font-weight: 700 !important;
     letter-spacing: 0.04em !important;
-    line-height: 1.25 !important;
-    margin: 2px 0 4px !important;
+    padding: 6px 9px !important;
+    line-height: 1.3 !important;
   }
   .cq-bar, .tq-label {
-    padding: 5px 8px !important;
-    line-height: 1.3 !important;
     border-left: 0 !important;
   }
+  .ic-box {
+    border: 1px solid var(--ic-line) !important;
+    border-radius: 4px !important;
+    padding: 0 !important;
+    margin-bottom: 0 !important;
+    overflow: hidden;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .ic-box > h3 {
+    background: var(--ic-half) !important;
+    color: #111111 !important;
+    margin: 0 !important;
+    border-bottom: 1px solid var(--ic-line) !important;
+  }
+  .ic-box-body {
+    padding: 7px 10px !important;
+    line-height: 1.45 !important;
+  }
+  .ic-box-body > :first-child { margin-top: 0 !important; }
+  .ic-box-body > :last-child { margin-bottom: 0 !important; }
+  .cq-sec {
+    border: 1px solid var(--ic-line) !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
   .cq-body, .tq-value {
-    padding: 5px 8px !important;
-    line-height: 1.35 !important;
+    padding: 7px 10px !important;
+    line-height: 1.45 !important;
   }
   .cq-body > :first-child, .tq-value > :first-child { margin-top: 0 !important; }
   .cq-body > :last-child, .tq-value > :last-child { margin-bottom: 0 !important; }
-  .cq-body p, .tq-value p { margin: 0 0 4px; }
-  .cq-close, .tq-close, .ic-sign { margin-top: 10px !important; }
+  .cq-body p, .tq-value p, .ic-box-body p { margin: 0 0 5px; }
+  .cq-h, .tq-h {
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em !important;
+    margin: 0 0 6px !important;
+  }
+  /* Commercial tables: clean proportional sizing so multi-column amounts never clip or collide */
+  table.ic-table, table.tq-comm, table.cq-comm {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    margin-top: 4px !important;
+  }
+  table.ic-table th, table.tq-comm th, table.cq-comm th {
+    font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0.02em !important;
+    text-transform: uppercase !important;
+    background: var(--ic-half) !important;
+    color: #111111 !important;
+    border: 1px solid var(--ic-line) !important;
+    padding: 6px 5px !important;
+    vertical-align: middle !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  table.ic-table td, table.tq-comm td, table.cq-comm td {
+    font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
+    font-size: 8.75pt !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0 !important;
+    border: 1px solid var(--ic-line) !important;
+    padding: 6px 5px !important;
+    vertical-align: top !important;
+    color: #111111 !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+  }
+  table.ic-table th.num, table.ic-table td.num,
+  table.tq-comm th.num, table.tq-comm td.num,
+  table.cq-comm th.num, table.cq-comm td.num {
+    text-align: center !important;
+  }
+  table.ic-table th.amt, table.tq-comm th.amt, table.cq-comm th.amt {
+    text-align: right !important;
+  }
+  table.ic-table td.amt, table.tq-comm td.amt, table.cq-comm td.amt {
+    text-align: right !important;
+    white-space: nowrap !important;
+    font-weight: 600 !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 8.75pt !important;
+    width: auto !important;
+  }
+  table.ic-table tr.ic-subtotal-row td,
+  table.tq-comm tr.ic-subtotal-row td,
+  table.cq-comm tr.ic-subtotal-row td {
+    background: #fafbfc !important;
+    font-weight: 700 !important;
+  }
+  table.ic-final-tbl {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    table-layout: fixed !important;
+    margin-top: 8px !important;
+  }
+  table.ic-final-tbl td {
+    border: 1px solid #4a5568 !important;
+    background: var(--ic-half) !important;
+    padding: 7px 8px !important;
+    font-size: 9.5pt !important;
+    font-weight: 700 !important;
+    color: #111111 !important;
+  }
+  table.ic-final-tbl td.amt {
+    text-align: right !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .cq-close, .tq-close, .ic-sign { margin-top: 8px !important; }
   .cq-sec, table.tq-grid, table.tq-grid > tbody > tr, .ic-box, .ic-keep,
   .cq-close, .tq-close, .ic-sign {
     page-break-inside: avoid !important;
-    break-inside: avoid-page !important;
+    break-inside: avoid !important;
   }
   .cq-sec::before, .ic-box::before, .ic-keep::before,
   .cq-close::before, .tq-close::before, .ic-sign::before {
@@ -675,30 +840,31 @@ QUOTE_EVEN_TYPE_CSS = """
   }
   .ic-print-body { padding-left: 12mm !important; padding-right: 12mm !important; }
   table.tq-comm tr, table.cq-comm tr, table.ic-table tr, table.ic-bank-tbl tr,
-  table.cq-bank tr, table.tq-bank tr {
+  table.cq-bank tr, table.tq-bank tr, table.ic-final-tbl tr {
     page-break-inside: avoid !important;
-    break-inside: avoid-page !important;
+    break-inside: avoid !important;
   }
-  .tq-label { width: 28%; }
+  .tq-label { width: 24% !important; }
+  .tq-value { width: 76% !important; }
   .ic-print-header, .ic-print-header .ic-mast-details, .ic-print-footer, .ic-print-footer-tag {
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
   }
   .ic-print-header .ic-mast-details,
   .ic-print-header .ic-mast-details div {
-    font-size: 9.5pt !important;
+    font-size: 9pt !important;
     letter-spacing: 0 !important;
-    line-height: 1.45 !important;
+    line-height: 1.4 !important;
     font-weight: 400 !important;
     white-space: normal !important;
     overflow: visible !important;
   }
   .ic-print-header .ic-mast-details .ic-mast-legal,
   .ic-print-header .ic-mast-details .ic-mast-legal b {
-    font-size: 11pt !important;
+    font-size: 10.5pt !important;
     font-weight: 700 !important;
     letter-spacing: 0 !important;
   }
-  .ic-print-footer-tag { font-size: 11pt !important; letter-spacing: 0.04em !important; }
+  .ic-print-footer-tag { font-size: 9.5pt !important; letter-spacing: 0.04em !important; }
   td.tq-label[colspan], td.tq-value[colspan] { width: auto !important; }
   .tq-value table, .cq-body table, .ic-box table {
     width: 100% !important;
@@ -708,6 +874,7 @@ QUOTE_EVEN_TYPE_CSS = """
 
 QUOTATION_HTML = """
 """ + LETTERHEAD_CONTEXT_JINJA + """
+{%- set stamp = quote_image_data_uri(s.stamp_image or '/assets/instacertify/images/instacertify_stamp.png') -%}
 <style>
 """ + IC_PRINT_TYPOGRAPHY_CSS + QUOTE_PAGE_CHROME_CSS + """
   .ic-quote { font-family: 'Figtree', Arial, Helvetica, sans-serif; color: var(--ic-ink); font-size: 10px; }
@@ -756,10 +923,10 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Customer Details</h3>
-    <div><b>{{ doc.customer_name or doc.party_name }}</b>
-      &nbsp;·&nbsp; <b>Primary currency:</b> {{ doc.currency or 'INR' }}
-      <span style="color:#667;">(line items may use other currencies)</span></div>
-    <div>{{ doc.address_display or '' }}</div>
+    <div class="ic-box-body">
+      <div><b>{{ doc.customer_name or doc.party_name }}</b> &nbsp;·&nbsp; <b>Primary currency:</b> {{ doc.currency or 'INR' }}</div>
+      {% if doc.address_display %}<div style="margin-top:3px;">{{ doc.address_display }}</div>{% endif %}
+    </div>
   </div>
 </td></tr>
 {% for _sk in quote_section_order(doc) %}
@@ -767,10 +934,14 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Service Scope</h3>
-    <div><b>Service:</b> {{ doc.ic_service_name or '' }}</div>
-    <div><b>Certification Type:</b> {{ doc.ic_certification_type or '' }}</div>
-    <div><b>Standard:</b> {{ doc.ic_applicable_standard or '' }}</div>
-    <div style="margin-top:8px;">{{ doc.ic_about_service or doc.ic_about_testing or doc.ic_scope_of_work or '' }}</div>
+    <div class="ic-box-body">
+      {% if doc.ic_service_name %}<div><b>Service:</b> {{ doc.ic_service_name }}</div>{% endif %}
+      {% if doc.ic_certification_type %}<div><b>Certification Type:</b> {{ doc.ic_certification_type }}</div>{% endif %}
+      {% if doc.ic_applicable_standard %}<div><b>Standard:</b> {{ doc.ic_applicable_standard }}</div>{% endif %}
+      {% if doc.ic_about_service or doc.ic_about_testing or doc.ic_scope_of_work %}
+      <div style="margin-top:6px;">{{ doc.ic_about_service or doc.ic_about_testing or doc.ic_scope_of_work }}</div>
+      {% endif %}
+    </div>
   </div>
 </td></tr>
 {% endif %}
@@ -778,11 +949,13 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Timeline</h3>
-    {% if doc.ic_timeline_details %}
-      <div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_timeline_details, 'Timeline') }}</div>
-    {% elif doc.ic_estimated_timeline %}
-      <div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_estimated_timeline, 'Timeline') }}</div>
-    {% endif %}
+    <div class="ic-box-body">
+      {% if doc.ic_timeline_details %}
+        <div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_timeline_details, 'Timeline') }}</div>
+      {% elif doc.ic_estimated_timeline %}
+        <div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_estimated_timeline, 'Timeline') }}</div>
+      {% endif %}
+    </div>
   </div>
 </td></tr>
 {% endif %}
@@ -790,111 +963,150 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Deliverables</h3>
-    <div>{{ doc.ic_deliverables }}</div>
+    <div class="ic-box-body">{{ doc.ic_deliverables }}</div>
   </div>
 </td></tr>
 {% endif %}
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
-{%- set _gm = namespace(head=False) -%}
 {% if doc.ic_test_items %}
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
-<div class="ic-box{% if _gm.head %} ic-box-cont{% endif %}">
-    {% if not _gm.head %}<h3>Commercials</h3>{% set _gm.head = True %}{% endif %}
-    <div style="font-weight:600;margin:4px 0 6px;">Testing Charges</div>
-    <table class="ic-table">
-      <thead><tr>
-        <th>Test Name</th><th>Standard</th><th>Description</th><th>No. of Samples</th><th>Currency</th><th>Price</th><th>Total Price</th>
-      </tr></thead>
-      <tbody>
-      {% for row in doc.ic_test_items %}
-        {%- set units = row.number_of_samples or 1 -%}
-        {%- set per = row.suggested_selling_price or row.per_unit_charges or (row.testing_charges / units if units and row.testing_charges else 0) -%}
-        {%- set total = row.testing_charges or (per * units) -%}
-        {%- set rcur = quote_line_currency(row, doc) -%}
-        <tr>
-          <td>{{ row.test_name or '' }}</td>
-          <td>{{ row.applicable_standard or '' }}</td>
-          <td>{{ row.description or '' }}</td>
-          <td>{{ units }}</td>
-          <td>{{ rcur }}</td>
-          <td>{{ quote_money(per, rcur) }}</td>
-          <td><b>{{ quote_money(total, rcur) }}</b></td>
-        </tr>
-      {% endfor %}
-      {% for t in _by %}
-        {% if t.testing and quote_totals_on(doc) %}
-        <tr>
-          <td colspan="6" style="text-align:right;font-weight:700;">Testing Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
-          <td><b>{{ quote_money(t.testing, t.currency) }}</b></td>
-        </tr>
+<div class="ic-box">
+    <h3>{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</h3>
+    <div class="ic-box-body">
+      {% if not doc.ic_cost_items %}<div class="cq-h">Testing Charges</div>{% endif %}
+      <table class="ic-table">
+        <colgroup>
+          <col style="width:18%"><col style="width:14%"><col style="width:20%">
+          <col style="width:9%"><col style="width:7%"><col style="width:16%"><col style="width:16%">
+        </colgroup>
+        <thead><tr>
+          <th>Test Name</th><th>Standard</th><th>Description</th>
+          <th class="num">No. of Samples</th><th class="num">Cur</th>
+          <th class="amt">Price</th><th class="amt">Total Price</th>
+        </tr></thead>
+        <tbody>
+        {% for row in doc.ic_test_items %}
+          {%- set units = row.number_of_samples or 1 -%}
+          {%- set per = row.suggested_selling_price or row.per_unit_charges or (row.testing_charges / units if units and row.testing_charges else 0) -%}
+          {%- set total = row.testing_charges or (per * units) -%}
+          {%- set rcur = quote_line_currency(row, doc) -%}
+          <tr>
+            <td>{{ row.test_name or '' }}</td>
+            <td>{{ row.applicable_standard or '' }}</td>
+            <td>{{ row.description or '' }}</td>
+            <td class="num">{{ units }}</td>
+            <td class="num">{{ rcur }}</td>
+            <td class="amt">{{ quote_money(per, rcur) }}</td>
+            <td class="amt"><b>{{ quote_money(total, rcur) }}</b></td>
+          </tr>
+        {% endfor %}
+        {% for t in _by %}
+          {% if t.testing and quote_totals_on(doc) %}
+          <tr class="ic-subtotal-row">
+            <td colspan="6" style="text-align:right;">Testing Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
+            <td class="amt"><b>{{ quote_money(t.testing, t.currency) }}</b></td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if not doc.ic_cost_items and quote_totals_on(doc) %}
+      <table class="ic-final-tbl">
+        <colgroup><col style="width:74%"><col style="width:26%"></colgroup>
+        <tbody>
+        {% if _by|length <= 1 %}
+          {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
+          <tr>
+            <td style="text-align:right;">Final Costing</td>
+            <td class="amt">{{ quote_money(_one.total, _one.currency) }}</td>
+          </tr>
+        {% else %}
+          {% for t in _by %}
+          <tr>
+            <td style="text-align:right;">Final Costing ({{ t.currency }})</td>
+            <td class="amt">{{ quote_money(t.total, t.currency) }}</td>
+          </tr>
+          {% endfor %}
         {% endif %}
-      {% endfor %}
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
   </div>
 </td></tr>
 {% endif %}
 {% if doc.ic_cost_items %}
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
-<div class="ic-box{% if _gm.head %} ic-box-cont{% endif %}">
-    {% if not _gm.head %}<h3>Commercials</h3>{% set _gm.head = True %}{% endif %}
-    <div style="font-weight:600;margin:0 0 6px;">Commercials / Other Charges</div>
-    <table class="ic-table">
-      <thead><tr>
-        <th>#</th><th>Particulars</th><th>Description</th><th>Currency</th><th>Unit Price</th><th>No. of Units</th><th>Total Charges</th>
-      </tr></thead>
-      <tbody>
-      {% for row in doc.ic_cost_items %}
-        {%- set units = row.qty or 1 -%}
-        {%- set rcur = quote_line_currency(row, doc) -%}
-        <tr>
-          <td>{{ quote_cost_line_ref(row, loop.index) }}</td>
-          <td>{{ row.particulars or row.cost_component }}</td>
-          <td>{{ row.description or '' }}</td>
-          <td>{% if row.charges_display %}—{% else %}{{ rcur }}{% endif %}</td>
-          <td>{{ quote_cost_charge_display(row, doc, 'unit') }}</td>
-          <td>{% if row.charges_display %}—{% else %}{{ units }}{% endif %}</td>
-          <td><b>{{ quote_cost_charge_display(row, doc, 'total') }}</b>{% if row.exclude_from_total and quote_totals_on(doc) %} <span style="color:#667;">(not summed)</span>{% endif %}</td>
-        </tr>
-      {% endfor %}
-      {% for t in _by %}
-        {% if t.cost and quote_totals_on(doc) %}
-        <tr>
-          <td colspan="6" style="text-align:right;font-weight:700;">Consulting / Other Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
-          <td><b>{{ quote_money(t.cost, t.currency) }}</b></td>
-        </tr>
-        {% endif %}
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</td></tr>
-{% endif %}
-{% if quote_totals_on(doc) %}
-<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
-<div class="ic-box{% if _gm.head %} ic-box-cont{% endif %}">
-    {% if not _gm.head %}<h3>Commercials</h3>{% set _gm.head = True %}{% endif %}
-    <div class="ic-grand-total">
-      {% if _by|length <= 1 %}
-        {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
-        Final Costing (Testing + Other): {{ quote_money(_one.total, _one.currency) }}
-      {% else %}
-        Final Costing (by currency):
-        {% for t in _by %}
-          <div>{{ t.currency }}: {{ quote_money(t.total, t.currency) }}</div>
+<div class="ic-box">
+    <h3>{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_test_items %} — Other Charges{% endif %}</h3>
+    <div class="ic-box-body">
+      {% if not doc.ic_test_items %}<div class="cq-h">Commercials / Other Charges</div>{% endif %}
+      <table class="ic-table">
+        <colgroup>
+          <col style="width:6%"><col style="width:24%"><col style="width:20%">
+          <col style="width:7%"><col style="width:16%"><col style="width:10%"><col style="width:17%">
+        </colgroup>
+        <thead><tr>
+          <th class="num">#</th><th>Particulars</th><th>Description</th>
+          <th class="num">Cur</th><th class="amt">Unit Price</th>
+          <th class="num">No. of Units</th><th class="amt">Total Charges</th>
+        </tr></thead>
+        <tbody>
+        {% for row in doc.ic_cost_items %}
+          {%- set units = row.qty or 1 -%}
+          {%- set rcur = quote_line_currency(row, doc) -%}
+          <tr>
+            <td class="num">{{ quote_cost_line_ref(row, loop.index) }}</td>
+            <td>{{ row.particulars or row.cost_component }}</td>
+            <td>{{ row.description or '' }}</td>
+            <td class="num">{% if row.charges_display %}—{% else %}{{ rcur }}{% endif %}</td>
+            <td class="amt">{{ quote_cost_charge_display(row, doc, 'unit') }}</td>
+            <td class="num">{% if row.charges_display %}—{% else %}{{ units }}{% endif %}</td>
+            <td class="amt"><b>{{ quote_cost_charge_display(row, doc, 'total') }}</b>{% if row.exclude_from_total and quote_totals_on(doc) %} <span style="color:#667;">*</span>{% endif %}</td>
+          </tr>
         {% endfor %}
+        {% for t in _by %}
+          {% if t.cost and quote_totals_on(doc) %}
+          <tr class="ic-subtotal-row">
+            <td colspan="6" style="text-align:right;">Consulting / Other Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
+            <td class="amt"><b>{{ quote_money(t.cost, t.currency) }}</b></td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if quote_totals_on(doc) %}
+      <table class="ic-final-tbl">
+        <colgroup><col style="width:74%"><col style="width:26%"></colgroup>
+        <tbody>
+        {% if _by|length <= 1 %}
+          {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
+          <tr>
+            <td style="text-align:right;">Final Costing{% if doc.ic_test_items %} (Testing + Other){% endif %}</td>
+            <td class="amt">{{ quote_money(_one.total, _one.currency) }}</td>
+          </tr>
+        {% else %}
+          {% for t in _by %}
+          <tr>
+            <td style="text-align:right;">Final Costing ({{ t.currency }})</td>
+            <td class="amt">{{ quote_money(t.total, t.currency) }}</td>
+          </tr>
+          {% endfor %}
+        {% endif %}
+        </tbody>
+      </table>
       {% endif %}
     </div>
   </div>
 </td></tr>
 {% endif %}
 {% endif %}
-{% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') %}
+{% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') and (doc.ic_terms_and_conditions or doc.terms) %}
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box ic-terms">
     <h3>{{ doc.ic_label_terms or 'Terms and Conditions' }}</h3>
-    {{ doc.ic_terms_and_conditions or doc.terms or '' }}
+    <div class="ic-box-body">{{ doc.ic_terms_and_conditions or doc.terms or '' }}</div>
   </div>
 </td></tr>
 {% endif %}
@@ -902,8 +1114,10 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Validity</h3>
-    {% if doc.ic_validity_text %}{{ doc.ic_validity_text | replace('\t', ' ') }}
-    {% else %}<p>This quotation is valid for {{ doc.ic_validity_days or 90 }} days from the date of issuance unless otherwise specified.</p>{% endif %}
+    <div class="ic-box-body">
+      {% if doc.ic_validity_text %}{{ doc.ic_validity_text | replace('\t', ' ') }}
+      {% else %}<p>This quotation is valid for {{ doc.ic_validity_days or 90 }} days from the date of issuance unless otherwise specified.</p>{% endif %}
+    </div>
   </div>
 </td></tr>
 {% endif %}
@@ -911,9 +1125,11 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Payment Terms</h3>
-    {% if doc.ic_payment_terms %}<div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_payment_terms, 'Payment Terms') }}</div>
-    {% else %}<p>As agreed with Instacertify.</p>{% endif %}
+    <div class="ic-box-body">
+      {% if doc.ic_payment_terms %}<div style="white-space:pre-wrap;">{{ quote_section_text(doc.ic_payment_terms, 'Payment Terms') }}</div>
+      {% else %}<p>As agreed with Instacertify.</p>{% endif %}
 """ + GST_PAYMENT_TERMS_NOTE_HTML + """
+    </div>
   </div>
 </td></tr>
 {% endif %}
@@ -921,15 +1137,23 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Bank Details &amp; UPI Payment</h3>
+    <div class="ic-box-body">
 """ + BANK_UPI_PAYMENT_HTML + """
+    </div>
   </div>
 </td></tr>
 {% endif %}
 {% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
-    <h3>Force Majeure</h3>
-    {{ doc.ic_force_majeure or '' }}
+    <h3>{{ doc.ic_label_force_majeure or 'Force Majeure' }}</h3>
+    <div class="ic-box-body">
+      {% if doc.ic_force_majeure %}
+        {{ doc.ic_force_majeure | replace('\t', ' ') }}
+      {% else %}
+        Instacertify Labs Pvt. Ltd. shall not be liable for any delay or failure in performing its obligations due to circumstances beyond its reasonable control, including but not limited to natural disasters, acts of government, regulatory changes, strikes, pandemics, war, civil unrest, transportation disruptions, laboratory delays, or certification authority actions. Any affected timelines shall be extended accordingly, and both parties shall make reasonable efforts to minimize the impact of such events.
+      {% endif %}
+    </div>
   </div>
 </td></tr>
 {% endif %}
@@ -938,32 +1162,32 @@ QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>Line Items</h3>
-    <table class="ic-table">
-      <thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
-      <tbody>
-      {% for row in doc.items %}
-        <tr>
-          <td>{{ row.item_name or row.item_code }}</td>
-          <td>{{ row.qty }}</td>
-          <td>{{ frappe.utils.fmt_money(row.rate, currency=doc.currency) }}</td>
-          <td>{{ frappe.utils.fmt_money(row.amount, currency=doc.currency) }}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
+    <div class="ic-box-body">
+      <table class="ic-table">
+        <colgroup><col style="width:50%"><col style="width:12%"><col style="width:19%"><col style="width:19%"></colgroup>
+        <thead><tr><th>Item</th><th class="num">Qty</th><th class="amt">Rate</th><th class="amt">Amount</th></tr></thead>
+        <tbody>
+        {% for row in doc.items %}
+          <tr>
+            <td>{{ row.item_name or row.item_code }}</td>
+            <td class="num">{{ row.qty }}</td>
+            <td class="amt">{{ frappe.utils.fmt_money(row.rate, currency=doc.currency) }}</td>
+            <td class="amt"><b>{{ frappe.utils.fmt_money(row.amount, currency=doc.currency) }}</b></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </td></tr>
 {% endif %}
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-sign">
-    <p style="margin:0 0 8px;">We shall be pleased to proceed upon your written acceptance of this quotation.</p>
+    <p style="margin:0 0 6px;">We shall be pleased to proceed upon your written acceptance of this quotation. Should you require any clarification, we remain at your disposal.</p>
     <p style="margin:0 0 8px;">Yours faithfully,</p>
-    <div style="margin-top:28px;"><b>For Instacertify Labs Private Limited</b></div>
-  </div>
-</td></tr>
-<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
-<div class="ic-footer">
-    <div style="max-width:70%; color:#667;">Quotation {{ doc.name }} · Rev {{ doc.ic_revision_number or 0 }}</div>
+    {% if stamp %}<div style="margin:10px 0 6px;"><img src="{{ stamp }}" alt="Company Stamp" style="max-height:105px;max-width:135px;"/></div>{% endif %}
+    <div style="margin-top:6px;"><b>For Instacertify Labs Private Limited</b></div>
+    <div style="margin-top:10px;padding-top:6px;border-top:1px solid #d9e6ee;color:#6A727C;font-size:8.5pt;">Quotation {{ doc.name }} · Rev {{ doc.ic_revision_number or 0 }}</div>
   </div>
 </td></tr>
 """ + QUOTE_DOCUMENT_END_HTML + """
@@ -1296,7 +1520,7 @@ TESTING_QUOTATION_HTML = """
 {% for _sk in quote_section_order(doc) %}
 {% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_about_testing or 'ABOUT' }}</td>
             <td class="tq-value">
@@ -1312,7 +1536,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'applicable_standards' and quote_section_on(doc, 'ic_show_applicable_standards') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_applicable_standards or 'Applicable Standards' }}</td>
             <td class="tq-value">
@@ -1333,7 +1557,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'validity' and quote_section_on(doc, 'ic_show_validity') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_validity or 'Validity' }}</td>
             <td class="tq-value">
@@ -1349,7 +1573,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'sample_required' and quote_section_on(doc, 'ic_show_sample_required') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_samples_requirements or 'Samples Requirements' }}</td>
             <td class="tq-value">
@@ -1378,7 +1602,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'documents_required' and quote_section_on(doc, 'ic_show_documents_required') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_documents_required or 'Documents Required' }}</td>
             <td class="tq-value">{{ doc.ic_documents_required or '' }}</td>
@@ -1388,7 +1612,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'process' and quote_section_on(doc, 'ic_show_process') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_process or 'Process' }}</td>
             <td class="tq-value">{{ doc.ic_process_steps or '' }}</td>
@@ -1396,27 +1620,33 @@ TESTING_QUOTATION_HTML = """
     </table></div>
 </td></tr>
 {% endif %}
-{% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') %}
+{% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
+{%- set _by = quote_totals_by_currency(doc) -%}
+{% if doc.ic_test_items %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
-            <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }}</td>
+            <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</td>
       </tr>
       <tr>
             <td class="tq-value" colspan="2">
-              {%- set _by = quote_totals_by_currency(doc) -%}
-              <div class="tq-h">Testing Charges</div>
+              {% if not doc.ic_cost_items %}<div class="tq-h">Testing Charges</div>{% endif %}
               <table class="tq-comm">
+                <colgroup>
+                  <col style="width:5%"><col style="width:16%"><col style="width:13%">
+                  <col style="width:16%"><col style="width:9%"><col style="width:6%">
+                  <col style="width:16.5%"><col style="width:18.5%">
+                </colgroup>
                 <thead>
                   <tr>
-                    <th class="num" style="width:6%">S. No.</th>
-                    <th style="width:15%">Test Name</th>
-                    <th style="width:13%">Standard</th>
-                    <th style="width:18%">Description</th>
-                    <th class="num" style="width:9%">No. of Samples</th>
-                    <th style="width:8%">Cur</th>
-                    <th style="width:14%">Price</th>
-                    <th style="width:14%">Total Price</th>
+                    <th class="num">S. No.</th>
+                    <th>Test Name</th>
+                    <th>Standard</th>
+                    <th>Description</th>
+                    <th class="num">Samples</th>
+                    <th class="num">Cur</th>
+                    <th class="amt">Price</th>
+                    <th class="amt">Total Price</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1438,34 +1668,62 @@ TESTING_QUOTATION_HTML = """
                 {% endfor %}
                 {% for t in _by %}
                   {% if t.testing and quote_totals_on(doc) %}
-                  <tr>
-                    <td colspan="7" style="text-align:right;font-weight:700;">Testing Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
+                  <tr class="ic-subtotal-row">
+                    <td colspan="7" style="text-align:right;">Testing Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
                     <td class="amt"><b>{{ inr(t.testing, t.currency) }}</b></td>
                   </tr>
                   {% endif %}
                 {% endfor %}
                 </tbody>
               </table>
+              {% if not doc.ic_cost_items and quote_totals_on(doc) %}
+              <table class="ic-final-tbl">
+                <colgroup><col style="width:74%"><col style="width:26%"></colgroup>
+                <tbody>
+                  {% if _by|length <= 1 %}
+                  {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
+                  <tr>
+                    <td style="text-align:right;">Final Costing — Grand Total (Testing)</td>
+                    <td class="amt">{{ inr(_one.total, _one.currency) }}</td>
+                  </tr>
+                  {% else %}
+                  {% for t in _by %}
+                  <tr>
+                    <td style="text-align:right;">Final Costing ({{ t.currency }})</td>
+                    <td class="amt">{{ inr(t.total, t.currency) }}</td>
+                  </tr>
+                  {% endfor %}
+                  {% endif %}
+                </tbody>
+              </table>
+              {% endif %}
             </td>
           </tr>
     </table></div>
 </td></tr>
+{% endif %}
 {% if doc.ic_cost_items %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
+      <tr>
+            <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }} — Other Charges</td>
+      </tr>
       <tr>
             <td class="tq-value" colspan="2">
-              <div class="tq-h">Commercials — Other Charges</div>
               <table class="tq-comm">
+                <colgroup>
+                  <col style="width:6%"><col style="width:24%"><col style="width:20%">
+                  <col style="width:7%"><col style="width:16%"><col style="width:10%"><col style="width:17%">
+                </colgroup>
                 <thead>
                   <tr>
-                    <th class="num" style="width:6%">S. No.</th>
-                    <th style="width:26%">Particulars</th>
-                    <th style="width:20%">Description</th>
-                    <th style="width:8%">Cur</th>
-                    <th style="width:14%">Unit Price</th>
-                    <th class="num" style="width:10%">No. of Units</th>
-                    <th style="width:14%">Total</th>
+                    <th class="num">S. No.</th>
+                    <th>Particulars</th>
+                    <th>Description</th>
+                    <th class="num">Cur</th>
+                    <th class="amt">Unit Price</th>
+                    <th class="num">No. of Units</th>
+                    <th class="amt">Total</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1484,42 +1742,35 @@ TESTING_QUOTATION_HTML = """
                 {% endfor %}
                 {% for t in _by %}
                   {% if t.cost and quote_totals_on(doc) %}
-                  <tr>
-                    <td colspan="6" style="text-align:right;font-weight:700;">Consulting / Other Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
+                  <tr class="ic-subtotal-row">
+                    <td colspan="6" style="text-align:right;">Consulting / Other Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
                     <td class="amt"><b>{{ inr(t.cost, t.currency) }}</b></td>
                   </tr>
                   {% endif %}
                 {% endfor %}
                 </tbody>
               </table>
-            </td>
-          </tr>
-    </table></div>
-</td></tr>
-{% endif %}
-{% if quote_totals_on(doc) %}
-<tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
-      <tr>
-            <td class="tq-value" colspan="2">
-              <table class="tq-comm" style="margin-top:0;">
+              {% if quote_totals_on(doc) %}
+              <table class="ic-final-tbl">
+                <colgroup><col style="width:74%"><col style="width:26%"></colgroup>
                 <tbody>
                   {% if _by|length <= 1 %}
                   {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
                   <tr>
-                    <td style="text-align:right;font-weight:700;padding:8px;border:1px solid #555;">Final Costing — Grand Total (Testing{% if doc.ic_cost_items %} + Other Charges{% endif %})</td>
-                    <td class="amt" style="width:24%;font-weight:700;padding:8px;border:1px solid #555;"><b>{{ inr(_one.total, _one.currency) }}</b></td>
+                    <td style="text-align:right;">Final Costing — Grand Total ({% if doc.ic_test_items %}Testing + Other Charges{% else %}Other Charges{% endif %})</td>
+                    <td class="amt">{{ inr(_one.total, _one.currency) }}</td>
                   </tr>
                   {% else %}
                   {% for t in _by %}
                   <tr>
-                    <td style="text-align:right;font-weight:700;padding:8px;border:1px solid #555;">Final Costing ({{ t.currency }})</td>
-                    <td class="amt" style="width:24%;font-weight:700;padding:8px;border:1px solid #555;"><b>{{ inr(t.total, t.currency) }}</b></td>
+                    <td style="text-align:right;">Final Costing ({{ t.currency }})</td>
+                    <td class="amt">{{ inr(t.total, t.currency) }}</td>
                   </tr>
                   {% endfor %}
                   {% endif %}
                 </tbody>
               </table>
+              {% endif %}
             </td>
           </tr>
     </table></div>
@@ -1528,7 +1779,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_deliverable or 'Deliverable' }}</td>
             <td class="tq-value">
@@ -1548,7 +1799,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'timelines' and quote_section_on(doc, 'ic_show_timelines') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_timeline or 'Timeline' }}</td>
             <td class="tq-value">
@@ -1564,7 +1815,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'payment_terms' and quote_section_on(doc, 'ic_show_payment_terms') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_payment_term or 'Payment Term' }}</td>
             <td class="tq-value">
@@ -1585,7 +1836,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'sample_handling' and quote_section_on(doc, 'ic_show_sample_handling') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_sample_handling or 'Sample handling & disposal policy' }}</td>
             <td class="tq-value">
@@ -1610,7 +1861,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'banking' and quote_section_on(doc, 'ic_show_banking') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_banking or 'Our Banking Details' }}</td>
             <td class="tq-value">
@@ -1622,7 +1873,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'cancellation' and quote_section_on(doc, 'ic_show_cancellation') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_cancellation or 'CANCELLATION AND REFUND POLICY' }}</td>
             <td class="tq-value">
@@ -1638,7 +1889,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'force_majeure' and quote_section_on(doc, 'ic_show_force_majeure') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_force_majeure or 'FORCE MAJEURE' }}</td>
             <td class="tq-value">
@@ -1654,7 +1905,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'confidentiality' and quote_section_on(doc, 'ic_show_confidentiality') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_confidentiality or 'CONFIDENTIALITY & DATA PROTECTION' }}</td>
             <td class="tq-value">
@@ -1670,7 +1921,7 @@ TESTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'terms' and quote_section_on(doc, 'ic_show_terms') and (doc.ic_terms_and_conditions or doc.terms) %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
-<div class="ic-keep"><table class="tq-grid" style="margin-top:-1px;">
+<div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label">{{ doc.ic_label_terms or 'Terms and Conditions' }}</td>
             <td class="tq-value">
@@ -1798,27 +2049,27 @@ CONSULTING_QUOTATION_HTML = """
 {% endif %}
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items or doc.ic_commercials_notes) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
-{%- set _cm = namespace(head=False) -%}
 {% if doc.ic_test_items %}
 <tr class="ic-sec-row"><td class="ic-print-main cq">
-<div class="cq-sec{% if _cm.head %} cq-cont{% endif %}">
-      {% if not _cm.head %}<div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>{% endif %}
+<div class="cq-sec">
+      <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</div>
       <div class="cq-body">
-        {% if not _cm.head %}
         {% if doc.ic_applicable_standard %}
-          <div style="margin-bottom:8px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
-        {% endif %}
-        {% set _cm.head = True %}
+          <div style="margin-bottom:6px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
         {% endif %}
         <div class="cq-h">Test Lines — Laboratory, Scope &amp; Charges</div>
         <table class="cq-comm">
+          <colgroup>
+            <col style="width:27%"><col style="width:21%"><col style="width:11%">
+            <col style="width:7%"><col style="width:17%"><col style="width:17%">
+          </colgroup>
           <thead><tr>
             <th>Test Name</th>
             <th>Standard</th>
-            <th style="text-align:center;">No. of Samples</th>
-            <th style="text-align:center;">Cur</th>
-            <th style="text-align:right;">Price</th>
-            <th style="text-align:right;">Total</th>
+            <th class="num">No. of Samples</th>
+            <th class="num">Cur</th>
+            <th class="amt">Price</th>
+            <th class="amt">Total</th>
           </tr></thead>
           <tbody>
           {% for row in doc.ic_test_items or [] %}
@@ -1829,97 +2080,38 @@ CONSULTING_QUOTATION_HTML = """
             <tr>
               <td>{{ row.test_name or '' }}</td>
               <td>{{ row.applicable_standard or '' }}</td>
-              <td style="text-align:center;">{{ units }}</td>
-              <td style="text-align:center;">{{ rcur }}</td>
+              <td class="num">{{ units }}</td>
+              <td class="num">{{ rcur }}</td>
               <td class="amt">{{ inr(per, rcur) }}</td>
               <td class="amt"><b>{{ inr(total, rcur) }}</b></td>
             </tr>
           {% endfor %}
           {% for t in _by %}
             {% if t.testing and quote_totals_on(doc) %}
-            <tr>
-              <td colspan="5" style="text-align:right;font-weight:700;">Testing Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
+            <tr class="ic-subtotal-row">
+              <td colspan="5" style="text-align:right;">Testing Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
               <td class="amt"><b>{{ inr(t.testing, t.currency) }}</b></td>
             </tr>
             {% endif %}
           {% endfor %}
           </tbody>
         </table>
-      </div>
-    </div>
-</td></tr>
-{% endif %}
-{% if doc.ic_cost_items %}
-<tr class="ic-sec-row"><td class="ic-print-main cq">
-<div class="cq-sec{% if _cm.head %} cq-cont{% endif %}">
-      {% if not _cm.head %}<div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>{% endif %}
-      <div class="cq-body">
-        {% if not _cm.head %}
-        {% if doc.ic_applicable_standard %}
-          <div style="margin-bottom:8px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
-        {% endif %}
-        {% set _cm.head = True %}
-        {% endif %}
-        <div class="cq-h">Cost Breakdown</div>
-        <table class="cq-comm">
-          <thead><tr>
-            <th>{{ doc.ic_label_particulars_col or 'Particulars' }}</th>
-            <th style="text-align:center;">Cur</th>
-            <th style="text-align:right;">Unit Price</th>
-            <th style="text-align:center;">No. of Units</th>
-            <th style="text-align:right;">{{ doc.ic_label_charges_col or 'Total Charges' }}</th>
-          </tr></thead>
-          <tbody>
-          {% for row in doc.ic_cost_items or [] %}
-            {%- set units = row.qty or 1 -%}
-            {%- set rcur = quote_line_currency(row, doc) -%}
-            <tr>
-              <td>{% if row.line_label %}<b>{{ row.line_label }}.</b> {% endif %}{{ row.particulars or row.description or row.cost_component }}</td>
-              <td style="text-align:center;">{% if row.charges_display %}—{% else %}{{ rcur }}{% endif %}</td>
-              <td class="amt">{{ quote_cost_charge_display(row, doc, 'unit') }}</td>
-              <td style="text-align:center;">{% if row.charges_display %}—{% else %}{{ units }}{% endif %}</td>
-              <td class="amt"><b>{{ quote_cost_charge_display(row, doc, 'total') }}</b>{% if row.exclude_from_total and quote_totals_on(doc) %} <span style="color:#555;">*</span>{% endif %}</td>
-            </tr>
-          {% endfor %}
-          {% for t in _by %}
-            {% if t.cost and quote_totals_on(doc) %}
-            <tr>
-              <td colspan="4" style="text-align:right;font-weight:700;">Commercials Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
-              <td class="amt"><b>{{ inr(t.cost, t.currency) }}</b></td>
-            </tr>
-            {% endif %}
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-</td></tr>
-{% endif %}
-{% if (quote_totals_on(doc) and (doc.ic_test_items or doc.ic_cost_items)) or doc.ic_commercials_notes %}
-<tr class="ic-sec-row"><td class="ic-print-main cq">
-<div class="cq-sec{% if _cm.head %} cq-cont{% endif %}">
-      {% if not _cm.head %}<div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>{% endif %}
-      <div class="cq-body">
-        {% if not _cm.head %}
-        {% if doc.ic_applicable_standard %}
-          <div style="margin-bottom:8px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
-        {% endif %}
-        {% set _cm.head = True %}
-        {% endif %}
-        {% if quote_totals_on(doc) and (doc.ic_test_items or doc.ic_cost_items) %}
-        <table class="cq-comm" style="margin-top:0;">
+        {% if not doc.ic_cost_items %}
+        {% if quote_totals_on(doc) %}
+        <table class="ic-final-tbl">
+          <colgroup><col style="width:74%"><col style="width:26%"></colgroup>
           <tbody>
             {% if _by|length <= 1 %}
             {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
             <tr>
-              <td style="text-align:right;font-weight:700;padding:8px;border:1px solid #555;">Final Costing{% if doc.ic_test_items and doc.ic_cost_items %} (Test Lines + Commercials){% endif %}</td>
-              <td class="amt" style="width:28%;font-weight:700;padding:8px;border:1px solid #555;"><b>{{ inr(_one.total, _one.currency) }}</b></td>
+              <td style="text-align:right;">Final Costing</td>
+              <td class="amt">{{ inr(_one.total, _one.currency) }}</td>
             </tr>
             {% else %}
             {% for t in _by %}
             <tr>
-              <td style="text-align:right;font-weight:700;padding:8px;border:1px solid #555;">Final Costing ({{ t.currency }})</td>
-              <td class="amt" style="width:28%;font-weight:700;padding:8px;border:1px solid #555;"><b>{{ inr(t.total, t.currency) }}</b></td>
+              <td style="text-align:right;">Final Costing ({{ t.currency }})</td>
+              <td class="amt">{{ inr(t.total, t.currency) }}</td>
             </tr>
             {% endfor %}
             {% endif %}
@@ -1927,9 +2119,90 @@ CONSULTING_QUOTATION_HTML = """
         </table>
         {% endif %}
         {% if doc.ic_commercials_notes %}
-          <div style="margin-top:10px;">{{ doc.ic_commercials_notes }}</div>
+          <div style="margin-top:8px;">{{ doc.ic_commercials_notes }}</div>
+        {% endif %}
         {% endif %}
       </div>
+    </div>
+</td></tr>
+{% endif %}
+{% if doc.ic_cost_items %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
+      <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_test_items %} — Cost Breakdown{% endif %}</div>
+      <div class="cq-body">
+        {% if not doc.ic_test_items %}
+        {% if doc.ic_applicable_standard %}
+          <div style="margin-bottom:6px;"><b>Applicable Standard:</b> {{ doc.ic_applicable_standard }}</div>
+        {% endif %}
+        <div class="cq-h">Cost Breakdown</div>
+        {% endif %}
+        <table class="cq-comm">
+          <colgroup>
+            <col style="width:44%"><col style="width:8%"><col style="width:18%">
+            <col style="width:12%"><col style="width:18%">
+          </colgroup>
+          <thead><tr>
+            <th>{{ doc.ic_label_particulars_col or 'Particulars' }}</th>
+            <th class="num">Cur</th>
+            <th class="amt">Unit Price</th>
+            <th class="num">No. of Units</th>
+            <th class="amt">{{ doc.ic_label_charges_col or 'Total Charges' }}</th>
+          </tr></thead>
+          <tbody>
+          {% for row in doc.ic_cost_items or [] %}
+            {%- set units = row.qty or 1 -%}
+            {%- set rcur = quote_line_currency(row, doc) -%}
+            <tr>
+              <td>{% if row.line_label %}<b>{{ row.line_label }}.</b> {% endif %}{{ row.particulars or row.description or row.cost_component }}</td>
+              <td class="num">{% if row.charges_display %}—{% else %}{{ rcur }}{% endif %}</td>
+              <td class="amt">{{ quote_cost_charge_display(row, doc, 'unit') }}</td>
+              <td class="num">{% if row.charges_display %}—{% else %}{{ units }}{% endif %}</td>
+              <td class="amt"><b>{{ quote_cost_charge_display(row, doc, 'total') }}</b>{% if row.exclude_from_total and quote_totals_on(doc) %} <span style="color:#555;">*</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          {% for t in _by %}
+            {% if t.cost and quote_totals_on(doc) %}
+            <tr class="ic-subtotal-row">
+              <td colspan="4" style="text-align:right;">Commercials Total{% if _by|length > 1 %} ({{ t.currency }}){% endif %}</td>
+              <td class="amt"><b>{{ inr(t.cost, t.currency) }}</b></td>
+            </tr>
+            {% endif %}
+          {% endfor %}
+          </tbody>
+        </table>
+        {% if quote_totals_on(doc) %}
+        <table class="ic-final-tbl">
+          <colgroup><col style="width:74%"><col style="width:26%"></colgroup>
+          <tbody>
+            {% if _by|length <= 1 %}
+            {%- set _one = _by[0] if _by else {'currency': doc.currency or 'INR', 'total': 0} -%}
+            <tr>
+              <td style="text-align:right;">Final Costing{% if doc.ic_test_items %} (Test Lines + Commercials){% endif %}</td>
+              <td class="amt">{{ inr(_one.total, _one.currency) }}</td>
+            </tr>
+            {% else %}
+            {% for t in _by %}
+            <tr>
+              <td style="text-align:right;">Final Costing ({{ t.currency }})</td>
+              <td class="amt">{{ inr(t.total, t.currency) }}</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+        {% endif %}
+        {% if doc.ic_commercials_notes %}
+          <div style="margin-top:8px;">{{ doc.ic_commercials_notes }}</div>
+        {% endif %}
+      </div>
+    </div>
+</td></tr>
+{% elif not doc.ic_test_items and doc.ic_commercials_notes %}
+<tr class="ic-sec-row"><td class="ic-print-main cq">
+<div class="cq-sec">
+      <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>
+      <div class="cq-body">{{ doc.ic_commercials_notes }}</div>
     </div>
 </td></tr>
 {% endif %}

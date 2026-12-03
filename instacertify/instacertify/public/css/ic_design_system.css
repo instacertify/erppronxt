@@ -1646,3 +1646,1161 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
   border-radius: 6px;
   padding: 8px 10px;
 }
+
+/* ==========================================================================
+   Unified CRM & Desk Button Alignment
+   Keeps every toolbar button, dropdown trigger, filter control, modal action,
+   Lead activity chip, Quick Lead adder, and Lead Reminders CTA aligned on one
+   baseline with uniform height and spacing across Chrome and Microsoft Edge.
+   ========================================================================== */
+
+.page-head .page-actions,
+.page-head .page-actions .custom-actions,
+.page-head .page-actions .standard-actions,
+.page-head .page-actions .actions-btn-group,
+.page-head .page-actions .menu-btn-group,
+.page-head .page-actions .inner-group-button,
+.page-head .page-actions .ic-more-actions,
+.page-head .page-actions .page-icon-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+.page-head .page-actions .inner-group-button,
+.page-head .page-actions .actions-btn-group,
+.page-head .page-actions .menu-btn-group,
+.page-head .page-actions .ic-more-actions {
+  gap: 0;
+  margin: 0 !important;
+}
+
+.page-head .page-actions .btn,
+.page-head .custom-actions .btn,
+.page-head .standard-actions .btn,
+.page-head .inner-group-button > .btn,
+.page-head .actions-btn-group > .btn,
+.page-head .ic-more-actions > .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 13px !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+
+.page-head .page-actions .inner-group-button > .btn-default,
+.page-head .page-actions .custom-actions > .btn-default,
+.page-head .page-actions .actions-btn-group > .btn-default,
+.page-head .page-actions .ic-more-actions > .btn-default {
+  background: var(--ic-surface, #ffffff) !important;
+  border: 1px solid var(--ic-line-strong, #cbd5e1) !important;
+  color: var(--ic-ink, #1e293b) !important;
+  -webkit-text-fill-color: var(--ic-ink, #1e293b) !important;
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+.page-head .page-actions .inner-group-button > .btn-default:hover,
+.page-head .page-actions .custom-actions > .btn-default:hover,
+.page-head .page-actions .actions-btn-group > .btn-default:hover,
+.page-head .page-actions .ic-more-actions > .btn-default:hover {
+  background: var(--ic-surface-subtle, #f8fafc) !important;
+  border-color: var(--ic-action, #315cf5) !important;
+  color: var(--ic-action, #315cf5) !important;
+  -webkit-text-fill-color: var(--ic-action, #315cf5) !important;
+}
+
+.page-head .page-icon-group .btn,
+.page-head .page-icon-group .icon-btn,
+.page-head .menu-btn-group > .btn {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.btn .ic-action-icon,
+.btn .ic-action-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  vertical-align: middle !important;
+}
+
+.btn .ic-action-icon {
+  flex: 0 0 auto;
+}
+
+.btn .ic-action-icon svg,
+.btn > svg.icon,
+.btn > svg.es-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* List filter bar controls stay vertically centered on one row */
+.page-form .filter-selector,
+.page-form .sort-selector,
+.page-form .filter-button,
+.page-form .sort-selector .btn,
+.page-form .ic-more-filters,
+.page-form .ic-list-cat-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  min-height: 34px !important;
+  height: 34px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+
+/* Modal footers and button bars */
+.modal-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-wrap: wrap;
+}
+
+.modal-footer .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Lead form: activity bar & unhidden remarks span full width inside flex capture section */
+[data-page-route="Form/Lead"] .ic-lead-activity,
+[data-page-route="Form/Lead"] [data-fieldname="ic_section_capture"] .ic-lead-activity,
+[data-page-route="Form/Lead"] [data-fieldname="ic_section_capture"] [data-fieldname="ic_remarks"] {
+  flex: 1 0 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lead-activity .ic-state-chip,
+.ic-lead-activity .ic-yesno-chip,
+.ic-lead-activity .ic-activity-count,
+.ic-lead-activity .ic-activity-count button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 30px !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lead-activity .ic-activity-count {
+  padding: 2px 6px !important;
+  gap: 6px !important;
+}
+
+.ic-lead-activity .ic-activity-count button {
+  width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+}
+
+.ic-website-query .ic-edit-query,
+.ic-lead-add-box .ic-lead-add-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 30px !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+/* Quick Lead modal: inline "Add a new one…" input + Add button alignment */
+.ic-choice-adder {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 8px !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ic-choice-adder input[type="text"],
+.ic-choice-adder input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  border: 1px solid var(--ic-line-strong, #cbd5e1) !important;
+  border-radius: 8px !important;
+  background: var(--ic-surface, #ffffff) !important;
+  color: var(--ic-ink, #0f172a) !important;
+  font-size: 13px !important;
+  box-sizing: border-box !important;
+}
+
+.ic-choice-adder .ic-choice-add {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--ic-action, #315cf5) !important;
+  background: var(--ic-action, #315cf5) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.ic-choice-adder .ic-choice-add:hover {
+  background: var(--ic-action-hover, #254be0) !important;
+  border-color: var(--ic-action-hover, #254be0) !important;
+}
+
+.ic-need-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ic-need-colors {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px;
+}
+
+/* Lead Reminders page: unified button alignment & theme (overrides legacy orange btn) */
+.ic-lr-hero-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.ic-lr-hero-actions .ic-lr-counts {
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn,
+.ic-lr-hero-actions a.ic-lr-btn,
+.ic-lr-hero-actions button.ic-lr-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  vertical-align: middle !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-primary {
+  background: var(--ic-action, #315cf5) !important;
+  border: 1px solid var(--ic-action, #315cf5) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-primary:hover {
+  background: var(--ic-action-hover, #254be0) !important;
+  border-color: var(--ic-action-hover, #254be0) !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-default {
+  background: var(--ic-surface, #ffffff) !important;
+  border: 1px solid var(--ic-line-strong, #cbd5e1) !important;
+  color: var(--ic-ink, #0f172a) !important;
+  -webkit-text-fill-color: var(--ic-ink, #0f172a) !important;
+}
+
+.ic-lr-hero-actions .ic-lr-btn.btn-default:hover {
+  background: var(--ic-surface-subtle, #f8fafc) !important;
+  border-color: var(--ic-action, #315cf5) !important;
+  color: var(--ic-action, #315cf5) !important;
+  -webkit-text-fill-color: var(--ic-action, #315cf5) !important;
+}
+
+.ic-lr-filters {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.ic-lr-filters .ic-lr-filter {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+
+.ic-lr-row-actions .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+
+/* CRM Home & Dashboard action groups */
+.ic-hero-actions,
+.ic-lead-hub-actions,
+.ic-crm-tracker-head,
+.ic-workdesk-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.ic-hero-actions .btn,
+.ic-lead-hub-actions .btn,
+.ic-crm-tracker-head .btn,
+.ic-workdesk-head .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+/* Quotation Print Sections board button & row vertical centering */
+#page-Quotation .ic-sec-row,
+#page-IC-Quotation-Template .ic-sec-row {
+  align-items: center !important;
+}
+
+#page-Quotation .ic-sec-row .ic-monday-chip,
+#page-IC-Quotation-Template .ic-sec-row .ic-monday-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 32px !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+
+/* ==========================================================================
+   Frappe-CRM-style Fast Kanban Board & Smooth Desk Rendering
+   ========================================================================== */
+
+/* Virtualize off-screen list rows for instant scrolling on long lists */
+.frappe-list .list-row-container {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 46px;
+}
+
+.ic-crm-kanban-page {
+  padding: 12px 16px 20px !important;
+  background: var(--ic-bg, #F4F5F7) !important;
+}
+
+.ic-kb-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ic-kb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+}
+
+.ic-kb-toolbar-left,
+.ic-kb-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ic-kb-view-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: #F1F3F6;
+  border-radius: 8px;
+  border: 1px solid #E2E6EC;
+}
+
+.ic-kb-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4B5563;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ic-kb-switch-btn.is-active {
+  background: #FFFFFF;
+  color: #111827;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.ic-kb-search {
+  height: 32px;
+  min-width: 220px;
+  padding: 0 10px;
+  border: 1px solid #D8DEE6;
+  border-radius: 8px;
+  background: #F9FAFB;
+  color: #111827;
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.ic-kb-search:focus {
+  background: #FFFFFF;
+  border-color: #315CF5;
+  box-shadow: 0 0 0 2px rgba(49, 92, 245, 0.14);
+}
+
+.ic-kb-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ic-kb-pill,
+.ic-kb-btn-ghost,
+.ic-kb-btn-primary,
+.ic-kb-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  box-sizing: border-box;
+  cursor: pointer;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.ic-kb-pill {
+  border: 1px solid #E2E6EC;
+  background: #FFFFFF;
+  color: #4B5563;
+}
+
+.ic-kb-pill.is-active {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  color: #1D4ED8;
+}
+
+.ic-kb-select {
+  border: 1px solid #D8DEE6;
+  background: #FFFFFF;
+  color: #1F2937;
+  font-weight: 500;
+  padding: 0 8px;
+}
+
+.ic-kb-btn-ghost {
+  border: 1px solid #D8DEE6;
+  background: #FFFFFF;
+  color: #1F2937;
+}
+
+.ic-kb-btn-ghost:hover,
+.ic-kb-btn-ghost.is-active {
+  background: #F3F4F6;
+  border-color: #CBD5E1;
+}
+
+.ic-kb-btn-primary {
+  border: 1px solid #2563EB;
+  background: #2563EB;
+  color: #FFFFFF !important;
+}
+
+.ic-kb-btn-primary:hover {
+  background: #1D4ED8;
+  border-color: #1D4ED8;
+}
+
+.ic-kb-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: #6B7280;
+}
+
+.ic-kb-summary-due {
+  color: #DC2626;
+  font-weight: 600;
+}
+
+.ic-kb-board-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 10px;
+}
+
+.ic-kb-board {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: calc(100vh - 235px);
+}
+
+.ic-kb-col {
+  flex: 1 0 224px;
+  max-width: 276px;
+  min-width: 224px;
+  display: flex;
+  flex-direction: column;
+  background: #F1F3F6;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  max-height: calc(100vh - 225px);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.ic-kb-col.is-drop-over {
+  background: #EFF6FF;
+  border-color: #3B82F6;
+}
+
+.ic-kb-col-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid #E5E7EB;
+  flex-shrink: 0;
+}
+
+.ic-kb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.ic-kb-col-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-kb-col-count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #E5E7EB;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ic-kb-col-add {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #4B5563;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ic-kb-col-add:hover {
+  background: #E5E7EB;
+  color: #111827;
+}
+
+.ic-kb-col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 84px;
+}
+
+.ic-kb-empty {
+  border: 1px dashed #CBD5E1;
+  border-radius: 8px;
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #9CA3AF;
+}
+
+.ic-kb-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: grab;
+  contain: layout style;
+  transition: transform 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+}
+
+.ic-kb-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+
+.ic-kb-card.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.ic-kb-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ic-kb-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.ic-kb-card-sub {
+  font-size: 12px;
+  color: #6B7280;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-kb-badge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #F3F4F6;
+  color: #4B5563;
+  white-space: nowrap;
+}
+
+.ic-kb-badge.is-overdue {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+.ic-kb-badge.is-today {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.ic-kb-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ic-kb-tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #F3F4F6;
+  color: #374151;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-kb-tag.is-service {
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.ic-kb-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid #F3F4F6;
+}
+
+.ic-kb-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ic-kb-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #E0E7FF;
+  color: #3730A3;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ic-kb-owner-name {
+  font-size: 11.5px;
+  color: #4B5563;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-kb-card-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ic-kb-mini-ok {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.ic-kb-mini-ok.is-quote {
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+
+.ic-kb-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  background: #F9FAFB;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ic-kb-call-btn:hover {
+  background: #EEF2FF;
+  border-color: #C7D2FE;
+  color: #1D4ED8;
+}
+
+.ic-kb-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ic-kb-progress-track {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: #E5E7EB;
+  overflow: hidden;
+}
+
+.ic-kb-progress-fill {
+  display: block;
+  height: 100%;
+  background: #2563EB;
+  border-radius: 999px;
+}
+
+.ic-kb-progress-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4B5563;
+}
+
+/* Slide-over Quick Preview Drawer (Frappe CRM style) */
+.ic-kb-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.28);
+  z-index: 1040;
+}
+
+.ic-kb-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 94vw);
+  background: #FFFFFF;
+  border-left: 1px solid #E5E7EB;
+  box-shadow: -8px 0 28px rgba(15, 23, 42, 0.14);
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ic-kb-drawer.is-open {
+  transform: translateX(0);
+}
+
+.ic-kb-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.ic-kb-drawer-id {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6B7280;
+  margin-bottom: 2px;
+}
+
+.ic-kb-drawer-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.ic-kb-drawer-company {
+  font-size: 12.5px;
+  color: #6B7280;
+  margin-top: 2px;
+}
+
+.ic-kb-drawer-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: #F3F4F6;
+  color: #374151;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ic-kb-drawer-close:hover {
+  background: #E5E7EB;
+}
+
+.ic-kb-drawer-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ic-kb-drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ic-kb-drawer-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6B7280;
+  margin-bottom: 8px;
+}
+
+.ic-kb-drawer-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ic-kb-drawer-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ic-kb-drawer-stage.is-active {
+  background: #EEF2FF;
+  border-color: #6366F1;
+  color: #1E40AF;
+  font-weight: 700;
+}
+
+.ic-kb-drawer-meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.ic-kb-drawer-meta > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #F3F4F6;
+  font-size: 12.5px;
+}
+
+.ic-kb-drawer-meta dt {
+  color: #6B7280;
+  font-weight: 500;
+  margin: 0;
+}
+
+.ic-kb-drawer-meta dd {
+  color: #111827;
+  font-weight: 600;
+  margin: 0;
+  text-align: right;
+}
+
+/* ==========================================================================
+   World-Class Quotation Command Bar (Live Totals + 1-Click Share/PDF/Preview)
+   ========================================================================== */
+.ic-quote-cmd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 12px 16px;
+  margin: 6px 0 12px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ic-quote-cmd-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+
+.ic-quote-cmd-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ic-quote-cmd-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6B7280;
+}
+
+.ic-quote-cmd-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.ic-quote-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.ic-quote-total-val {
+  color: #1D4ED8;
+  font-size: 15px;
+}
+
+.ic-quote-wf-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #F3F4F6;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ic-quote-wf-pill.is-green {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.ic-quote-wf-pill.is-blue {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.ic-quote-wf-pill.is-amber {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.ic-quote-wf-pill.is-red {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.ic-quote-inline-link {
+  border: 0;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ic-quote-inline-link:hover {
+  background: #DBEAFE;
+}
+
+.ic-quote-cmd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.ic-quote-cmd-actions .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+
+
+

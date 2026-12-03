@@ -30,8 +30,18 @@ def _company_names() -> list[str]:
 	return names
 
 
-def ensure_gst_setup():
+_ENSURED_SITES: set[str] = set()
+
+
+def _site_key() -> str:
+	return getattr(getattr(frappe, "local", None), "site", None) or "__default__"
+
+
+def ensure_gst_setup(force: bool = False):
 	"""Configure Instacertify companies for Indian GST rules and overseas billing."""
+	site = _site_key()
+	if not force and site in _ENSURED_SITES:
+		return
 	companies = _company_names()
 	if not companies:
 		return
@@ -43,6 +53,7 @@ def ensure_gst_setup():
 	_ensure_global_defaults_inr()
 	_assign_default_item_tax_template()
 	_sync_customer_gst_fields()
+	_ENSURED_SITES.add(site)
 
 
 def _configure_company(company: str = COMPANY):

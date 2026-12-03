@@ -192,9 +192,15 @@ frappe.provide("instacertify.ux");
 			const bar = head.querySelector(".page-actions .custom-actions");
 			const content = head.querySelector(".page-head-content");
 			if (!bar || !content) return;
-			const state = { busy: false };
+			const state = { busy: false, raf: 0 };
 			tidy_state.set(head, state);
-			const run = () => ux.tidy_header(head);
+			const run = () => {
+				if (state.raf) return;
+				state.raf = requestAnimationFrame(() => {
+					state.raf = 0;
+					ux.tidy_header(head);
+				});
+			};
 			new MutationObserver((changes) => {
 				if (state.busy) return;
 				// opening or closing our own menu is not a change to the buttons
@@ -367,29 +373,41 @@ frappe.provide("instacertify.ux");
 		ux.mark_active_segment(lv, config, segments, bar);
 		if (frame_only) return;
 
-		const now = Date.now();
-		if (lv.__ic_stat_at && now - lv.__ic_stat_at < 8000) return;
-		lv.__ic_stat_at = now;
-		segments.forEach((seg) => {
-			const fields = [{ COUNT: "name", as: "n" }];
-			if (config.amount) fields.push({ SUM: config.amount, as: "total" });
-			frappe.call({
-				method: "frappe.client.get_list",
-				args: { doctype: lv.doctype, filters: seg_filters(seg), fields: fields, limit_page_length: 1 },
-				callback(r) {
-					const row = (r.message && r.message[0]) || {};
-					const btn = bar.querySelector(`[data-seg="${seg.key}"]`);
-					if (!btn) return;
-					const n = row.n || 0;
-					btn.querySelector(".ic-stat-count").textContent = n;
-					btn.classList.toggle("is-empty", !n);
-					if (config.amount) btn.querySelector(".ic-stat-amount").textContent = money(row.total);
-				},
-				error() {
-					const btn = bar.querySelector(`[data-seg="${seg.key}"]`);
-					if (btn) btn.classList.add("is-empty");
-				},
+		const applyCounts = (counts) => {
+			if (!counts) return;
+			segments.forEach((seg) => {
+				const row = counts[seg.key];
+				if (!row) return;
+				const btn = bar.querySelector(`[data-seg="${seg.key}"]`);
+				if (!btn) return;
+				const n = row.n || 0;
+				btn.querySelector(".ic-stat-count").textContent = n;
+				btn.classList.toggle("is-empty", !n);
+				if (config.amount) btn.querySelector(".ic-stat-amount").textContent = money(row.total);
 			});
+		};
+
+		ux._stat_cache = ux._stat_cache || {};
+		const cached = ux._stat_cache[lv.doctype];
+		if (cached && cached.counts) {
+			applyCounts(cached.counts);
+		}
+
+		const now = Date.now();
+		if (lv.__ic_stat_at && now - lv.__ic_stat_at < 20000) return;
+		lv.__ic_stat_at = now;
+
+		// Single batched permission-checked RPC instead of 4-5 parallel get_list calls
+		frappe.call({
+			method: "instacertify.crm.kanban.get_list_status_counts",
+			args: { doctype: lv.doctype },
+			callback(r) {
+				const counts = r && r.message && r.message.counts;
+				if (counts && Object.keys(counts).length) {
+					ux._stat_cache[lv.doctype] = { ts: Date.now(), counts };
+					applyCounts(counts);
+				}
+			},
 		});
 	};
 
@@ -927,42 +945,34 @@ frappe.provide("instacertify.ux");
 	};
 
 	ux.watch_chart_legends = function () {
-		if (ux._legend_watch) return;
-		ux._legend_watch = true;
-		const run = () => {
-			const route = (document.body.getAttribute("data-route") || "");
-			if (route.indexOf("Instacertify Home") === -1 && route.indexOf("Workspaces") === -1) return;
-			try {
-				ux.stack_home_legends(document);
-			} catch (e) {
-				/* leave the legend as drawn */
-			}
-		};
-		const observer = new MutationObserver(() => {
-			clearTimeout(ux._legend_timer);
-			ux._legend_timer = setTimeout(run, 60);
-		});
-		observer.observe(document.body, { childList: true, subtree: true });
-		run();
+		const route = document.body.getAttribute("data-route") || "";
+		if (route.indexOf("Instacertify Home") === -1 && route.indexOf("Workspaces") === -1) return;
+		try {
+			ux.stack_home_legends(document);
+		} catch (e) {
+			/* leave the legend as drawn */
+		}
 	};
 
 	ux.watch_field_help = function () {
 		if (ux._help_watch) return;
 		ux._help_watch = true;
-		const run = () => {
+		// Scoped to form-refresh and modal open — no global document.body MutationObserver
+		const foldActive = (root) => {
 			try {
-				ux.fold_field_help(document);
+				ux.fold_field_help(root || document.querySelector(".page-container:not(.hide)") || document);
 			} catch (e) {
-				/* the form still works; the note stays where it was */
+				/* leave help notes in place */
 			}
 		};
-		run();
-		ux._help_timer = null;
-		const observer = new MutationObserver(() => {
-			clearTimeout(ux._help_timer);
-			ux._help_timer = setTimeout(run, 80);
+		$(document).on("form-refresh", (_e, frm) => {
+			const el = frm && frm.$wrapper && frm.$wrapper[0];
+			requestAnimationFrame(() => foldActive(el));
 		});
-		observer.observe(document.body, { childList: true, subtree: true });
+		$(document).on("shown.bs.modal", (e) => {
+			requestAnimationFrame(() => foldActive(e.target));
+		});
+		requestAnimationFrame(() => foldActive());
 	};
 
 	ux.on_page = function () {
@@ -976,7 +986,7 @@ frappe.provide("instacertify.ux");
 		ux.rail_on_tablet();
 		const route = (frappe.get_route && frappe.get_route()) || [];
 		if (route[0] === "Workspaces" || route[0] === "instacertify-home" || route.length === 0) {
-			[400, 1500, 3500].forEach((ms) => {
+			[350, 1200].forEach((ms) => {
 				setTimeout(ux.hide_empty_headings, ms);
 				setTimeout(() => ux.stack_home_legends(document), ms);
 			});

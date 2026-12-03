@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import frappe
 
-_ENSURED = False
+_ENSURED_SITES: set[str] = set()
 
 # (doctype, fieldname, sql_type_default)
 _REQUIRED_COLUMNS = (
@@ -23,27 +23,34 @@ _REQUIRED_COLUMNS = (
 )
 
 
+def _site_key() -> str:
+	return getattr(getattr(frappe, "local", None), "site", None) or "__default__"
+
+
 def ensure_contact_billing_fields():
 	"""Alias kept for existing callers."""
 	ensure_party_address_contact_fields()
 
 
-def ensure_party_address_contact_fields():
+def ensure_party_address_contact_fields(force: bool = False):
 	"""Create Custom Fields + DB columns ERPNext expects for party/quote lookups."""
-	global _ENSURED
-	if _ENSURED and _all_columns_present():
+	site = _site_key()
+	if not force and site in _ENSURED_SITES:
 		return
 
-	try:
-		from erpnext.setup.install import create_address_and_contact_custom_fields
+	if not _all_columns_present():
+		try:
+			from erpnext.setup.install import create_address_and_contact_custom_fields
 
-		create_address_and_contact_custom_fields()
-	except Exception:
-		frappe.log_error(frappe.get_traceback(), "ensure_party_address_contact_fields erpnext")
-		_ensure_custom_fields_fallback()
+			create_address_and_contact_custom_fields()
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ensure_party_address_contact_fields erpnext")
+			_ensure_custom_fields_fallback()
 
-	_ensure_missing_columns()
-	_ENSURED = _all_columns_present()
+		_ensure_missing_columns()
+
+	if _all_columns_present():
+		_ENSURED_SITES.add(site)
 
 
 def _all_columns_present() -> bool:

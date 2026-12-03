@@ -51,6 +51,7 @@ def get_quotation(token: str):
 
 	doc = _quotation_from_token(token)
 
+	parent_cur = doc.currency or "INR"
 	cost_items = []
 	for row in doc.get("ic_cost_items") or []:
 		qty = int(row.get("qty") or 1) or 1
@@ -58,6 +59,10 @@ def get_quotation(token: str):
 		total = row.get("total_amount")
 		if total in (None, ""):
 			total = unit * qty
+		charges_display = _plain(row.get("charges_display") or "")
+		exclude = int(row.get("exclude_from_total") or 0)
+		if charges_display and not unit and not flt(total):
+			exclude = 1
 		cost_items.append(
 			{
 				"particulars": _plain(row.particulars or row.cost_component or row.description),
@@ -65,6 +70,9 @@ def get_quotation(token: str):
 				"unit_price": unit,
 				"quantity": qty,
 				"amount": flt(total),
+				"currency": (row.get("currency") or parent_cur).strip() or parent_cur,
+				"charges_display": charges_display,
+				"exclude_from_total": exclude,
 				"payment_destination": _plain(row.payment_destination),
 			}
 		)
@@ -87,9 +95,10 @@ def get_quotation(token: str):
 				"description": _plain(getattr(row, "description", None) or ""),
 				"quantity": qty,
 				"number_of_samples": qty,
-				"price": unit,
-				"amount": amount,
-				"total_price": amount,
+				"price": flt(unit),
+				"amount": flt(amount),
+				"total_price": flt(amount),
+				"currency": (row.get("currency") or parent_cur).strip() or parent_cur,
 			}
 		)
 
@@ -146,6 +155,8 @@ def get_quotation(token: str):
 		"ic_estimated_timeline": _plain(doc.ic_estimated_timeline),
 		"ic_scope_of_work": _plain(doc.ic_scope_of_work),
 		"ic_about_service": _plain(doc.get("ic_about_service") or doc.get("ic_about_testing")),
+		"ic_applicable_standards_text": _plain(doc.get("ic_applicable_standards_text") or doc.get("ic_standard_narrative")),
+		"ic_process_steps": _plain(doc.get("ic_process_steps")),
 		"ic_deliverables": _plain(doc.ic_deliverables),
 		"ic_payment_terms": _plain(doc.ic_payment_terms, "Payment Terms"),
 		"show_gst_note": 0 if "gst" in _plain(doc.ic_payment_terms, "Payment Terms").lower() else 1,
