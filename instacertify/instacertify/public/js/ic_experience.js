@@ -132,7 +132,7 @@ frappe.provide("instacertify.ux");
 		if (state) state.busy = true;
 		try {
 			head.classList.add("ic-head-tidy");
-			if (window.innerWidth < 768 || !is_shown(bar)) {
+			if (window.innerWidth < 1100 || !is_shown(bar)) {
 				if (state && state.lastKey) {
 					bar.querySelectorAll(":scope > .ic-folded").forEach((el) => el.classList.remove("ic-folded"));
 					const old = bar.querySelector(":scope > .ic-more-actions");

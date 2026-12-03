@@ -307,9 +307,9 @@ body .page-head .navbar-breadcrumbs li:last-child a:not(.btn):not(.btn-primary):
   font-size: 15px !important;
 }
 
-/* One line: title on the left, buttons on the right. Buttons that do not fit are
-   folded into "More" by ic_experience.js; until that has run the header may wrap. */
-@media (min-width: 768px) {
+/* One line: title on the left, buttons on the right. Below 1100px (phone and
+   tablet) the header wraps instead of squeezing the page name. */
+@media (min-width: 1100px) {
   body .page-container .page-head.ic-head-tidy .page-head-content {
     flex-wrap: nowrap !important;
   }
@@ -5026,4 +5026,145 @@ body .ic-hero,
 body .layout-main-section > .page-form,
 body .desk-sidebar .standard-sidebar-item {
   animation: none !important;
+}
+
+/* ==========================================================================
+   Phone and tablet. Lead, Quotation, Customer, CRM and the other modules
+   stay inside the screen. Desktop layout is unchanged from 1100px up.
+   ========================================================================== */
+@media (max-width: 1099px) {
+  body .page-container,
+  body .layout-main,
+  body .layout-main-section,
+  body .form-layout,
+  body .layout-main-section-wrapper {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  body .page-head .page-head-content {
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    row-gap: 8px;
+  }
+  body .page-head .page-title,
+  body .page-head .title-area,
+  body .page-head .navbar-breadcrumbs {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+  body .page-head .navbar-breadcrumbs li a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 70vw;
+  }
+  body .page-head .page-actions,
+  body .page-head .custom-actions,
+  body .page-head .standard-actions {
+    flex-wrap: wrap !important;
+    max-width: 100%;
+  }
+  /* Quotation, Lead and Project forms: one column so fields are not crushed. */
+  body .form-section .section-body,
+  body .form-layout .section-body {
+    display: block !important;
+  }
+  body .form-column,
+  body .form-section .form-column {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+  body .ic-flow-bar,
+  body .ic-quote-cmd-bar,
+  body .ic-cust-hub-bar,
+  body .ic-docreq-cmd {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  body .ic-flow-bar-left,
+  body .ic-flow-bar-actions,
+  body .ic-quote-cmd-actions,
+  body .ic-cust-hub-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  body .ic-flow-stepper {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  body .ic-doclib-grid,
+  body .ic-quote-lib-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  }
+  body .ic-related-table-wrap,
+  body .ic-ts-table-wrap,
+  body .ic-table-scroll,
+  body .ic-customer-drive,
+  body .form-grid {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+  body .ic-kb-col {
+    flex-basis: 78vw;
+    min-width: 78vw;
+    max-width: 78vw;
+  }
+}
+
+@media (max-width: 767px) {
+  body .layout-main-section {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  body .page-head .page-actions .btn,
+  body .page-head .page-actions .es-button,
+  body .ic-flow-bar-actions .btn,
+  body .ic-quote-cmd-actions .btn,
+  body .ic-cust-hub-actions .btn,
+  body .modal-footer .btn,
+  body .modal-footer .es-button {
+    min-height: 40px !important;
+    height: auto !important;
+  }
+  body .ic-flow-bar-actions .btn,
+  body .ic-quote-cmd-actions .btn,
+  body .ic-cust-hub-actions .btn {
+    flex: 1 1 calc(50% - 8px);
+  }
+  body .ic-cust-tabs,
+  body .ic-doclib-cats,
+  body .ic-ts-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  body .ic-cust-tabs::-webkit-scrollbar,
+  body .ic-doclib-cats::-webkit-scrollbar,
+  body .ic-ts-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  body .modal-dialog {
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+    margin: 8px auto !important;
+  }
+  body .modal-body {
+    max-height: min(70vh, 640px);
+    overflow: auto;
+  }
+  body .ic-lr-hero,
+  body .ic-ts-head,
+  body .ic-doclib-head,
+  body .ic-quote-lib-head,
+  body .ic-project-board-head {
+    padding: 14px !important;
+  }
+  body .list-row,
+  body .list-row-container {
+    max-width: 100%;
+  }
 }
