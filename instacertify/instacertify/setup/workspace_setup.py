@@ -43,9 +43,21 @@ def _protect_workspace_from_orphan_cleanup(name: str):
 	frappe.db.set_value(
 		"Workspace",
 		name,
-		{"module": None, "app": None},
+		_orphan_safe_workspace_values(),
 		update_modified=False,
 	)
+
+
+def _orphan_safe_workspace_values() -> dict:
+	"""Column values that keep a programmatic workspace out of migrate's orphan cleanup.
+
+	Later Frappe 16 releases dropped the Workspace ``app`` column. Writing a column
+	that is not there fails the statement, and with it the whole install or migrate.
+	"""
+	values = {"module": None}
+	if frappe.db.has_column("Workspace", "app"):
+		values["app"] = None
+	return values
 
 
 def _sidebar_link(
@@ -2352,6 +2364,6 @@ def ensure_hrms_expenses_workspace():
 	frappe.db.set_value(
 		"Workspace",
 		name,
-		{"public": 1, "is_hidden": 0, "sequence_id": sequence_id, "module": None, "app": None},
+		{"public": 1, "is_hidden": 0, "sequence_id": sequence_id, **_orphan_safe_workspace_values()},
 		update_modified=False,
 	)

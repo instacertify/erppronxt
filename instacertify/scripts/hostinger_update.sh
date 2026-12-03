@@ -107,6 +107,7 @@ fi
 echo "==> clear-cache + clear-website-cache + setup sync"
 bench --site "${SITE}" clear-cache
 bench --site "${SITE}" clear-website-cache || true
+bench --site "${SITE}" execute instacertify.setup.print_formats.ensure_print_formats
 bench --site "${SITE}" execute instacertify.setup.workspace_setup.ensure_workspaces
 bench --site "${SITE}" execute instacertify.setup.document_collection.ensure_document_collection_templates
 bench --site "${SITE}" execute instacertify.crm.kanban.ensure_kanban_boards || true

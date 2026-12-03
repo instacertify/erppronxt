@@ -5540,7 +5540,7 @@ html {
   --text-muted: #2A3F4A;
 }
 
-/* Desk Lucide / es-icons — near-black ink so line art is readable.
+/* Desk Lucide / es-icons — theme-aware ink so line art is readable in Light & Dark mode.
    Lucide (.icon) = stroke glyphs. Espresso (.es-icon) = fill glyphs (e.g. Reload List).
    Never force fill:none on .es-icon — that makes Reload / filter icons invisible. */
 .desk-page svg.icon:not(.es-icon),
@@ -5553,9 +5553,9 @@ html {
 .navbar svg.icon:not(.es-icon),
 .ic-action-icon svg.icon:not(.es-icon),
 .menu-item-icon svg.icon:not(.es-icon) {
-  stroke: #0B1820 !important;
-  color: #0B1820 !important;
-  --icon-stroke: #0B1820 !important;
+  stroke: var(--ic-text, #0B1820) !important;
+  color: var(--ic-text, #0B1820) !important;
+  --icon-stroke: var(--ic-text, #0B1820) !important;
   opacity: 1 !important;
 }
 
@@ -5569,11 +5569,11 @@ html {
 .page-icon-group svg.es-icon,
 .ic-action-icon svg.es-icon,
 .menu-item-icon svg.es-icon {
-  fill: #0B1820 !important;
+  fill: var(--ic-text, #0B1820) !important;
   stroke: none !important;
   stroke-width: 0 !important;
-  color: #0B1820 !important;
-  --icon-stroke: #0B1820 !important;
+  color: var(--ic-text, #0B1820) !important;
+  --icon-stroke: var(--ic-text, #0B1820) !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
@@ -5584,7 +5584,7 @@ html {
 .dropdown-menu svg.icon:not(.es-icon) use,
 .ic-action-icon svg.icon:not(.es-icon) use,
 .menu-item-icon svg.icon:not(.es-icon) use {
-  stroke: #0B1820 !important;
+  stroke: var(--ic-text, #0B1820) !important;
   fill: none;
 }
 
@@ -5594,7 +5594,7 @@ html {
 .page-icon-group svg.es-icon use,
 .ic-action-icon svg.es-icon use,
 .menu-item-icon svg.es-icon use {
-  fill: #0B1820 !important;
+  fill: var(--ic-text, #0B1820) !important;
   stroke: none !important;
 }
 

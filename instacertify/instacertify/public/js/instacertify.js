@@ -32,17 +32,18 @@ instacertify.ensure_contrast_guard = function () {
 :root {
   --btn-primary-color: #ffffff !important;
   --text-on-primary: #ffffff;
-  --icon-stroke: #0B1820 !important;
-  --text-muted: #3A5563 !important;
-  --ic-line-ink: #0B1820;
-  --ic-hl-bg: rgba(6, 81, 117, 0.08);
-  --ic-hl-bg-strong: rgba(6, 81, 117, 0.12);
-  --ic-hl-edge: rgba(236, 105, 31, 0.55);
+  --icon-stroke: var(--ic-text, #0B1820);
+  --text-muted: var(--ic-text-2, #475569);
+  --ic-line-ink: var(--ic-text, #0B1820);
+  --ic-hl-bg: rgba(49, 92, 245, 0.06);
+  --ic-hl-bg-strong: rgba(49, 92, 245, 0.11);
+  --ic-hl-edge: rgba(49, 92, 245, 0.45);
 }
 .btn-primary, .btn.btn-primary, a.btn-primary, button.btn-primary,
 .btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary:disabled,
+.btn-primary-dark, .btn.btn-primary-dark,
 .btn-warning, .btn-orange, .btn-accent, .btn.btn-accent, .btn-danger, .btn-success, .btn-info,
-.ic-btn-primary, .ic-btn-accent, .ic-ts-btn-qr,
+.ic-btn-primary, .ic-kb-btn-primary, .ic-btn-accent, .ic-ts-btn-qr,
 .ic-ts-tab-gen.is-active, .ic-ts-tab-manage.is-active, .ic-ts-step.is-current,
 .ic-quote-lib-tag.active, .ic-doclib-cat.is-active, .primary-action,
 .for-login .btn-primary, .for-login .btn-login, .for-login button[type="submit"],
@@ -64,11 +65,11 @@ instacertify.ensure_contrast_guard = function () {
 .btn[title="Cut"], .btn[data-label="Cancel"], .page-icon-group .icon-btn,
 .page-head .inner-group-button > .btn-default,
 .custom-actions .btn-default, .actions-btn-group .btn-default {
-  color: #033447 !important;
-  -webkit-text-fill-color: #033447 !important;
+  color: var(--ic-text, #1F2937) !important;
+  -webkit-text-fill-color: var(--ic-text, #1F2937) !important;
 }
-/* Dark line icons on light chrome.
-   Lucide (.icon) = stroke; Espresso (.es-icon) = fill (Reload List uses es-line-reload). */
+/* Theme-aware line icons on chrome (dark in light mode, crisp light in dark mode).
+   Lucide (.icon) = stroke; Espresso (.es-icon) = fill. */
 svg.icon:not(.es-icon),
 .icon:not(.es-icon) use,
 .page-icon-group .icon-btn svg.icon:not(.es-icon),
@@ -83,9 +84,9 @@ svg.icon:not(.es-icon),
 .row-actions svg.icon:not(.es-icon), .btn-open-row svg.icon:not(.es-icon),
 .ql-toolbar button svg, .ql-toolbar .ql-stroke,
 .link-btn svg, .btn-search svg, .control-input .link-btn svg {
-  stroke: #0B1820 !important;
-  color: #0B1820 !important;
-  --icon-stroke: #0B1820 !important;
+  stroke: var(--ic-text, #0B1820) !important;
+  color: var(--ic-text, #0B1820) !important;
+  --icon-stroke: var(--ic-text, #0B1820) !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
@@ -97,19 +98,19 @@ svg.es-icon,
 .standard-actions .btn-default svg.es-icon,
 .menu-item-icon svg.es-icon, .ic-action-icon svg.es-icon,
 .btn-modal-close svg.es-icon, .btn-modal-minimize svg.es-icon {
-  fill: #0B1820 !important;
+  fill: var(--ic-text, #0B1820) !important;
   stroke: none !important;
   stroke-width: 0 !important;
-  color: #0B1820 !important;
-  --icon-stroke: #0B1820 !important;
+  color: var(--ic-text, #0B1820) !important;
+  --icon-stroke: var(--ic-text, #0B1820) !important;
   opacity: 1 !important;
   visibility: visible !important;
 }
 .page-icon-group .icon-btn,
 .page-icon-group .icon-btn.text-muted,
 .page-icon-group button.text-muted {
-  color: #0B1820 !important;
-  -webkit-text-fill-color: #0B1820 !important;
+  color: var(--ic-text, #0B1820) !important;
+  -webkit-text-fill-color: var(--ic-text, #0B1820) !important;
   opacity: 1 !important;
 }
 .page-icon-group .icon-btn svg.icon:not(.es-icon),
@@ -118,69 +119,111 @@ svg.es-icon,
 .btn-modal-close svg.icon:not(.es-icon),
 .btn[data-label="Cut"] svg.icon:not(.es-icon),
 .btn[title="Cut"] svg.icon:not(.es-icon) {
-  stroke-width: 2 !important;
+  stroke-width: 1.9 !important;
   fill: none !important;
 }
-.ql-toolbar .ql-stroke { stroke: #0B1820 !important; stroke-width: 1.7 !important; }
-.ql-toolbar .ql-fill { fill: #0B1820 !important; }
+.ql-toolbar .ql-stroke { stroke: var(--ic-text, #0B1820) !important; stroke-width: 1.7 !important; }
+.ql-toolbar .ql-fill { fill: var(--ic-text, #0B1820) !important; }
 .ql-toolbar button, .ql-toolbar .ql-picker {
-  color: #0B1820 !important;
+  color: var(--ic-text, #0B1820) !important;
   opacity: 1 !important;
 }
-/* Filled buttons: white glyphs last so they win over dark line-icon rules */
-.btn-primary, a.btn-primary, .btn-warning, .btn-accent, .btn-danger,
-.btn-success, .ic-btn-primary, .primary-action,
-.for-login .btn-primary, .for-login .btn-login, .for-login button[type="submit"],
-.login-content .btn-primary {
+/* Filled buttons (Add Quotation, Add Customer, Add Project, Save, modals, etc.):
+   high-specificity pure white text & SVG glyphs (<svg>, <use>, <path>) always win. */
+html body .btn-primary, html body a.btn-primary, html body .btn-primary-dark,
+html body .primary-action, html body .btn-warning, html body .btn-accent,
+html body .btn-danger, html body .btn-success, html body .btn-info,
+html body .ic-btn-primary, html body .ic-kb-btn-primary,
+html body .for-login .btn-primary, html body .for-login .btn-login,
+html body .for-login button[type="submit"], html body .login-content .btn-primary {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
-.btn-primary .ic-action-label, .btn-primary .hidden-xs, .btn-primary span:not(.ic-action-icon),
-.primary-action span:not(.ic-action-icon),
+html body .btn-primary span, html body .btn-primary .alt-underline,
+html body .btn-primary .ic-action-label, html body .btn-primary .hidden-xs,
+html body .primary-action span, html body .primary-action .alt-underline,
+html body .btn-danger span, html body .btn-success span, html body .btn-warning span,
 .ic-ts-tab-gen.is-active .ic-ts-tab-label, .ic-ts-tab-manage.is-active .ic-ts-tab-label,
 .ic-ts-tab-gen.is-active .ic-ts-tab-hint, .ic-ts-tab-manage.is-active .ic-ts-tab-hint,
 .ic-quote-lib-tag.active, .ic-doclib-cat.is-active {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
-.btn-primary svg.icon:not(.es-icon), .btn-primary .icon:not(.es-icon),
-.btn-primary .ic-action-icon svg.icon:not(.es-icon),
-.btn-warning svg.icon:not(.es-icon), .btn-accent svg.icon:not(.es-icon),
-.btn-danger svg.icon:not(.es-icon), .btn-success svg.icon:not(.es-icon),
-.ic-btn-primary svg.icon:not(.es-icon), .primary-action svg.icon:not(.es-icon) {
+html body .page-container .btn-primary svg.icon:not(.es-icon),
+html body .page-container .btn-primary svg.icon:not(.es-icon) use,
+html body .page-container .btn-primary .icon:not(.es-icon),
+html body .page-container .btn-primary .icon:not(.es-icon) use,
+html body .page-container .primary-action svg.icon:not(.es-icon),
+html body .page-container .primary-action svg.icon:not(.es-icon) use,
+html body .page-container .btn-primary .ic-action-icon svg.icon:not(.es-icon),
+html body .page-container .btn-primary .ic-action-icon svg.icon:not(.es-icon) use,
+html body .modal .btn-primary svg.icon:not(.es-icon),
+html body .modal .btn-primary svg.icon:not(.es-icon) use,
+html body .btn-primary svg.icon:not(.es-icon),
+html body .btn-primary svg.icon:not(.es-icon) use,
+html body .btn-primary .icon:not(.es-icon) use,
+html body .btn-primary svg:not(.es-icon),
+html body .btn-primary svg:not(.es-icon) path,
+html body .btn-primary svg:not(.es-icon) line,
+html body .btn-primary svg:not(.es-icon) polyline,
+html body .btn-primary svg:not(.es-icon) circle,
+html body .btn-primary svg:not(.es-icon) rect,
+html body .primary-action svg:not(.es-icon),
+html body .primary-action svg:not(.es-icon) use,
+html body .btn-warning svg.icon:not(.es-icon), html body .btn-warning svg.icon:not(.es-icon) use,
+html body .btn-accent svg.icon:not(.es-icon), html body .btn-accent svg.icon:not(.es-icon) use,
+html body .btn-danger svg.icon:not(.es-icon), html body .btn-danger svg.icon:not(.es-icon) use,
+html body .btn-success svg.icon:not(.es-icon), html body .btn-success svg.icon:not(.es-icon) use,
+html body .ic-btn-primary svg:not(.es-icon), html body .ic-btn-primary svg:not(.es-icon) use,
+html body .ic-kb-btn-primary svg:not(.es-icon), html body .ic-kb-btn-primary svg:not(.es-icon) use {
   color: #ffffff !important;
   stroke: #ffffff !important;
   --icon-stroke: #ffffff !important;
   fill: none !important;
   opacity: 1 !important;
 }
-.btn-primary svg.es-icon, .btn-primary .es-icon use,
-.btn-primary .ic-action-icon svg.es-icon,
-.btn-warning svg.es-icon, .btn-accent svg.es-icon,
-.btn-danger svg.es-icon, .btn-success svg.es-icon,
-.ic-btn-primary svg.es-icon, .primary-action svg.es-icon {
+html body .page-container .btn-primary svg.es-icon,
+html body .page-container .btn-primary svg.es-icon use,
+html body .page-container .primary-action svg.es-icon,
+html body .page-container .primary-action svg.es-icon use,
+html body .page-container .btn-primary .ic-action-icon svg.es-icon,
+html body .page-container .btn-primary .ic-action-icon svg.es-icon use,
+html body .modal .btn-primary svg.es-icon,
+html body .modal .btn-primary svg.es-icon use,
+html body .btn-primary svg.es-icon, html body .btn-primary svg.es-icon use,
+html body .btn-primary .es-icon, html body .btn-primary .es-icon use,
+html body .primary-action svg.es-icon, html body .primary-action svg.es-icon use,
+html body .btn-warning svg.es-icon, html body .btn-warning svg.es-icon use,
+html body .btn-accent svg.es-icon, html body .btn-accent svg.es-icon use,
+html body .btn-danger svg.es-icon, html body .btn-danger svg.es-icon use,
+html body .btn-success svg.es-icon, html body .btn-success svg.es-icon use,
+html body .ic-btn-primary svg.es-icon, html body .ic-btn-primary svg.es-icon use,
+html body .ic-kb-btn-primary svg.es-icon, html body .ic-kb-btn-primary svg.es-icon use {
   color: #ffffff !important;
   fill: #ffffff !important;
   stroke: none !important;
   --icon-stroke: #ffffff !important;
+  --icon-fill: #ffffff !important;
   opacity: 1 !important;
 }
-.ic-list-cat-btn.btn-primary {
+html body .ic-list-cat-btn.btn-primary {
   background: #e4f1f8 !important;
   border-color: #065175 !important;
   color: #033447 !important;
   -webkit-text-fill-color: #033447 !important;
   box-shadow: none !important;
 }
-.ic-list-cat-btn.btn-primary *,
-.ic-list-cat-btn.btn-primary svg.icon:not(.es-icon) {
+html body .ic-list-cat-btn.btn-primary *,
+html body .ic-list-cat-btn.btn-primary svg.icon:not(.es-icon),
+html body .ic-list-cat-btn.btn-primary svg.icon:not(.es-icon) use {
   color: #033447 !important;
   -webkit-text-fill-color: #033447 !important;
   stroke: #033447 !important;
   --icon-stroke: #033447 !important;
   fill: none !important;
 }
-.ic-list-cat-btn.btn-primary svg.es-icon {
+html body .ic-list-cat-btn.btn-primary svg.es-icon,
+html body .ic-list-cat-btn.btn-primary svg.es-icon use {
   color: #033447 !important;
   fill: #033447 !important;
   stroke: none !important;
@@ -194,12 +237,12 @@ svg.es-icon,
   color: #ffffff !important;
 }
 ::selection, ::-moz-selection {
-  background: rgba(6, 81, 117, 0.12) !important;
-  color: #0B1820 !important;
+  background: rgba(49, 92, 245, 0.16) !important;
+  color: var(--ic-text, #0B1820) !important;
 }
 mark, .highlight, .search-highlight, .frappe-list .highlight, .ql-editor mark, span.highlight, .awesomplete mark {
-  background: rgba(6, 81, 117, 0.08) !important;
-  color: #0B1820 !important;
+  background: rgba(49, 92, 245, 0.1) !important;
+  color: var(--ic-text, #0B1820) !important;
   box-shadow: none !important;
   border-radius: 2px;
 }
@@ -208,14 +251,13 @@ mark, .highlight, .search-highlight, .frappe-list .highlight, .ql-editor mark, s
 .awesomplete > ul > li[aria-selected="true"], .awesomplete > ul > li:hover,
 .dropdown-item.active, .dropdown-item:hover,
 .ic-ts-table tbody tr:hover, .ic-ts-tr-row.is-open, .ic-ts-table tbody tr.is-selected {
-  background: rgba(6, 81, 117, 0.08) !important;
-  color: #0B1820 !important;
-  box-shadow: inset 3px 0 0 rgba(236, 105, 31, 0.55);
+  background: var(--ic-hover-bg, rgba(49, 92, 245, 0.06)) !important;
+  color: var(--ic-text, #0B1820) !important;
 }
 .desk-sidebar .standard-sidebar-item.selected,
 .workspace-sidebar .item-anchor.active {
-  background: rgba(6, 81, 117, 0.12) !important;
-  color: #033447 !important;
+  background: var(--ic-brand-soft, rgba(49, 92, 245, 0.1)) !important;
+  color: var(--ic-brand, #315CF5) !important;
 }
 .indicator-pill.blue, .indicator.blue, .indicator-pill.green {
   background: #e4f1f8 !important;
@@ -231,6 +273,46 @@ mark, .highlight, .search-highlight, .frappe-list .highlight, .ql-editor mark, s
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
+/* Frappe 16.50+ buttons (.es-button): brand fill on the filled ones, and every
+   icon takes the ink of its own button. Kept in step with ic_design_system.css. */
+html body .es-button:not([data-theme="red"]):not(.btn-danger) {
+  --bt-solid-bg: var(--ic-action, #315CF5);
+  --bt-solid-bg-hover: var(--ic-action-hover, #2448D8);
+  --bt-solid-bg-active: var(--ic-action-hover, #2448D8);
+  --bt-solid-fg: #ffffff;
+}
+html body .es-button.es-button[data-variant="solid"] {
+  color: var(--bt-solid-fg) !important;
+  -webkit-text-fill-color: var(--bt-solid-fg) !important;
+}
+html body .es-button.es-button:disabled, html body .es-button.es-button.disabled {
+  color: var(--bt-disabled-fg) !important;
+  -webkit-text-fill-color: var(--bt-disabled-fg) !important;
+}
+html body .es-button.es-button .es-button__label,
+html body .es-button.es-button .es-button__loading-label,
+html body .es-button.es-button .ic-action-label {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+html body .es-button.es-button.es-button svg.icon:not(.es-icon),
+html body .es-button.es-button.es-button svg.icon:not(.es-icon) use,
+html body .es-button.es-button.es-button .ic-action-icon svg:not(.es-icon),
+html body .es-button.es-button.es-button .ic-action-icon svg:not(.es-icon) use {
+  color: inherit !important;
+  stroke: currentColor !important;
+  --icon-stroke: currentColor !important;
+  fill: none !important;
+  opacity: 1 !important;
+}
+html body .es-button.es-button.es-button svg.es-icon,
+html body .es-button.es-button.es-button svg.es-icon use {
+  color: inherit !important;
+  fill: currentColor !important;
+  --icon-fill: currentColor !important;
+  stroke: none !important;
+  opacity: 1 !important;
+}
 `;
 };
 
@@ -239,13 +321,6 @@ try {
 } catch (e) {
 	/* ignore */
 }
-$(document).on("page-change", function () {
-	try {
-		instacertify.ensure_contrast_guard();
-	} catch (e) {
-		/* ignore */
-	}
-});
 
 /** Prefer ERPNext File Library (internal drive) over pasted URLs / Google Drive. */
 instacertify.attach_options = {
@@ -784,11 +859,14 @@ instacertify.sync_sidebar_icons = function () {
 		document.querySelector(".body-sidebar")?.parentElement;
 	if (!root) return;
 	const collapsed = !root.classList.contains("expanded");
+	const mark = (collapsed ? "1" : "0") + ":" + root.querySelectorAll(".item-anchor, .standard-sidebar-item").length;
+	if (root.dataset.icSidebarMark === mark) return;
+	root.dataset.icSidebarMark = mark;
 	document.body.classList.toggle("ic-sidebar-collapsed", collapsed);
 	root.querySelectorAll(".item-anchor, .standard-sidebar-item").forEach((el) => {
 		const label = el.querySelector(".sidebar-item-label");
 		const text = (label && label.textContent.trim()) || el.getAttribute("data-label") || "";
-		if (text) el.setAttribute("title", text);
+		if (text && el.getAttribute("title") !== text) el.setAttribute("title", text);
 	});
 };
 
@@ -1816,10 +1894,8 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			/* ignore */
 		}
 	};
-	$(document).ready(run);
-	$(document).on("page-change", () => setTimeout(run, 80));
-	setTimeout(run, 400);
-	setTimeout(run, 1200);
+	$(document).ready(() => requestAnimationFrame(run));
+	$(document).on("page-change", () => requestAnimationFrame(run));
 })();
 
 /** Show Workspace Shortcut icons inside tiles (Frappe stores icon but does not render it). */
@@ -1897,9 +1973,8 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			/* ignore */
 		}
 	};
-	$(document).on("page-change", () => setTimeout(run, 120));
-	$(document).ready(() => setTimeout(run, 400));
-	setTimeout(run, 800);
+	$(document).on("page-change", () => requestAnimationFrame(run));
+	$(document).ready(() => requestAnimationFrame(run));
 })();
 
 /**
@@ -2007,20 +2082,45 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		return null;
 	}
 
+	// Frappe 16.50+ draws buttons as .es-button; older releases use .btn.
+	const BTN = ".btn, .es-button";
+
 	function ensureIconOnButton($btn) {
 		if (!$btn || !$btn.length) return;
-		if ($btn.data("ic-icon-ready") || $btn.hasClass("ic-has-action-icon")) return;
-		if ($btn.find(".ic-action-icon, .icon, svg.icon, svg.es-icon").length) {
-			$btn.data("ic-icon-ready", 1).addClass("ic-has-action-icon");
-			return;
-		}
+		const isEs = $btn.hasClass("es-button");
 		const label =
 			$btn.attr("data-label") ||
 			$btn.attr("aria-label") ||
 			$btn.attr("title") ||
+			(isEs ? $btn.children(".es-button__label").first().text() : "") ||
 			$btn.text();
+		const key = normalizeLabel(label);
+		const $own = $btn.find(".ic-action-icon, svg.ic-action-svg");
+		// Frappe redraws a button's contents when its action changes, so the marker
+		// alone is not proof the icon is still there, or still the right one.
+		if ($btn.attr("data-ic-icon-for") === key && ($own.length || !$btn.hasClass("ic-has-action-icon"))) {
+			return;
+		}
+		$own.remove();
+		$btn.attr("data-ic-icon-for", key);
+		if ($btn.find(".icon, svg.icon, svg.es-icon").length) {
+			$btn.addClass("ic-has-action-icon");
+			return;
+		}
+		$btn.removeClass("ic-has-action-icon");
 		const iconName = iconForLabel(label);
 		if (!iconName || !frappe.utils || !frappe.utils.icon) return;
+		if (isEs) {
+			// A bare <svg> child is what Frappe sizes, and what it swaps for the spinner while busy.
+			const $label = $btn.children(".es-button__label").first();
+			const $svg = $(frappe.utils.icon(iconName, "sm", "", "", "", true))
+				.addClass("ic-action-svg")
+				.attr("aria-hidden", "true");
+			if ($label.length) $svg.insertBefore($label);
+			else $btn.prepend($svg);
+			$btn.addClass("ic-has-action-icon");
+			return;
+		}
 		const $icon = $(
 			`<span class="ic-action-icon" aria-hidden="true">${frappe.utils.icon(
 				iconName,
@@ -2039,9 +2139,8 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			$btn.empty().append($icon);
 			if (text) $btn.append(` <span class="ic-action-label">${frappe.utils.escape_html(text)}</span>`);
 		}
-		$btn.addClass("ic-has-action-icon").data("ic-icon-ready", 1);
-		const n = normalizeLabel(label);
-		if (/previous|prev\b|^next\b|print/i.test(n)) {
+		$btn.addClass("ic-has-action-icon");
+		if (/previous|prev\b|^next\b|print/i.test(key)) {
 			$btn.addClass("ic-nav-icon-btn");
 		}
 	}
@@ -2154,78 +2253,20 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			(page && (page.icon_group || (page.page_actions && page.page_actions.find(".page-icon-group")))) ||
 			$(".page-head .page-icon-group").first();
 		if (!$group || !$group.length) return;
-		if ($group.data("ic-styled") === 1 && $group.find(".icon-btn:not([data-ic-box])").length === 0) {
+		if ($group.attr("data-ic-styled") === "1" && $group.find(".icon-btn:not([data-ic-box])").length === 0) {
 			return;
 		}
-		$group.removeClass("hide").css({
-			display: "inline-flex",
-			visibility: "visible",
-			opacity: 1,
-			alignItems: "center",
-			gap: "6px",
-		});
+		$group.removeClass("hide").addClass("ic-icon-group-ready");
 		$group.find(".icon-btn, button").each(function () {
 			const $b = $(this);
-			if ($b.data("ic-box") === 1) return;
+			// Kept as an attribute: the "anything left to do?" checks below read it with a selector.
+			if ($b.attr("data-ic-box") === "1") return;
 			const reload = isReloadIconBtn($b);
-			$b.removeClass("text-muted hide")
-				.addClass("ic-line-icon-btn")
-				.css({
-					display: "inline-flex",
-					visibility: "visible",
-					opacity: 1,
-					color: "#0B1820",
-					boxShadow: "none",
-					outline: "none",
-					transform: "none",
-					overflow: "hidden",
-					boxSizing: "border-box",
-					flexShrink: "0",
-					padding: "0",
-					margin: "0",
-					width: "32px",
-					height: "32px",
-					minWidth: "32px",
-					maxWidth: "32px",
-					alignItems: "center",
-					justifyContent: "center",
-				});
-			if (reload) {
-				$b.addClass("ic-reload-boxed").css({
-					border: "1.5px solid rgba(3, 52, 71, 0.45)",
-					background: "#ffffff",
-					borderRadius: "8px",
-				});
-			} else {
-				$b.css({
-					border: "none",
-					background: "transparent",
-				});
-			}
-			$b.find("svg.es-icon, .es-icon").css({
-				fill: "#0B1820",
-				stroke: "none",
-				color: "#0B1820",
-				opacity: 1,
-				visibility: "visible",
-				width: "18px",
-				height: "18px",
-				maxWidth: "100%",
-				maxHeight: "100%",
-			});
-			$b.find("svg.icon:not(.es-icon)").css({
-				stroke: "#0B1820",
-				color: "#0B1820",
-				opacity: 1,
-				visibility: "visible",
-				width: "18px",
-				height: "18px",
-				maxWidth: "100%",
-				maxHeight: "100%",
-			});
-			$b.data("ic-box", 1);
+			$b.removeClass("text-muted hide").addClass("ic-line-icon-btn");
+			if (reload) $b.addClass("ic-reload-boxed");
+			$b.attr("data-ic-box", "1");
 		});
-		$group.data("ic-styled", 1);
+		$group.attr("data-ic-styled", "1");
 	}
 
 	function decoratePage(page) {
@@ -2233,7 +2274,7 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		try {
 			ensureIconOnButton(page.btn_primary);
 			ensureIconOnButton(page.btn_secondary);
-			(page.page_actions || $()).find(".btn").each(function () {
+			(page.page_actions || $()).find(BTN).each(function () {
 				ensureIconOnButton($(this));
 			});
 			(page.menu || $()).find("a.dropdown-item, a.grey-link").each(function () {
@@ -2247,32 +2288,13 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			const $g =
 				page.icon_group || (page.page_actions && page.page_actions.find(".page-icon-group"));
 			if ($g && $g.length && $g.find(".icon-btn:not([data-ic-box]), button:not([data-ic-box])").length) {
-				$g.removeData("ic-styled");
+				$g.removeAttr("data-ic-styled");
 				stylePageIconGroup(page);
 			}
-			// Form custom groups (Library / Actions / Test on Quotation Template, etc.)
-			// Do not strip border/background inline — let ic_design_system.css keep
-			// every page-header button uniformly boxed and vertically aligned.
-			(page.page_actions || $()).find(".inner-group-button > .btn, .custom-actions .btn, .actions-btn-group .btn").each(
-				function () {
-					const $b = $(this);
-					if ($b.hasClass("btn-primary") || $b.hasClass("btn-warning") || $b.hasClass("btn-danger")) return;
-					ensureIconOnButton($b);
-				}
-			);
-			// Cut / Minimize on any open modal
 			$(".modal.show .btn-modal-close, .modal.show .btn-modal-minimize, .modal.show .btn[data-label='Cut'], .modal.show button[title='Cut'], .modal.show button[aria-label='Cut']").each(
 				function () {
 					const $b = $(this);
-					$b.css({
-						display: "inline-flex",
-						visibility: "visible",
-						opacity: 1,
-						color: "#0B1820",
-						border: "none",
-						background: "transparent",
-					});
-					$b.find("svg, .icon").css({ stroke: "#0B1820", color: "#0B1820", opacity: 1 });
+					$b.addClass("ic-line-icon-btn");
 					ensureIconOnButton($b);
 				}
 			);
@@ -2290,14 +2312,17 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		if (cur_frm && cur_frm.page) decoratePage(cur_frm.page);
 		if (window.cur_list && cur_list.page) decoratePage(cur_list.page);
 		stylePageIconGroup(null);
-		$(".modal.show .btn:not(.ic-has-action-icon), .modal.in .btn:not(.ic-has-action-icon)").each(function () {
-			ensureIconOnButton($(this));
-		});
-		$(
-			".page-container:not(.hide) .page-head .page-actions .btn:not(.ic-has-action-icon), .page-container:not(.hide) .standard-actions .btn:not(.ic-has-action-icon)"
-		).each(function () {
-			ensureIconOnButton($(this));
-		});
+		$(".modal.show, .modal.in")
+			.find(BTN)
+			.each(function () {
+				ensureIconOnButton($(this));
+			});
+		$(".page-container:not(.hide)")
+			.find(".page-head .page-actions, .standard-actions")
+			.find(BTN)
+			.each(function () {
+				ensureIconOnButton($(this));
+			});
 		$(
 			".page-container:not(.hide) .page-head .dropdown-menu a.dropdown-item:not(.ic-has-action-icon), .page-container:not(.hide) .page-head .dropdown-menu a.grey-link:not(.ic-has-action-icon)"
 		).each(function () {
@@ -2306,51 +2331,59 @@ instacertify.apply_favicon_brand_icons = function (root) {
 	}
 
 	let _icDecorateRaf = 0;
-	let _icDecorateTimer = null;
 	const schedule = () => {
-		if (_icDecorateTimer) clearTimeout(_icDecorateTimer);
-		_icDecorateTimer = setTimeout(() => {
-			_icDecorateTimer = null;
-			if (_icDecorateRaf) cancelAnimationFrame(_icDecorateRaf);
-			_icDecorateRaf = requestAnimationFrame(() => {
-				_icDecorateRaf = 0;
-				decorateAll();
-			});
-		}, 120);
+		if (_icDecorateRaf) return;
+		_icDecorateRaf = requestAnimationFrame(() => {
+			_icDecorateRaf = 0;
+			decorateAll();
+		});
 	};
 
 	function needsDecoration() {
 		const $head = $(".page-container:not(.hide) .page-head").first();
 		if (!$head.length) return false;
 		if ($head.find(".page-icon-group .icon-btn:not([data-ic-box])").length) return true;
-		return !!$head.find(".page-actions .btn:not(.ic-has-action-icon)").length;
+		return !!$head.find(".page-actions").find(BTN).not("[data-ic-icon-for]").length;
 	}
 
-	$(document).on("page-change", () => {
-		const $active = $(".page-container:not(.hide) .page-icon-group").first();
-		if ($active.length) {
-			$active.removeData("ic-styled");
-			$active.find(".icon-btn, button").removeData("ic-box");
-		}
-		schedule();
-	});
-	$(document).on("form-refresh", () => {
+	// The icon goes in while Frappe is still building the button, so the page head is
+	// drawn once at its final width instead of widening a moment after it appears.
+	function decorateAtSource() {
+		const proto = frappe.ui && frappe.ui.Page && frappe.ui.Page.prototype;
+		if (!proto || typeof proto.set_action !== "function" || proto.set_action.__ic_wrapped) return;
+		const original = proto.set_action;
+		proto.set_action = function (btn) {
+			const out = original.apply(this, arguments);
+			try {
+				ensureIconOnButton(btn && btn.jquery ? btn : $(btn));
+			} catch (e) {
+				/* the later pass picks it up */
+			}
+			return out;
+		};
+		proto.set_action.__ic_wrapped = true;
+	}
+	decorateAtSource();
+
+	$(document).on("page-change form-refresh list_view_rendered", () => {
 		if (needsDecoration()) schedule();
 	});
 	$(document).on("shown.bs.modal", schedule);
-	$(document).on("list_view_rendered", schedule);
-	$(document).ready(schedule);
+	$(document).ready(() => {
+		decorateAtSource();
+		schedule();
+	});
 
-	// Throttled toolbar check after AJAX — no global document.body MutationObserver
+	// Lightweight post-AJAX check only when undecorated controls actually appear
 	let _icAfterAjaxArmed = false;
 	if (frappe.after_ajax) {
 		frappe.after_ajax(() => {
 			if (_icAfterAjaxArmed) return;
 			_icAfterAjaxArmed = true;
-			setTimeout(() => {
+			requestAnimationFrame(() => {
 				_icAfterAjaxArmed = false;
 				if (needsDecoration()) schedule();
-			}, 350);
+			});
 		});
 	}
 })();

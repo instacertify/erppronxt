@@ -252,6 +252,7 @@ bench --site erp.yourdomain.com migrate
 bench build --app instacertify
 bench --site erp.yourdomain.com clear-cache
 bench --site erp.yourdomain.com clear-website-cache
+bench --site erp.yourdomain.com execute instacertify.setup.print_formats.ensure_print_formats
 bench --site erp.yourdomain.com execute instacertify.setup.workspace_setup.ensure_workspaces
 bench --site erp.yourdomain.com execute instacertify.setup.document_collection.ensure_document_collection_templates
 bench --site erp.yourdomain.com execute instacertify.crm.kanban.ensure_kanban_boards
@@ -339,16 +340,18 @@ Download a copy off the VPS before `git pull` / migrate.
 
 ---
 
-## Build identity (this release — v1.2.0)
+## Build identity (this release — v1.2.2)
 
-Merge and deploy **`main`** (includes v1.2.0: Document Collection Library, Guided Lead → Quote → Delivery flow, Customer 360 Workspace, CRM/Project Kanban, Testing & Samples Hub polish, and Modern Customer Portals).
+Merge and deploy **`main`** (includes v1.2.2: ERP-wide primary button white `+`/icon contrast fix & Frappe CRM-style zero-jitter smoothness, Edge & Chrome Quotation Print/PDF alignment & pagination fix, Document Collection Library, Guided Lead → Quote → Delivery flow, Customer 360 Workspace, CRM/Project Kanban, Testing & Samples Hub polish, and Modern Customer Portals).
 
-Included in v1.2.0:
+Included in v1.2.2:
 
+- **ERP-Wide Button Contrast & Zero-Jitter CRM Polish**: Fixed black `+`/SVG icons inside primary buttons (`Add Quotation`, `Add Customer`, `Add Project`, `Add Lead`, `Save`, modals) in Light & Dark Mode; removed slow slide-up animations, hover bouncing (`translateY`), delayed header folding jumps, and inline icon style thrashing for instant, smooth Frappe CRM-style responsiveness
+- **Edge & Chrome Quotation Print / PDF Pagination & Alignment**: Eliminated double-margin bottom gaps and mid-section splits, fixed repeating `<thead>` letterhead alignment & compact single-line company details, aligned bottom Navy/Orange rule + Verify QR + `"Certification Made Simple"` + `"Page X of Y"`, added multi-page repeating headers for long Commercials tables (> 8 rows), and added clean `@media print` styling to `/ic-quotation/<token>`
 - **Pre-Formatted Document Collection Library**: 11 standard certification packs (BIS CRS, BIS ISI/FMCS, TEC MTCTE, WPC ETA, EPR, LMPC, BEE, Product Testing, International, Renewal, Standard) + Preview modal + 1-click Customer Share / WhatsApp link + IC Document Request Review Command Bar
 - **Guided Lead → Quote → Delivery Flow**: Lead Source bar & CRM Kanban drawer (**Share Quote from Library**, **Start Project**, **Collect Docs**, **Align Team**); Quotation **Customer Accepted → Kick Off Delivery** (Project + Team + Docs + optional Invoice in one step); Project Delivery bar
 - **Customer 360 Workspace & Data Drive**: Quick Action Bar, clickable 6-KPI strip, tabbed category sections, semantic status pills, instant file/folder search
-- **CRM & Project Kanban Boards** + Quotation print pagination & Dark Mode design-system sync
+- **CRM & Project Kanban Boards** + Dark Mode design-system sync
 - **Testing & Samples Hub**: Manage TR instant quick search, streamlined row actions, Sample QR 50×25 mm print/PNG, TRF WhatsApp/PDF sharing
 - **Modern Customer Portals**: Unified Instacertify Portal Shell across `/ic-quotation`, `/ic-documents`, `/ic-trf`, `/ic-dispatch`, and `/ic-report`
 

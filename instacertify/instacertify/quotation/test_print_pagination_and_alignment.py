@@ -72,6 +72,27 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertIn("@media print", pf.QUOTE_PAGE_CHROME_CSS)
 		self.assertIn("display: table-header-group", pf.QUOTE_PAGE_CHROME_CSS)
 		self.assertIn("box-decoration-break: clone", pf.QUOTE_EVEN_TYPE_CSS)
+		# Repeating header td must remain a real table-cell for Edge/Chrome alignment
+		self.assertIn("display: table-cell !important", pf.QUOTE_PAGE_CHROME_CSS)
+		# Frappe print.bundle.css min-height must be reset in @media print (prevents blank trailing page)
+		self.assertIn("min-height: 0 !important", pf.QUOTE_PAGE_CHROME_CSS)
+		# Footer rule sits flush at bottom of printable band (no giant double-margin moat)
+		self.assertIn("margin: 0 0 14mm 0", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertIn("height: 10.5mm !important", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertIn("margin-left: 24mm", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertIn("left: 11mm", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertIn("th.amt { text-align: right !important; color: #FFFFFF !important; }", pf.QUOTE_PREMIUM_CSS)
+		# .ic-box must not clip/break pagination with overflow:hidden
+		self.assertIn("overflow: visible !important", pf.QUOTE_EVEN_TYPE_CSS)
+		# Long commercial tables (> 8 rows) opt into clean multi-page row flow with repeating thead
+		self.assertIn("ic-sec-allow-split", pf.QUOTE_PAGE_CHROME_CSS)
+		for name, html in self.FORMATS:
+			with self.subTest(print_format=name):
+				self.assertIn("ic-sec-allow-split", html)
+		# Customer portal quotation view also supports clean direct browser printing
+		portal_html = (REPO_ROOT / "instacertify" / "www" / "ic_quotation.html").read_text(encoding="utf-8")
+		self.assertIn("@media print", portal_html)
+		self.assertIn(".ic-portal-actions, #remarks-box, #msg, .ic-copy-chip { display:none !important; }", portal_html)
 
 	def test_testing_format_guards_empty_test_items(self):
 		self.assertIn("{% if doc.ic_test_items %}", pf.TESTING_QUOTATION_HTML)
@@ -103,6 +124,14 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertIn(".ic-choice-adder", css)
 		self.assertIn(".ic-lr-hero-actions .ic-lr-btn", css)
 		self.assertIn(".page-head .page-actions .btn", css)
+		# Primary button white SVG/<use> icon guarantee (fixes black '+' on Add Quotation/Customer/Project)
+		self.assertIn("html body .page-container .btn-primary svg.icon:not(.es-icon) use", css)
+		self.assertIn("html body .page-container .btn-primary svg.es-icon use", css)
+		self.assertIn("html body .page-container .btn-primary svg.icon:not(.es-icon) use", js)
+		self.assertIn("html body .page-container .btn-primary svg.es-icon use", js)
+		# Frappe CRM-style zero-jitter desk layer (no slide-up/hover bounce jitter)
+		self.assertIn("scrollbar-gutter: stable", css)
+		self.assertIn("transform: none !important", css)
 
 
 if __name__ == "__main__":
