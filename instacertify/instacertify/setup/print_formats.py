@@ -295,26 +295,27 @@ IC_PRINT_TYPOGRAPHY_CSS = """
 # Expects Jinja vars: logo, legal, address, phone, email, website, cin, gstin.
 LETTERHEAD_BLOCK_HTML = """
 <div class="ic-masthead ic-lh" style="width:100%;box-sizing:border-box;margin:0;padding:0;">
-  <div class="ic-mast-pad" style="padding:6mm 12mm 5px;">
-    <div class="ic-mast-row" style="display:flex;justify-content:space-between;align-items:center;gap:18px;">
-      <div class="ic-mast-logo" style="flex:0 0 auto;min-width:0;">
-        <img src="{{ logo }}" alt="Instacertify" style="max-height:46px;max-width:230px;display:block;"/>
-      </div>
-      <div class="ic-mast-details" style="flex:0 1 116mm;max-width:116mm;margin-left:auto;text-align:right;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:8pt;line-height:1.35;letter-spacing:0;color:#111111;">
-        <div class="ic-mast-legal" style="color:#065175;font-size:11pt;font-weight:700;line-height:1.2;padding:0;margin:0 0 3px;white-space:nowrap;"><b>{{ legal }}</b></div>
-        {%- set _addr_raw = (address or '')|replace('<br>', ', ')|replace('<br/>', ', ')|striptags -%}
-        {%- set _addr_bits = _addr_raw.split(', ') -%}
-        <div class="ic-mast-plain ic-mast-addr" style="font-weight:400;">
+  <div class="ic-mast-pad" style="padding:5.5mm 12mm 4.5mm;">
+    {%- set _addr_raw = (address or '')|replace('<br>', ', ')|replace('<br/>', ', ')|striptags -%}
+    {%- set _addr_bits = _addr_raw.split(', ') -%}
+    <table class="ic-mast-table" style="width:100%;border-collapse:collapse;border-spacing:0;">
+      <tr>
+        <td class="ic-mast-logo" style="width:42%;vertical-align:middle;padding:0;text-align:left;">
+          <img src="{{ logo }}" alt="Instacertify" style="max-height:48px;max-width:230px;display:block;"/>
+        </td>
+        <td class="ic-mast-details" style="width:58%;vertical-align:middle;text-align:right;padding:0 0 0 6mm;font-family:'Figtree', Arial, Helvetica, sans-serif;color:#111111;">
+          <div class="ic-mast-legal" style="color:#065175;font-size:11pt;font-weight:700;line-height:1.2;margin:0 0 2px;white-space:nowrap;"><b>{{ legal }}</b></div>
+          <div class="ic-mast-line">
+            {%- if _addr_bits|length > 2 -%}{{ _addr_bits[:-2]|join(', ') }}{%- else -%}{{ address }}{%- endif -%}
+          </div>
           {%- if _addr_bits|length > 2 -%}
-            {{ _addr_bits[:-2]|join(', ') }}<br>{{ _addr_bits[-2]|trim }}, {{ _addr_bits[-1]|trim }}
-          {%- else -%}
-            {{ address }}
+          <div class="ic-mast-line">{{ _addr_bits[-2]|trim }}, {{ _addr_bits[-1]|trim }}</div>
           {%- endif -%}
-        </div>
-        {% if cin or gstin %}<div class="ic-mast-plain" style="font-weight:500;white-space:nowrap;margin-top:2px;">{% if cin %}CIN {{ cin }}{% endif %}{% if cin and gstin %} · {% endif %}{% if gstin %}GSTIN {{ gstin }}{% endif %}</div>{% endif %}
-        <div class="ic-mast-plain" style="font-weight:400;white-space:nowrap;">{{ phone }}{% if email %} · {{ email }}{% endif %}{% if website %} · {{ website }}{% endif %}</div>
-      </div>
-    </div>
+          {% if cin or gstin %}<div class="ic-mast-line ic-mast-id">{% if cin %}CIN {{ cin }}{% endif %}{% if cin and gstin %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{% if gstin %}GSTIN {{ gstin }}{% endif %}</div>{% endif %}
+          <div class="ic-mast-line">{% if phone %}{{ phone }}{% endif %}{% if email %}{% if phone %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{{ email }}{% endif %}{% if website %}{% if phone or email %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{{ website }}{% endif %}</div>
+        </td>
+      </tr>
+    </table>
   </div>
   <div class="ic-bleed-rule ic-bleed-navy" style="height:3px;background:#065175;width:100%;margin:0;padding:0;border:0;"></div>
   <div class="ic-bleed-rule ic-bleed-orange" style="height:2.5px;background:#EC691F;width:100%;margin:0;padding:0;border:0;"></div>
@@ -328,36 +329,45 @@ LETTERHEAD_BLOCK_HTML = """
 QUOTE_PAGE_CHROME_CSS = """
   @page {
     size: A4 portrait;
-    margin: 0 0 14mm 0;
-    @bottom-left {
-      content: "{{ ((quote_no if quote_no is defined else '') or doc.name or '') | replace('"', '') }}";
-      font-family: Figtree, Arial, Helvetica, sans-serif;
-      font-size: 8pt;
-      font-weight: 500;
-      letter-spacing: 0.03em;
-      color: #64748B;
-      margin-left: 24mm;
-      vertical-align: middle;
-    }
+    margin: 0 0 18mm 0;
     @bottom-center {
       content: "Certification Made Simple";
       font-family: Figtree, Arial, Helvetica, sans-serif;
-      font-size: 8.5pt;
+      font-size: 9pt;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: #334155;
       vertical-align: middle;
+      width: 210mm;
+      margin-left: -78mm;
+      margin-right: -78mm;
+      border-bottom: 2.5px solid #065175;
     }
     @bottom-right {
       content: "Page " counter(page) " of " counter(pages);
       font-family: Figtree, Arial, Helvetica, sans-serif;
-      font-size: 8.5pt;
+      font-size: 9pt;
       font-weight: 700;
       color: #065175;
-      margin-right: 12mm;
       vertical-align: middle;
+      margin-right: 12mm;
     }
   }
+  table.ic-mast-table { width: 100%; border-collapse: collapse; }
+  table.ic-mast-table td.ic-mast-logo,
+  table.ic-mast-table td.ic-mast-details { vertical-align: middle !important; }
+  .ic-mast-line {
+    margin: 0;
+    padding: 0;
+    font-size: 8pt;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-align: right;
+    white-space: nowrap;
+    color: #111111;
+  }
+  .ic-mast-line.ic-mast-id { font-weight: 500; margin-top: 1px; }
   html, body, .print-format, table.ic-page-frame, table.ic-page-frame *,
   .ic-page-rule, .ic-page-rule *, .ic-footer-qr, .ic-footer-qr * {
     -webkit-print-color-adjust: exact !important;
@@ -426,7 +436,7 @@ QUOTE_PAGE_CHROME_CSS = """
   /* Compact repeating clearance above the fixed bottom rule & QR so content
      never overlaps the footer while avoiding a giant blank gap at page bottom. */
   table.ic-page-frame > tfoot > tr > td.ic-foot-space {
-    height: 10.5mm !important;
+    height: 3mm !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
@@ -570,12 +580,6 @@ QUOTE_PAGE_CHROME_CSS = """
     text-align: center;
   }
   .ic-doc-foot { margin-top: 8px; break-inside: avoid; page-break-inside: avoid; }
-  .ic-page-rule {
-    display: none;
-  }
-  .ic-footer-qr {
-    display: none;
-  }
   @media print {
     .print-format-gutter, .print-format {
       padding: 0 !important;
@@ -585,28 +589,6 @@ QUOTE_PAGE_CHROME_CSS = """
       box-shadow: none !important;
       background: #fff !important;
     }
-    .ic-page-rule {
-      display: flex !important;
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 2.5px;
-      z-index: 3;
-      margin: 0;
-      padding: 0;
-    }
-    .ic-footer-qr {
-      display: block !important;
-      position: fixed;
-      left: 11mm;
-      right: auto;
-      bottom: 3.6mm;
-      z-index: 4;
-      width: 28px;
-      text-align: center;
-      background: #fff;
-    }
   }
   @media screen {
     table.ic-page-frame > tfoot > tr > td.ic-foot-space {
@@ -614,10 +596,10 @@ QUOTE_PAGE_CHROME_CSS = """
     }
   }
   .ic-footer-qr img {
-    width: 28px !important;
-    height: 28px !important;
-    max-width: 28px !important;
-    max-height: 28px !important;
+    width: 12mm !important;
+    height: 12mm !important;
+    max-width: 12mm !important;
+    max-height: 12mm !important;
     display: block;
     margin: 0 auto;
     opacity: 1;
@@ -674,15 +656,16 @@ QUOTE_PAGE_CHROME_CSS = """
 """
 
 QUOTE_RUNNING_HEADER_HTML = """
-<div class="ic-page-rule" aria-hidden="true"><span class="navy"></span><span class="orange"></span></div>
-<div class="ic-footer-qr">
-  {% if doc.ic_qr_code %}
-    <img src="{{ quote_image_data_uri(doc.ic_qr_code) }}" alt="QR"/>
-  {% else %}
-    <img src="{{ get_qr_code_data_uri(frappe.utils.get_url() + '/ic-verify/Quotation/' + (doc.name or 'DRAFT'), 3, 1, '#6A727C') }}" alt="QR"/>
-  {% endif %}
-  <div class="cap">Verify</div>
-</div>
+{%- set _qr = quote_image_data_uri(doc.ic_qr_code) if doc.ic_qr_code else get_qr_code_data_uri(frappe.utils.get_url() + '/ic-verify/Quotation/' + (doc.name or 'DRAFT'), 4, 0, '#111111') -%}
+<style>
+  @page {
+    @bottom-left {
+      content: url("{{ _qr }}");
+      vertical-align: middle;
+      margin-left: 12mm;
+    }
+  }
+</style>
 <table class="ic-page-frame">
 <thead><tr><td class="ic-print-header">
 """ + LETTERHEAD_BLOCK_HTML + """
@@ -1280,13 +1263,20 @@ QUOTE_PREMIUM_CSS = """
     page-break-before: avoid !important;
     break-before: avoid !important;
   }
-  .ic-print-header .ic-mast-legal,
-  .ic-print-header .ic-mast-legal b,
-  .ic-print-header .ic-mast-details .ic-mast-plain:not(.ic-mast-addr) {
+  .ic-print-header .ic-mast-details div.ic-mast-legal,
+  .ic-print-header .ic-mast-details div.ic-mast-legal b,
+  .ic-print-header .ic-mast-details div.ic-mast-line {
     white-space: nowrap !important;
+    text-align: right !important;
+    line-height: 1.35 !important;
   }
-  .ic-print-header .ic-mast-details {
-    max-width: 116mm !important;
+  .ic-print-header .ic-mast-details div.ic-mast-line {
+    font-size: 8pt !important;
+    font-weight: 400 !important;
+  }
+  .ic-print-header table.ic-mast-table td.ic-mast-details {
+    max-width: none !important;
+    text-align: right !important;
   }
 """
 
