@@ -385,14 +385,6 @@ def _ensure_home_html_block():
     </div>
   </section>
 
-  <section class="ic-today" id="ic-today" aria-live="polite">
-    <div class="ic-today-head">
-      <div class="ic-today-title">Needs attention</div>
-      <div class="ic-today-sub">Live counts across the company. Click one to open the list.</div>
-    </div>
-    <div class="ic-today-list" id="ic-today-list"><span class="ic-today-wait">Checking your records…</span></div>
-  </section>
-
   <div class="ic-workdesk-grid">
     <section class="ic-workdesk-panel ic-wd-tasks">
       <div class="ic-workdesk-head">
@@ -1831,7 +1823,7 @@ def _ensure_crm_lead_tracker_block():
     <div class="ic-crm-tracker-title">Where leads come from</div>
     <button type="button" id="ic-crm-excel" class="btn btn-sm btn-default">Download Excel</button>
   </div>
-  <div class="ic-summary-grid" id="ic-crm-kpi"></div>
+  <div class="ic-kpi-grid" id="ic-crm-kpi"></div>
   <div class="ic-crm-charts">
     <div class="ic-crm-chart-card"><div class="ic-crm-chart-label">Lead source · last 30 days</div><div id="ic-crm-source-30"></div></div>
     <div class="ic-crm-chart-card"><div class="ic-crm-chart-label">Product or service · last 30 days</div><div id="ic-crm-ptype-30"></div></div>
@@ -1892,18 +1884,13 @@ def _ensure_crm_lead_tracker_block():
         ];
         kpi.innerHTML = rows.map(([label, value, key, color, change]) => {
           const pill = change ? `<span class="ic-kpi-trend ${change[1]}">${frappe.utils.escape_html(change[0])}</span>` : "";
-          return `<div class="ic-summary-card is-clickable c-${color}" data-kpi="${frappe.utils.escape_html(key)}" title="Click to open leads"><div class="label">${label}</div><div class="value"><span>${value ?? 0}</span>${pill}</div></div>`;
+          return `<button type="button" class="ic-kpi-card c-${color}" data-kpi="${frappe.utils.escape_html(key)}" title="Open these leads"><span class="ic-kpi-top"><span class="ic-kpi-label">${frappe.utils.escape_html(label)}</span></span><span class="ic-kpi-main"><span class="ic-kpi-value">${value ?? 0}</span>${pill}</span></button>`;
         }).join("");
-        if (window.instacertify && instacertify.bind_summary_card_clicks) {
-          instacertify.bind_summary_card_clicks(kpi);
-        } else {
-          kpi.querySelectorAll(".ic-summary-card[data-kpi]").forEach((el) => {
-            el.style.cursor = "pointer";
-            el.onclick = () => {
-              if (window.instacertify && instacertify.open_kpi) instacertify.open_kpi(el.getAttribute("data-kpi"));
-            };
-          });
-        }
+        kpi.querySelectorAll(".ic-kpi-card[data-kpi]").forEach((el) => {
+          el.onclick = () => {
+            if (window.instacertify && instacertify.open_kpi) instacertify.open_kpi(el.getAttribute("data-kpi"));
+          };
+        });
       }
       const ranges = d.ranges || {};
       const since = (label) => (ranges[label] ? [["Lead", "creation", ">=", ranges[label][0]]] : []);

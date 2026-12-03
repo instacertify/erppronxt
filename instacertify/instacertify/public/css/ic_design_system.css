@@ -5027,3 +5027,17 @@ body .layout-main-section > .page-form,
 body .desk-sidebar .standard-sidebar-item {
   animation: none !important;
 }
+
+/* Home keeps the newer Business overview cards only. The older number cards,
+   shortcut tiles and the "Needs attention" strip repeat the same figures. */
+body body[data-route="Workspaces/Instacertify Home"] .widget.number-widget-box,
+body body[data-route="Workspaces/Instacertify Home"] .widget.shortcut-widget-box,
+body body[data-route="Workspaces/instacertify-home"] .widget.number-widget-box,
+body body[data-route="Workspaces/instacertify-home"] .widget.shortcut-widget-box,
+body body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.number-widget-box),
+body body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.shortcut-widget-box),
+body body[data-route="Workspaces/instacertify-home"] .ce-block:has(.number-widget-box),
+body body[data-route="Workspaces/instacertify-home"] .ce-block:has(.shortcut-widget-box),
+#ic-home-root .ic-today {
+  display: none !important;
+}
