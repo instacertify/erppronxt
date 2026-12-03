@@ -104,6 +104,12 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		portal_html = (REPO_ROOT / "instacertify" / "www" / "ic_quotation.html").read_text(encoding="utf-8")
 		self.assertIn("@media print", portal_html)
 		self.assertIn(".ic-portal-actions, #remarks-box, #msg, .ic-copy-chip { display:none !important; }", portal_html)
+		self.assertNotIn("+91 9999118039", portal_html)
+		self.assertNotIn("www.instacertify.com", portal_html)
+		self.assertNotIn("portal-status-slot", portal_html)
+		self.assertNotIn("Currency &amp; Rev", portal_html)
+		self.assertIn("contact@instacertify.com", portal_html)
+		self.assertIn("text-align:left", portal_html)
 
 	def test_testing_format_guards_empty_test_items(self):
 		self.assertIn("{% if doc.ic_test_items %}", pf.TESTING_QUOTATION_HTML)
@@ -143,6 +149,8 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		# Frappe CRM-style zero-jitter desk layer (no slide-up/hover bounce jitter)
 		self.assertIn("scrollbar-gutter: stable", css)
 		self.assertIn("transform: none !important", css)
+		self.assertNotIn("Type & Stage", js)
+		self.assertNotIn("ic-quote-wf-pill", js)
 
 
 if __name__ == "__main__":
