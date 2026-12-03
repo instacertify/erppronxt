@@ -232,7 +232,7 @@ cd ~/frappe-bench
 SITE=erp.yourdomain.com bash apps/instacertify/scripts/hostinger_update.sh
 ```
 
-What it does: backup → `git pull origin main` → migrate → build → clear-cache → `ensure_workspaces` → smoke check → supervisor restart.
+What it does: backup → `git pull origin main` → migrate → build → clear-cache & website-cache → `ensure_workspaces` → seed standard certification document packs → ensure Kanban boards → smoke check → supervisor restart.
 
 Manual equivalent:
 
@@ -251,7 +251,10 @@ git -C ~/src/erppronxt pull origin main
 bench --site erp.yourdomain.com migrate
 bench build --app instacertify
 bench --site erp.yourdomain.com clear-cache
+bench --site erp.yourdomain.com clear-website-cache
 bench --site erp.yourdomain.com execute instacertify.setup.workspace_setup.ensure_workspaces
+bench --site erp.yourdomain.com execute instacertify.setup.document_collection.ensure_document_collection_templates
+bench --site erp.yourdomain.com execute instacertify.crm.kanban.ensure_kanban_boards
 bench --site erp.yourdomain.com execute instacertify.setup.deploy_smoke.run
 
 sudo supervisorctl restart all
@@ -261,13 +264,13 @@ Replace `erp.yourdomain.com` with your real site name (`ls sites` if unsure).
 
 ### Quick UI checks after deploy
 
-1. Hard-refresh desk (**Ctrl+Shift+R**).  
-2. **Instacertify Home** — greeting + explore tiles load.  
-3. **Testing & Samples** — Manage TR: QR, TRF Link / PDF, Edit Price.  
-4. **Laboratories** — scope + buying/selling prices.  
-5. **Customer → Related Data** — testing / samples sections.  
-6. **Quote Format Library** — Use opens a Quotation.  
-7. **Team Calendar** — Event list opens.
+1. Hard-refresh desk (**Ctrl+Shift+R**).
+2. **Instacertify Home** — greeting, KPI cards, and quick-launch tiles load cleanly (Light & Dark Mode).
+3. **Document Collection Library** (`/app/document-collection-library`) — 11 pre-formatted certification packs (BIS CRS, BIS ISI/FMCS, TEC, WPC, EPR, LMPC, BEE, Testing, International, Renewal, General), category pills, Preview modal, and **Use for Customer**.
+4. **Lead → Quote → Delivery Flow** — Lead top bar & CRM Kanban drawer (**Share Quote**, **Start Project**, **Collect Docs**, **Align Team**); Quotation command bar (**Customer Accepted → Kick Off Delivery**, **Ask Docs**, **Align Team**); Project top delivery bar.
+5. **Customer → Related Data & Data Drive** — Customer 360 KPI strip, category tabs, Document Collection Sheets share links, and Data Drive instant search.
+6. **Testing & Samples** — Manage TR quick search, QR, TRF Link / WhatsApp / PDF, inline Buy/Sell price editing.
+7. **Customer Portals** — `/ic-quotation/<token>`, `/ic-documents/<token>`, `/ic-trf/<token>`, `/ic-dispatch/<token>`, `/ic-report/<token>`.
 
 ---
 
@@ -336,29 +339,32 @@ Download a copy off the VPS before `git pull` / migrate.
 
 ---
 
-## Build identity (this release)
+## Build identity (this release — v1.2.0)
 
-Deploy **`main`** at or after commit **`ea907ee`** (Sample QR Print / Download fix and prior TRF / Testing & Samples work).
+Merge and deploy **`main`** (includes v1.2.0: Document Collection Library, Guided Lead → Quote → Delivery flow, Customer 360 Workspace, CRM/Project Kanban, Testing & Samples Hub polish, and Modern Customer Portals).
 
-Included on `main` for production:
+Included in v1.2.0:
 
-- Manage TR: QR, Print, TRF Link / PDF, Edit TRF / Price  
-- TRF fill-once + reopen; guest PDF  
-- Generate page: editable buy/sell + currency  
-- Sample QR 50×25 mm sticker print + PNG download  
-- Customer Data Drive / Related Data  
-- Quote Format Library, Document Collection, Lead capture  
+- **Pre-Formatted Document Collection Library**: 11 standard certification packs (BIS CRS, BIS ISI/FMCS, TEC MTCTE, WPC ETA, EPR, LMPC, BEE, Product Testing, International, Renewal, Standard) + Preview modal + 1-click Customer Share / WhatsApp link + IC Document Request Review Command Bar
+- **Guided Lead → Quote → Delivery Flow**: Lead Source bar & CRM Kanban drawer (**Share Quote from Library**, **Start Project**, **Collect Docs**, **Align Team**); Quotation **Customer Accepted → Kick Off Delivery** (Project + Team + Docs + optional Invoice in one step); Project Delivery bar
+- **Customer 360 Workspace & Data Drive**: Quick Action Bar, clickable 6-KPI strip, tabbed category sections, semantic status pills, instant file/folder search
+- **CRM & Project Kanban Boards** + Quotation print pagination & Dark Mode design-system sync
+- **Testing & Samples Hub**: Manage TR instant quick search, streamlined row actions, Sample QR 50×25 mm print/PNG, TRF WhatsApp/PDF sharing
+- **Modern Customer Portals**: Unified Instacertify Portal Shell across `/ic-quotation`, `/ic-documents`, `/ic-trf`, `/ic-dispatch`, and `/ic-report`
 
-Open draft PRs (favicon/orange brand, role profiles, etc.) are **not** on `main` until merged — deploy `main` only unless you intentionally merge those first.
+To test a PR branch before merging to `main`, pass `BRANCH=<branch-name>` to `hostinger_update.sh`.
 
 ---
 
 ## Deploy command cheat-sheet
 
 ```bash
-# Update production to latest main
+# Update production to latest main (recommended one-shot)
 SITE=erp.yourdomain.com bash ~/frappe-bench/apps/instacertify/scripts/hostinger_update.sh
 
-# Smoke only
+# Test a specific branch before merging to main
+SITE=erp.yourdomain.com BRANCH=cursor/doc-library-customer-testing-ui-307e bash ~/frappe-bench/apps/instacertify/scripts/hostinger_update.sh
+
+# Smoke check only
 bench --site erp.yourdomain.com execute instacertify.setup.deploy_smoke.run
 ```
