@@ -134,6 +134,18 @@
       .ic-portal-card h2 { font-size:1.18rem; }
       .ic-portal-actions .ic-btn, .ic-portal-actions a.ic-btn { flex:1 1 100%; text-align:center; }
     }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body.ic-portal-body { background:#fff !important; -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+      .ic-portal-wrap { width:100% !important; max-width:none !important; margin:0 !important; }
+      .ic-portal-shell { border:none !important; border-radius:0 !important; box-shadow:none !important; overflow:visible !important; }
+      .ic-portal-mast { padding:0 0 10px !important; }
+      .ic-portal-card { padding:12px 0 0 !important; }
+      .ic-portal-actions, #remarks-box, #msg, .ic-copy-chip { display:none !important; }
+      .ic-portal-section, .ic-portal-meta-grid, .ic-portal-total, .ic-portal-table tr { page-break-inside:avoid !important; break-inside:avoid !important; }
+      .ic-table-scroll { overflow:visible !important; }
+      .ic-portal-table { min-width:0 !important; }
+    }
   </style>
 </head>
 <body class="ic-portal-body">
