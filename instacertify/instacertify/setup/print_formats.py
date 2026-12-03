@@ -300,11 +300,19 @@ LETTERHEAD_BLOCK_HTML = """
       <div class="ic-mast-logo" style="flex:0 0 auto;min-width:0;">
         <img src="{{ logo }}" alt="Instacertify" style="max-height:46px;max-width:230px;display:block;"/>
       </div>
-      <div class="ic-mast-details" style="flex:1 1 auto;max-width:72%;text-align:right;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:7.9pt;line-height:1.32;letter-spacing:0;color:#111111;overflow:visible;white-space:normal;">
-        <div class="ic-mast-legal" style="color:#065175;font-size:10.5pt;font-weight:700;line-height:1.22;letter-spacing:0.01em;padding:0;margin-bottom:2px;"><b>{{ legal }}</b></div>
-        <div class="ic-mast-plain" style="font-weight:400;">{{ address }}</div>
-        {% if cin or gstin %}<div class="ic-mast-plain" style="font-weight:400;">{% if cin %}CIN: {{ cin }}{% endif %}{% if cin and gstin %} &nbsp;·&nbsp; {% endif %}{% if gstin %}GSTIN: {{ gstin }}{% endif %}</div>{% endif %}
-        <div class="ic-mast-plain" style="font-weight:400;">{{ phone }}{% if email %} &nbsp;·&nbsp; {{ email }}{% endif %}{% if website %} &nbsp;·&nbsp; {{ website }}{% endif %}</div>
+      <div class="ic-mast-details" style="flex:0 1 116mm;max-width:116mm;margin-left:auto;text-align:right;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:8pt;line-height:1.35;letter-spacing:0;color:#111111;">
+        <div class="ic-mast-legal" style="color:#065175;font-size:11pt;font-weight:700;line-height:1.2;padding:0;margin:0 0 3px;white-space:nowrap;"><b>{{ legal }}</b></div>
+        {%- set _addr_raw = (address or '')|replace('<br>', ', ')|replace('<br/>', ', ')|striptags -%}
+        {%- set _addr_bits = _addr_raw.split(', ') -%}
+        <div class="ic-mast-plain ic-mast-addr" style="font-weight:400;">
+          {%- if _addr_bits|length > 2 -%}
+            {{ _addr_bits[:-2]|join(', ') }}<br>{{ _addr_bits[-2]|trim }}, {{ _addr_bits[-1]|trim }}
+          {%- else -%}
+            {{ address }}
+          {%- endif -%}
+        </div>
+        {% if cin or gstin %}<div class="ic-mast-plain" style="font-weight:500;white-space:nowrap;margin-top:2px;">{% if cin %}CIN {{ cin }}{% endif %}{% if cin and gstin %} · {% endif %}{% if gstin %}GSTIN {{ gstin }}{% endif %}</div>{% endif %}
+        <div class="ic-mast-plain" style="font-weight:400;white-space:nowrap;">{{ phone }}{% if email %} · {{ email }}{% endif %}{% if website %} · {{ website }}{% endif %}</div>
       </div>
     </div>
   </div>
@@ -321,6 +329,16 @@ QUOTE_PAGE_CHROME_CSS = """
   @page {
     size: A4 portrait;
     margin: 0 0 14mm 0;
+    @bottom-left {
+      content: "{{ ((quote_no if quote_no is defined else '') or doc.name or '') | replace('"', '') }}";
+      font-family: Figtree, Arial, Helvetica, sans-serif;
+      font-size: 8pt;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: #64748B;
+      margin-left: 24mm;
+      vertical-align: middle;
+    }
     @bottom-center {
       content: "Certification Made Simple";
       font-family: Figtree, Arial, Helvetica, sans-serif;
@@ -581,11 +599,11 @@ QUOTE_PAGE_CHROME_CSS = """
     .ic-footer-qr {
       display: block !important;
       position: fixed;
-      left: auto;
-      right: 12mm;
-      bottom: 1.8mm;
+      left: 11mm;
+      right: auto;
+      bottom: 3.6mm;
       z-index: 4;
-      width: 30px;
+      width: 28px;
       text-align: center;
       background: #fff;
     }
@@ -953,6 +971,302 @@ QUOTE_EVEN_TYPE_CSS = """
   }
 """
 
+# Final presentation layer for the three quotation formats. Loaded last and scoped
+# to the quotation page frame, so no other print format is affected.
+QUOTE_PREMIUM_CSS = """
+  table.ic-page-frame {
+    --ic-line: #CBD3DA;
+    --ic-line-soft: #E2E7EB;
+    --ic-half: #F2F5F7;
+    --ic-label: #5B6672;
+  }
+  /* Bold or styled words inside a cell take the cell's own size, so a bold total
+     sits on the same line as the price beside it. */
+  table.ic-page-frame td b, table.ic-page-frame td strong, table.ic-page-frame td em,
+  table.ic-page-frame td i, table.ic-page-frame td u, table.ic-page-frame td span,
+  table.ic-page-frame td a, table.ic-page-frame th b, table.ic-page-frame th span,
+  table.ic-page-frame li b, table.ic-page-frame li strong, table.ic-page-frame li span,
+  table.ic-page-frame p b, table.ic-page-frame p strong, table.ic-page-frame p span {
+    font-size: inherit !important;
+    line-height: inherit !important;
+  }
+
+  /* Title band: document title on the left, reference details on the right */
+  table.ic-page-frame .ic-qhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10mm;
+    margin: 0 0 8px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--ic-line);
+  }
+  table.ic-page-frame .ic-qhead-title { flex: 1 1 auto; min-width: 0; padding-top: 1px; }
+  table.ic-page-frame .ic-qhead .ic-doc-title,
+  table.ic-page-frame .ic-qhead .tq-title,
+  table.ic-page-frame .ic-qhead .cq-title {
+    font-size: 19pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.09em !important;
+    line-height: 1.05 !important;
+    margin: 0 !important;
+    color: var(--ic-navy) !important;
+  }
+  table.ic-page-frame .ic-qhead-rule {
+    width: 36px;
+    height: 2.5px;
+    margin: 6px 0 0;
+    background: var(--ic-orange);
+  }
+  table.ic-page-frame .ic-qhead .cq-service {
+    margin: 7px 0 0 !important;
+    font-size: 10.2pt !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0 !important;
+  }
+  table.ic-page-frame table.ic-qmeta {
+    flex: 0 0 auto;
+    width: auto !important;
+    border-collapse: collapse;
+    table-layout: auto;
+    margin: 0;
+  }
+  table.ic-page-frame table.ic-qmeta td {
+    border: 0 !important;
+    padding: 1.6px 0 !important;
+    background: transparent !important;
+    line-height: 1.3 !important;
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+  table.ic-page-frame table.ic-qmeta td.k {
+    padding-right: 14px !important;
+    font-size: 7.3pt !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.07em !important;
+    text-transform: uppercase;
+    color: var(--ic-label) !important;
+  }
+  table.ic-page-frame table.ic-qmeta td.v {
+    font-size: 9pt !important;
+    font-weight: 600 !important;
+    text-align: right;
+    color: #111111 !important;
+    font-variant-numeric: tabular-nums;
+  }
+  table.ic-page-frame .ic-qparty {
+    margin: 0 0 9px;
+    padding: 6.5px 11px 7px;
+    background: var(--ic-half);
+    border-left: 3px solid var(--ic-navy);
+  }
+  table.ic-page-frame .ic-qparty-k {
+    font-size: 7.3pt !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.07em !important;
+    text-transform: uppercase;
+    line-height: 1.3 !important;
+    color: var(--ic-label) !important;
+  }
+  table.ic-page-frame .ic-qparty-v {
+    margin-top: 1px;
+    font-size: 10.6pt !important;
+    font-weight: 700 !important;
+    line-height: 1.28 !important;
+    color: #111111 !important;
+  }
+  table.ic-page-frame .ic-qparty-sub {
+    margin-top: 2px;
+    font-size: 8.6pt !important;
+    line-height: 1.35 !important;
+    color: #3A4550 !important;
+  }
+  table.ic-page-frame p.ic-qlead { margin: 0 0 4px !important; line-height: 1.42 !important; }
+  table.ic-page-frame p.ic-qlead:last-child { margin-bottom: 0 !important; }
+
+  /* Section headings: one accent, one tint, on every format */
+  table.ic-page-frame .cq-bar,
+  table.ic-page-frame .ic-box > h3,
+  table.ic-page-frame .tq-label {
+    background: var(--ic-half) !important;
+    color: var(--ic-navy) !important;
+    letter-spacing: 0.07em !important;
+    border-left: 3px solid var(--ic-navy) !important;
+  }
+  table.ic-page-frame .cq-bar,
+  table.ic-page-frame .ic-box > h3 {
+    padding: 5px 9px !important;
+  }
+  table.ic-page-frame .cq-h, table.ic-page-frame .tq-h {
+    color: var(--ic-label) !important;
+    font-size: 7.6pt !important;
+    letter-spacing: 0.07em !important;
+    margin: 1px 0 4px !important;
+  }
+
+  /* Lists: numbers and bullets hang cleanly, no rule down the side of each step */
+  table.ic-page-frame .cq-body ol, table.ic-page-frame .tq-value ol, table.ic-page-frame .ic-box-body ol,
+  table.ic-page-frame .cq-body ul, table.ic-page-frame .tq-value ul, table.ic-page-frame .ic-box-body ul {
+    margin: 3px 0 3px 17px !important;
+    padding: 0 !important;
+  }
+  table.ic-page-frame .cq-body ol > li, table.ic-page-frame .tq-value ol > li,
+  table.ic-page-frame .ic-box-body ol > li, table.ic-page-frame .ic-process-steps ol > li {
+    border-left: 0 !important;
+    background: transparent !important;
+    padding: 0 0 0 3px !important;
+    margin-bottom: 3px !important;
+    list-style-position: outside !important;
+  }
+  table.ic-page-frame .cq-body ul > li, table.ic-page-frame .tq-value ul > li,
+  table.ic-page-frame .ic-box-body ul > li {
+    padding-left: 2px !important;
+  }
+  table.ic-page-frame .cq-body li, table.ic-page-frame .tq-value li, table.ic-page-frame .ic-box-body li {
+    margin-bottom: 3px !important;
+    line-height: 1.4 !important;
+  }
+  table.ic-page-frame .cq-body li:last-child, table.ic-page-frame .tq-value li:last-child,
+  table.ic-page-frame .ic-box-body li:last-child { margin-bottom: 0 !important; }
+  table.ic-page-frame li::marker { color: var(--ic-navy); font-weight: 600; }
+
+  /* Charge tables: brand header row, quiet grid, figures in a straight column */
+  table.ic-page-frame table.ic-table th,
+  table.ic-page-frame table.tq-comm th,
+  table.ic-page-frame table.cq-comm th {
+    background: var(--ic-navy) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--ic-navy) !important;
+    font-size: 7.4pt !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.06em !important;
+    padding: 5.5px 6px !important;
+    text-align: left;
+  }
+  table.ic-page-frame table.ic-table th.num,
+  table.ic-page-frame table.tq-comm th.num,
+  table.ic-page-frame table.cq-comm th.num { text-align: center !important; color: #FFFFFF !important; }
+  table.ic-page-frame table.ic-table th.amt,
+  table.ic-page-frame table.tq-comm th.amt,
+  table.ic-page-frame table.cq-comm th.amt { text-align: right !important; color: #FFFFFF !important; }
+  table.ic-page-frame table.ic-table tbody tr:nth-child(even):not(.ic-subtotal-row) td,
+  table.ic-page-frame table.tq-comm tbody tr:nth-child(even):not(.ic-subtotal-row) td,
+  table.ic-page-frame table.cq-comm tbody tr:nth-child(even):not(.ic-subtotal-row) td {
+    background: #F7F9FB !important;
+  }
+  table.ic-page-frame table.ic-table th:not(:last-child),
+  table.ic-page-frame table.tq-comm th:not(:last-child),
+  table.ic-page-frame table.cq-comm th:not(:last-child) {
+    border-right-color: rgba(255, 255, 255, 0.28) !important;
+  }
+  table.ic-page-frame table.ic-table td,
+  table.ic-page-frame table.tq-comm td,
+  table.ic-page-frame table.cq-comm td {
+    border: 1px solid var(--ic-line-soft) !important;
+    border-bottom-color: var(--ic-line) !important;
+    padding: 5px 6px !important;
+    font-size: 8.5pt !important;
+    line-height: 1.36 !important;
+  }
+  table.ic-page-frame table.ic-table tr > td:first-child,
+  table.ic-page-frame table.tq-comm tr > td:first-child,
+  table.ic-page-frame table.cq-comm tr > td:first-child { border-left-color: var(--ic-line) !important; }
+  table.ic-page-frame table.ic-table tr > td:last-child,
+  table.ic-page-frame table.tq-comm tr > td:last-child,
+  table.ic-page-frame table.cq-comm tr > td:last-child { border-right-color: var(--ic-line) !important; }
+  table.ic-page-frame table.ic-table td.amt,
+  table.ic-page-frame table.tq-comm td.amt,
+  table.ic-page-frame table.cq-comm td.amt {
+    font-size: 8.5pt !important;
+    font-weight: 500 !important;
+    font-variant-numeric: tabular-nums lining-nums !important;
+  }
+  table.ic-page-frame table.ic-table td.amt b,
+  table.ic-page-frame table.tq-comm td.amt b,
+  table.ic-page-frame table.cq-comm td.amt b { font-weight: 700 !important; }
+  table.ic-page-frame table.ic-table tr.ic-subtotal-row td,
+  table.ic-page-frame table.tq-comm tr.ic-subtotal-row td,
+  table.ic-page-frame table.cq-comm tr.ic-subtotal-row td {
+    background: var(--ic-half) !important;
+    border-color: var(--ic-line) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+  }
+  /* Grand total: the one figure a reader looks for */
+  table.ic-page-frame table.ic-final-tbl { margin-top: 6px !important; }
+  table.ic-page-frame table.ic-final-tbl td {
+    background: var(--ic-navy) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--ic-navy) !important;
+    padding: 7px 9px !important;
+    font-size: 9.2pt !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.04em !important;
+    line-height: 1.25 !important;
+    vertical-align: middle !important;
+  }
+  table.ic-page-frame table.ic-final-tbl td.amt {
+    font-size: 10.8pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0 !important;
+  }
+  table.ic-page-frame table.ic-final-tbl tr + tr td { border-top-color: rgba(255, 255, 255, 0.35) !important; }
+
+  /* Bank details */
+  table.ic-page-frame table.ic-bank-tbl td {
+    border: 1px solid var(--ic-line-soft) !important;
+    border-bottom-color: var(--ic-line) !important;
+    padding: 4.5px 8px !important;
+  }
+  table.ic-page-frame table.ic-bank-tbl tr:first-child td { border-top-color: var(--ic-line) !important; }
+  table.ic-page-frame table.ic-bank-tbl td.k {
+    background: var(--ic-half) !important;
+    border-left-color: var(--ic-line) !important;
+    font-weight: 600 !important;
+  }
+  table.ic-page-frame table.ic-bank-tbl td:last-child { border-right-color: var(--ic-line) !important; }
+
+  /* Closing and signature */
+  table.ic-page-frame .cq-close, table.ic-page-frame .tq-close, table.ic-page-frame .ic-sign {
+    margin-top: 5px !important;
+    padding-top: 8px;
+    border-top: 1px solid var(--ic-line);
+  }
+  table.ic-page-frame .cq-sign, table.ic-page-frame .tq-sign, table.ic-page-frame .ic-sign-for {
+    margin-top: 3px !important;
+    font-size: 9.4pt !important;
+    font-weight: 700 !important;
+    color: var(--ic-navy) !important;
+  }
+
+  /* A long charge table runs on to the next page row by row. The totals never
+     start a page alone, and the box drawn round the table is dropped so no edge
+     is left hanging open at the foot of the page. */
+  table.ic-page-frame tr.ic-subtotal-row,
+  table.ic-page-frame table.ic-final-tbl {
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+  }
+  table.ic-page-frame > tbody > tr.ic-sec-allow-split table.tq-grid > tbody > tr > td.tq-value[colspan] {
+    border: 0 !important;
+    padding: 5px 0 0 !important;
+  }
+  /* The signature stays with the section before it instead of taking a page alone */
+  table.ic-page-frame > tbody > tr.ic-sec-row.ic-sec-close {
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+  }
+  .ic-print-header .ic-mast-legal,
+  .ic-print-header .ic-mast-legal b,
+  .ic-print-header .ic-mast-details .ic-mast-plain:not(.ic-mast-addr) {
+    white-space: nowrap !important;
+  }
+  .ic-print-header .ic-mast-details {
+    max-width: 116mm !important;
+  }
+"""
+
 QUOTATION_HTML = """
 """ + LETTERHEAD_CONTEXT_JINJA + """
 {%- set stamp = quote_image_data_uri(s.stamp_image or '/assets/instacertify/images/instacertify_stamp.png') -%}
@@ -981,34 +1295,34 @@ QUOTATION_HTML = """
     border:none; line-height:1.2;
   }
   .ic-grand-total { font-family:'Figtree', Arial, Helvetica, sans-serif; font-weight:700; font-size:11pt; color:var(--ic-ink); }
-""" + QUOTE_EVEN_TYPE_CSS + """
+""" + QUOTE_EVEN_TYPE_CSS + QUOTE_PREMIUM_CSS + """
 </style>
 """ + QUOTE_RUNNING_HEADER_HTML + QUOTE_RUNNING_FOOTER_HTML + """
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
-<div class="ic-doc-title">Quotation</div>
-  <p style="margin:0 0 4px;">Dear {{ doc.customer_name or doc.party_name or 'Sir or Madam' }},</p>
-  <p style="margin:0 0 6px;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The particulars are set out below.</p>
-  <div class="ic-meta">
-    <div>
-      <div><b>Quotation:</b> {{ doc.name }}</div>
-      <div><b>Revision:</b> {{ doc.ic_revision_number or 0 }}</div>
-      <div><b>Date:</b> {{ frappe.utils.formatdate(doc.transaction_date) }}</div>
-      <div><b>Type:</b> {{ doc.ic_quotation_type or '' }}</div>
+{%- set _party = doc.customer_name or doc.party_name or '' -%}
+  <div class="ic-qhead">
+    <div class="ic-qhead-title">
+      <div class="ic-doc-title">Quotation</div>
+      <div class="ic-qhead-rule"></div>
     </div>
-    <div style="text-align:right;">
-      <div><b>Currency:</b> {{ doc.currency or 'INR' }}</div>
-      <div><span class="badge-rev">{{ doc.ic_workflow_status or doc.status }}</span></div>
-    </div>
+    <table class="ic-qmeta">
+      <tr><td class="k">Quotation No.</td><td class="v">{{ doc.name }}</td></tr>
+      <tr><td class="k">Revision</td><td class="v">{{ doc.ic_revision_number or 0 }}</td></tr>
+      <tr><td class="k">Date</td><td class="v">{{ frappe.utils.formatdate(doc.transaction_date) }}</td></tr>
+      {% if doc.ic_quotation_type %}<tr><td class="k">Type</td><td class="v">{{ doc.ic_quotation_type }}</td></tr>{% endif %}
+      <tr><td class="k">Currency</td><td class="v">{{ doc.currency or 'INR' }}</td></tr>
+      {% if doc.ic_workflow_status or doc.status %}<tr><td class="k">Status</td><td class="v">{{ doc.ic_workflow_status or doc.status }}</td></tr>{% endif %}
+    </table>
   </div>
-</td></tr>
-<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
-<div class="ic-box">
-    <h3>Customer Details</h3>
-    <div class="ic-box-body">
-      <div><b>{{ doc.customer_name or doc.party_name }}</b> &nbsp;·&nbsp; <b>Primary currency:</b> {{ doc.currency or 'INR' }}</div>
-      {% if doc.address_display %}<div style="margin-top:3px;">{{ doc.address_display }}</div>{% endif %}
-    </div>
+  {% if _party %}
+  <div class="ic-qparty">
+    <div class="ic-qparty-k">Prepared for</div>
+    <div class="ic-qparty-v">{{ _party }}</div>
+    {% if doc.address_display %}<div class="ic-qparty-sub">{{ doc.address_display }}</div>{% endif %}
   </div>
+  {% endif %}
+  <p class="ic-qlead">Dear {{ _party or 'Sir or Madam' }},</p>
+  <p class="ic-qlead">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The particulars are set out below.</p>
 </td></tr>
 {% for _sk in quote_section_order(doc) %}
 {% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_service_name or doc.ic_scope_of_work or doc.ic_about_service or doc.ic_about_testing) %}
@@ -1051,7 +1365,7 @@ QUOTATION_HTML = """
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
 {% if doc.ic_test_items %}
-<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main ic-quote">
+<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 5 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</h3>
     <div class="ic-box-body">
@@ -1118,7 +1432,7 @@ QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if doc.ic_cost_items %}
-<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main ic-quote">
+<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 5 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main ic-quote">
 <div class="ic-box">
     <h3>{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_test_items %} — Other Charges{% endif %}</h3>
     <div class="ic-box-body">
@@ -1262,12 +1576,12 @@ QUOTATION_HTML = """
   </div>
 </td></tr>
 {% endif %}
-<tr class="ic-sec-row"><td class="ic-print-main ic-quote">
+<tr class="ic-sec-row ic-sec-close"><td class="ic-print-main ic-quote">
 <div class="ic-sign">
     <p style="margin:0 0 6px;">We shall be pleased to proceed upon your written acceptance of this quotation. Should you require any clarification, we remain at your disposal.</p>
     <p style="margin:0 0 8px;">Yours faithfully,</p>
     {% if stamp %}<div style="margin:10px 0 6px;"><img src="{{ stamp }}" alt="Company Stamp" style="max-height:105px;max-width:135px;"/></div>{% endif %}
-    <div style="margin-top:6px;"><b>For Instacertify Labs Private Limited</b></div>
+    <div class="ic-sign-for">For Instacertify Labs Private Limited</div>
     <div style="margin-top:10px;padding-top:6px;border-top:1px solid #d9e6ee;color:#6A727C;font-size:8.5pt;">Quotation {{ doc.name }} · Rev {{ doc.ic_revision_number or 0 }}</div>
   </div>
 </td></tr>
@@ -1571,24 +1885,32 @@ TESTING_QUOTATION_HTML = """
   .tq-stamp { margin-top:18px; margin-bottom:6px; }
   .tq-stamp img { max-height:110px; max-width:140px; }
   .tq-sign { margin-top:8px; font-family:'Figtree', Arial, Helvetica, sans-serif; font-weight:700; color:#111111; }
-""" + QUOTE_EVEN_TYPE_CSS + """
+""" + QUOTE_EVEN_TYPE_CSS + QUOTE_PREMIUM_CSS + """
 </style>
 """ + QUOTE_RUNNING_HEADER_HTML + QUOTE_RUNNING_FOOTER_HTML + """
 <tr class="ic-sec-row"><td class="ic-print-main tq">
 {%- set _party = doc.customer_name or doc.party_name or '' -%}
 {%- set _cur = doc.currency or 'INR' -%}
 {%- set _sym = '₹' if _cur == 'INR' else ('$' if _cur == 'USD' else ('€' if _cur == 'EUR' else ('£' if _cur == 'GBP' else _cur))) -%}
-  <div class="tq-title">Quotation</div>
-  <div class="tq-meta">
-    <div>No: {{ quote_no }}</div>
-    <div>Date: {{ frappe.utils.formatdate(doc.transaction_date, 'dd-MM-yyyy') }}</div>
+  <div class="ic-qhead">
+    <div class="ic-qhead-title">
+      <div class="tq-title">Quotation</div>
+      <div class="ic-qhead-rule"></div>
+    </div>
+    <table class="ic-qmeta">
+      <tr><td class="k">Quotation No.</td><td class="v">{{ quote_no }}</td></tr>
+      <tr><td class="k">Date</td><td class="v">{{ frappe.utils.formatdate(doc.transaction_date, 'dd-MM-yyyy') }}</td></tr>
+      <tr><td class="k">Currency</td><td class="v">{{ _cur }}</td></tr>
+    </table>
   </div>
-  <div class="ic-party-strip">
-    <div><b>Prepared for:</b> {{ _party }}</div>
-    <div><b>Currency:</b> {{ _sym }} {{ _cur }}</div>
+  {% if _party %}
+  <div class="ic-qparty">
+    <div class="ic-qparty-k">Prepared for</div>
+    <div class="ic-qparty-v">{{ _party }}</div>
   </div>
-  <p style="margin:0 0 4px;">Dear {{ _party or 'Sir or Madam' }},</p>
-  <p style="margin:0;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
+  {% endif %}
+  <p class="ic-qlead">Dear {{ _party or 'Sir or Madam' }},</p>
+  <p class="ic-qlead">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
 </td></tr>
 <tr class="ic-sec-row"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
@@ -1704,7 +2026,7 @@ TESTING_QUOTATION_HTML = """
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
 {% if doc.ic_test_items %}
-<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main tq">
+<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 5 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</td>
@@ -1714,8 +2036,8 @@ TESTING_QUOTATION_HTML = """
               {% if not doc.ic_cost_items %}<div class="tq-h">Testing Charges</div>{% endif %}
               <table class="tq-comm">
                 <colgroup>
-                  <col style="width:6%"><col style="width:16%"><col style="width:13%">
-                  <col style="width:16%"><col style="width:10%"><col style="width:6%">
+                  <col style="width:7%"><col style="width:16%"><col style="width:13%">
+                  <col style="width:16%"><col style="width:9%"><col style="width:6%">
                   <col style="width:16%"><col style="width:17%">
                 </colgroup>
                 <thead>
@@ -1784,7 +2106,7 @@ TESTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if doc.ic_cost_items %}
-<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main tq">
+<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 5 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
       <tr>
             <td class="tq-label" colspan="2">{{ doc.ic_label_commercials or 'Commercials' }} — Other Charges</td>
@@ -2017,7 +2339,7 @@ TESTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% endfor %}
-<tr class="ic-sec-row"><td class="ic-print-main tq">
+<tr class="ic-sec-row ic-sec-close"><td class="ic-print-main tq">
 <div class="tq-close">
     <p>We shall be pleased to proceed upon your written acceptance of this quotation. Should you require any clarification, we remain at your disposal.</p>
     <p>Yours faithfully,</p>
@@ -2063,25 +2385,33 @@ CONSULTING_QUOTATION_HTML = """
   .cq-close { margin-top:22px; page-break-inside:avoid; font-family:'Figtree', Arial, Helvetica, sans-serif; color:#111111; }
   .cq-stamp img { max-height:110px; max-width:140px; margin-top:16px; }
   .cq-sign { margin-top:8px; font-family:'Figtree', Arial, Helvetica, sans-serif; font-weight:700; color:#111111; }
-""" + QUOTE_EVEN_TYPE_CSS + """
+""" + QUOTE_EVEN_TYPE_CSS + QUOTE_PREMIUM_CSS + """
 </style>
 """ + QUOTE_RUNNING_HEADER_HTML + QUOTE_RUNNING_FOOTER_HTML + """
 <tr class="ic-sec-row"><td class="ic-print-main cq">
 {%- set _party = doc.customer_name or doc.party_name or '' -%}
 {%- set _cur = doc.currency or 'INR' -%}
 {%- set _sym = '₹' if _cur == 'INR' else ('$' if _cur == 'USD' else ('€' if _cur == 'EUR' else ('£' if _cur == 'GBP' else _cur))) -%}
-  <div class="cq-title">Quotation</div>
-  {% if doc.ic_service_name %}<div class="cq-service">{{ doc.ic_service_name }}</div>{% endif %}
-  <div class="cq-meta">
-    <div>No: {{ quote_no }}</div>
-    <div>Date: {{ frappe.utils.formatdate(doc.transaction_date, 'dd-MM-yyyy') }}</div>
+  <div class="ic-qhead">
+    <div class="ic-qhead-title">
+      <div class="cq-title">Quotation</div>
+      <div class="ic-qhead-rule"></div>
+      {% if doc.ic_service_name %}<div class="cq-service">{{ doc.ic_service_name }}</div>{% endif %}
+    </div>
+    <table class="ic-qmeta">
+      <tr><td class="k">Quotation No.</td><td class="v">{{ quote_no }}</td></tr>
+      <tr><td class="k">Date</td><td class="v">{{ frappe.utils.formatdate(doc.transaction_date, 'dd-MM-yyyy') }}</td></tr>
+      <tr><td class="k">Currency</td><td class="v">{{ _cur }}</td></tr>
+    </table>
   </div>
-  <div class="ic-party-strip">
-    <div><b>Prepared for:</b> {{ _party }}</div>
-    <div><b>Currency:</b> {{ _sym }} {{ _cur }}</div>
+  {% if _party %}
+  <div class="ic-qparty">
+    <div class="ic-qparty-k">Prepared for</div>
+    <div class="ic-qparty-v">{{ _party }}</div>
   </div>
-  <p style="margin:0 0 4px;">Dear {{ _party or 'Sir or Madam' }},</p>
-  <p style="margin:0;">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
+  {% endif %}
+  <p class="ic-qlead">Dear {{ _party or 'Sir or Madam' }},</p>
+  <p class="ic-qlead">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
 </td></tr>
 {% for _sk in quote_section_order(doc) %}
 {% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_about_service or doc.ic_scope_of_work) %}
@@ -2131,7 +2461,7 @@ CONSULTING_QUOTATION_HTML = """
 {% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and (doc.ic_test_items or doc.ic_cost_items or doc.ic_commercials_notes) %}
 {%- set _by = quote_totals_by_currency(doc) -%}
 {% if doc.ic_test_items %}
-<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main cq">
+<tr class="ic-sec-row{% if (doc.ic_test_items or [])|length > 5 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main cq">
 <div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_cost_items %} — Testing Charges{% endif %}</div>
       <div class="cq-body">
@@ -2208,7 +2538,7 @@ CONSULTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% if doc.ic_cost_items %}
-<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 8 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main cq">
+<tr class="ic-sec-row{% if (doc.ic_cost_items or [])|length > 5 %} ic-sec-allow-split{% endif %}"><td class="ic-print-main cq">
 <div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}{% if doc.ic_test_items %} — Cost Breakdown{% endif %}</div>
       <div class="cq-body">
@@ -2412,7 +2742,7 @@ CONSULTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% endfor %}
-<tr class="ic-sec-row"><td class="ic-print-main cq">
+<tr class="ic-sec-row ic-sec-close"><td class="ic-print-main cq">
 <div class="cq-close">
     <p>We shall be pleased to proceed upon your written acceptance of this quotation. Should you require any clarification, we remain at your disposal.</p>
     <p>Yours faithfully,</p>

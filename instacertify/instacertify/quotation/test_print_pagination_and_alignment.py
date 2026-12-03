@@ -79,6 +79,9 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		# Footer rule sits flush at bottom of printable band (no giant double-margin moat)
 		self.assertIn("margin: 0 0 14mm 0", pf.QUOTE_PAGE_CHROME_CSS)
 		self.assertIn("height: 10.5mm !important", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertIn("margin-left: 24mm", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertIn("left: 11mm", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertIn("th.amt { text-align: right !important; color: #FFFFFF !important; }", pf.QUOTE_PREMIUM_CSS)
 		# .ic-box must not clip/break pagination with overflow:hidden
 		self.assertIn("overflow: visible !important", pf.QUOTE_EVEN_TYPE_CSS)
 		# Long commercial tables (> 8 rows) opt into clean multi-page row flow with repeating thead
