@@ -2133,7 +2133,7 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			[/library|template/i, "file-text"],
 			[/align|team|assign/i, "user-plus"],
 			[/collect|document|\bdocs\b/i, "paperclip"],
-			[/project|delivery|kickoff|kick off/i, "folder"],
+			[/project|delivery|kickoff|kick off/i, "file"],
 			[/invoice|payment|bill/i, "file-text"],
 			[/ticket|complaint/i, "message-circle"],
 			[/customer/i, "user"],
@@ -2155,7 +2155,10 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		for (let i = 0; i < hints.length; i++) {
 			if (hints[i][0].test(n)) return hints[i][1];
 		}
-		return n ? "arrow-right" : null;
+		if (/^ok$/i.test(n)) return "check";
+		if (/^more$/i.test(n)) return "ellipsis";
+		// A real action label still gets an icon. Skip blanks and one-letter controls.
+		return n.length > 2 ? "arrow-right" : null;
 	}
 
 	// Frappe 16.50+ draws buttons as .es-button; older releases use .btn.
@@ -2163,6 +2166,17 @@ instacertify.apply_favicon_brand_icons = function (root) {
 
 	function ensureIconOnButton($btn) {
 		if (!$btn || !$btn.length) return;
+		// Grid, editor and icon-only controls already have their own artwork.
+		// Rebuilding them drops the caret, the row button, or a custom svg.
+		if (
+			$btn.hasClass("icon-btn") ||
+			$btn.hasClass("btn-open-row") ||
+			$btn.hasClass("btn-modal-close") ||
+			$btn.closest(".form-grid, .grid-body, .ql-toolbar, .page-icon-group").length
+		) {
+			$btn.attr("data-ic-icon-for", $btn.attr("data-ic-icon-for") || "skip");
+			return;
+		}
 		const isEs = $btn.hasClass("es-button");
 		const label =
 			$btn.attr("data-label") ||
@@ -2179,7 +2193,7 @@ instacertify.apply_favicon_brand_icons = function (root) {
 		}
 		$own.remove();
 		$btn.attr("data-ic-icon-for", key);
-		if ($btn.find(".icon, svg.icon, svg.es-icon").length) {
+		if ($btn.find("svg").length) {
 			$btn.addClass("ic-has-action-icon");
 			return;
 		}
@@ -2212,7 +2226,8 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			)}</span>`
 		);
 		const $span = $btn.children("span.hidden-xs, span:not(.ic-action-icon)").first();
-		if ($span.length) {
+		if ($span.length || $btn.children().length) {
+			// Keep whatever else is inside the button. Only a bare text label is rebuilt.
 			$icon.prependTo($btn);
 		} else {
 			const text = ($btn.text() || "").trim();
