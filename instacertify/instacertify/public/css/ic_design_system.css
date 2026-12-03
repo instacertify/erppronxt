@@ -4852,16 +4852,37 @@ body .main-section {
   contain: layout style;
 }
 
-/* Consistent icon + label alignment inside every primary & secondary button */
-.btn.btn-primary,
-.btn.btn-default,
-.btn.btn-secondary,
-.btn.primary-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
+/* One line in the page head: title and every action share the same centre line. */
+body .page-head .page-head-content,
+body .page-head .page-actions,
+body .page-head .page-actions .standard-actions,
+body .page-head .page-actions .custom-actions {
+  align-items: center !important;
+}
+body .page-head .page-actions .btn:not(.btn-xs),
+body .page-head .page-actions .es-button,
+body .modal-footer .btn,
+body .modal-footer .es-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+  line-height: 1 !important;
   vertical-align: middle;
+}
+body .page-head .page-actions .es-button {
+  height: var(--ic-btn-h) !important;
+  min-height: var(--ic-btn-h) !important;
+}
+body .page-head .page-actions .btn svg,
+body .page-head .page-actions .es-button svg,
+body .modal-footer .btn svg,
+body .modal-footer .es-button svg,
+body .btn-primary svg,
+body .primary-action svg {
+  display: block;
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 /* ==========================================================================

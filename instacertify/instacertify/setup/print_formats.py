@@ -995,7 +995,7 @@ QUOTE_PREMIUM_CSS = """
   table.ic-page-frame .ic-qhead {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 10mm;
     margin: 0 0 8px;
     padding: 0 0 8px;
@@ -1143,6 +1143,15 @@ QUOTE_PREMIUM_CSS = """
     letter-spacing: 0.06em !important;
     padding: 5.5px 6px !important;
     text-align: left;
+    vertical-align: middle !important;
+  }
+  table.ic-page-frame table.ic-table th.num,
+  table.ic-page-frame table.tq-comm th.num,
+  table.ic-page-frame table.cq-comm th.num,
+  table.ic-page-frame table.ic-table th.amt,
+  table.ic-page-frame table.tq-comm th.amt,
+  table.ic-page-frame table.cq-comm th.amt {
+    white-space: nowrap !important;
   }
   table.ic-page-frame table.ic-table th.num,
   table.ic-page-frame table.tq-comm th.num,
@@ -1175,12 +1184,26 @@ QUOTE_PREMIUM_CSS = """
   table.ic-page-frame table.ic-table tr > td:last-child,
   table.ic-page-frame table.tq-comm tr > td:last-child,
   table.ic-page-frame table.cq-comm tr > td:last-child { border-right-color: var(--ic-line) !important; }
+  table.ic-page-frame table.ic-table td.num,
+  table.ic-page-frame table.tq-comm td.num,
+  table.ic-page-frame table.cq-comm td.num,
+  table.ic-page-frame table.ic-table td.amt,
+  table.ic-page-frame table.tq-comm td.amt,
+  table.ic-page-frame table.cq-comm td.amt {
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+  }
   table.ic-page-frame table.ic-table td.amt,
   table.ic-page-frame table.tq-comm td.amt,
   table.ic-page-frame table.cq-comm td.amt {
     font-size: 8.5pt !important;
     font-weight: 500 !important;
     font-variant-numeric: tabular-nums lining-nums !important;
+    text-align: right !important;
+  }
+  table.ic-page-frame tr.ic-subtotal-row td {
+    vertical-align: middle !important;
+    text-align: right !important;
   }
   table.ic-page-frame table.ic-table td.amt b,
   table.ic-page-frame table.tq-comm td.amt b,
@@ -2037,7 +2060,7 @@ TESTING_QUOTATION_HTML = """
               <table class="tq-comm">
                 <colgroup>
                   <col style="width:7%"><col style="width:16%"><col style="width:13%">
-                  <col style="width:16%"><col style="width:9%"><col style="width:6%">
+                  <col style="width:14%"><col style="width:11%"><col style="width:6%">
                   <col style="width:16%"><col style="width:17%">
                 </colgroup>
                 <thead>
