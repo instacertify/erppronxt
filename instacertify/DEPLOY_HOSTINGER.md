@@ -340,12 +340,13 @@ Download a copy off the VPS before `git pull` / migrate.
 
 ---
 
-## Build identity (this release — v1.2.1)
+## Build identity (this release — v1.2.2)
 
-Merge and deploy **`main`** (includes v1.2.1: Edge & Chrome Quotation Print/PDF alignment & pagination fix, Document Collection Library, Guided Lead → Quote → Delivery flow, Customer 360 Workspace, CRM/Project Kanban, Testing & Samples Hub polish, and Modern Customer Portals).
+Merge and deploy **`main`** (includes v1.2.2: ERP-wide primary button white `+`/icon contrast fix & Frappe CRM-style zero-jitter smoothness, Edge & Chrome Quotation Print/PDF alignment & pagination fix, Document Collection Library, Guided Lead → Quote → Delivery flow, Customer 360 Workspace, CRM/Project Kanban, Testing & Samples Hub polish, and Modern Customer Portals).
 
-Included in v1.2.1:
+Included in v1.2.2:
 
+- **ERP-Wide Button Contrast & Zero-Jitter CRM Polish**: Fixed black `+`/SVG icons inside primary buttons (`Add Quotation`, `Add Customer`, `Add Project`, `Add Lead`, `Save`, modals) in Light & Dark Mode; removed slow slide-up animations, hover bouncing (`translateY`), delayed header folding jumps, and inline icon style thrashing for instant, smooth Frappe CRM-style responsiveness
 - **Edge & Chrome Quotation Print / PDF Pagination & Alignment**: Eliminated double-margin bottom gaps and mid-section splits, fixed repeating `<thead>` letterhead alignment & compact single-line company details, aligned bottom Navy/Orange rule + Verify QR + `"Certification Made Simple"` + `"Page X of Y"`, added multi-page repeating headers for long Commercials tables (> 8 rows), and added clean `@media print` styling to `/ic-quotation/<token>`
 - **Pre-Formatted Document Collection Library**: 11 standard certification packs (BIS CRS, BIS ISI/FMCS, TEC MTCTE, WPC ETA, EPR, LMPC, BEE, Product Testing, International, Renewal, Standard) + Preview modal + 1-click Customer Share / WhatsApp link + IC Document Request Review Command Bar
 - **Guided Lead → Quote → Delivery Flow**: Lead Source bar & CRM Kanban drawer (**Share Quote from Library**, **Start Project**, **Collect Docs**, **Align Team**); Quotation **Customer Accepted → Kick Off Delivery** (Project + Team + Docs + optional Invoice in one step); Project Delivery bar
