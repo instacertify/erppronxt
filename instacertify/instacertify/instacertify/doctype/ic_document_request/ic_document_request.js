@@ -1,15 +1,6 @@
 // Copyright (c) Instacertify
 frappe.ui.form.on("IC Document Request", {
 	refresh(frm) {
-		frm.add_custom_button(__("Open Library"), () => {
-			frappe.set_route("document-collection-library");
-		});
-		frm.set_intro(
-			__(
-				"Documents Collection Sheet: upload checklist above. Customer Data Sheet below — fill values on desk or via the customer share link. Use Actions → Save as Template to reuse this layout, and Push to Customer Data Sheet to map collected data onto the Customer."
-			),
-			"blue"
-		);
 		ic_apply_doc_format_visibility(frm);
 		// Keep Additional Data Fields editable for staff entry
 		if (frm.fields_dict.data_fields) {

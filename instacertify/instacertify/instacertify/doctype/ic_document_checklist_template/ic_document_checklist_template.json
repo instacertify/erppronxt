@@ -44,7 +44,7 @@
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
-   "options": "General\nBIS / CRS\nTEC\nWPC\nTesting\nRenewal\nCustom",
+   "options": "General\nBIS / CRS\nTEC\nWPC\nEPR\nLMPC\nBEE\nTesting\nInternational\nRenewal\nCustom",
    "default": "General",
    "in_list_view": 1,
    "in_standard_filter": 1
