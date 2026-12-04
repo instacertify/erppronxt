@@ -165,7 +165,7 @@ IC_PRINT_TYPOGRAPHY_CSS = """
   .ic-mast-details, .ic-mast-details * {
     color: #111111 !important;
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
-    text-align: right !important;
+    text-align: left !important;
   }
   .ic-mast-details {
     flex: 1 1 auto;
@@ -292,18 +292,18 @@ IC_PRINT_TYPOGRAPHY_CSS = """
 """
 
 # Masthead: logo left; company details right. Content inset; brand rules full-bleed.
-# Expects Jinja vars: logo, legal, address, phone, email, website, cin, gstin.
+# Expects Jinja vars: logo, legal, address, email, cin, gstin.
 LETTERHEAD_BLOCK_HTML = """
 <div class="ic-masthead ic-lh" style="width:100%;box-sizing:border-box;margin:0;padding:0;">
-  <div class="ic-mast-pad" style="padding:5.5mm 12mm 4.5mm;">
+  <div class="ic-mast-pad" style="padding:1.5mm 12mm 2.5mm;">
     {%- set _addr_raw = (address or '')|replace('<br>', ', ')|replace('<br/>', ', ')|striptags -%}
     {%- set _addr_bits = _addr_raw.split(', ') -%}
     <table class="ic-mast-table" style="width:100%;border-collapse:collapse;border-spacing:0;">
       <tr>
-        <td class="ic-mast-logo" style="width:42%;vertical-align:middle;padding:0;text-align:left;">
+        <td class="ic-mast-logo" style="width:42%;vertical-align:top;padding:0;text-align:left;">
           <img src="{{ logo }}" alt="Instacertify" style="max-height:48px;max-width:230px;display:block;"/>
         </td>
-        <td class="ic-mast-details" style="width:58%;vertical-align:middle;text-align:right;padding:0 0 0 6mm;font-family:'Figtree', Arial, Helvetica, sans-serif;color:#111111;">
+        <td class="ic-mast-details" style="width:58%;vertical-align:top;text-align:left;padding:0 0 0 6mm;font-family:'Figtree', Arial, Helvetica, sans-serif;color:#111111;">
           <div class="ic-mast-legal" style="color:#065175;font-size:11pt;font-weight:700;line-height:1.2;margin:0 0 2px;white-space:nowrap;"><b>{{ legal }}</b></div>
           <div class="ic-mast-line">
             {%- if _addr_bits|length > 2 -%}{{ _addr_bits[:-2]|join(', ') }}{%- else -%}{{ address }}{%- endif -%}
@@ -312,7 +312,7 @@ LETTERHEAD_BLOCK_HTML = """
           <div class="ic-mast-line">{{ _addr_bits[-2]|trim }}, {{ _addr_bits[-1]|trim }}</div>
           {%- endif -%}
           {% if cin or gstin %}<div class="ic-mast-line ic-mast-id">{% if cin %}CIN {{ cin }}{% endif %}{% if cin and gstin %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{% if gstin %}GSTIN {{ gstin }}{% endif %}</div>{% endif %}
-          <div class="ic-mast-line">{% if phone %}{{ phone }}{% endif %}{% if email %}{% if phone %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{{ email }}{% endif %}{% if website %}{% if phone or email %}&nbsp;&nbsp;·&nbsp;&nbsp;{% endif %}{{ website }}{% endif %}</div>
+          {% if email %}<div class="ic-mast-line">{{ email }}</div>{% endif %}
         </td>
       </tr>
     </table>
@@ -355,7 +355,7 @@ QUOTE_PAGE_CHROME_CSS = """
   }
   table.ic-mast-table { width: 100%; border-collapse: collapse; }
   table.ic-mast-table td.ic-mast-logo,
-  table.ic-mast-table td.ic-mast-details { vertical-align: middle !important; }
+  table.ic-mast-table td.ic-mast-details { vertical-align: top !important; }
   .ic-mast-line {
     margin: 0;
     padding: 0;
@@ -363,7 +363,7 @@ QUOTE_PAGE_CHROME_CSS = """
     font-weight: 400;
     line-height: 1.35;
     letter-spacing: 0;
-    text-align: right;
+    text-align: left;
     white-space: nowrap;
     color: #111111;
   }
@@ -428,7 +428,7 @@ QUOTE_PAGE_CHROME_CSS = """
     display: table-cell !important;
     width: 100%;
     border: 0 !important;
-    padding: 0 0 5mm 0 !important;
+    padding: 0 0 2mm 0 !important;
     background: #fff;
     vertical-align: top;
   }
@@ -1267,7 +1267,7 @@ QUOTE_PREMIUM_CSS = """
   .ic-print-header .ic-mast-details div.ic-mast-legal b,
   .ic-print-header .ic-mast-details div.ic-mast-line {
     white-space: nowrap !important;
-    text-align: right !important;
+    text-align: left !important;
     line-height: 1.35 !important;
   }
   .ic-print-header .ic-mast-details div.ic-mast-line {
@@ -1276,7 +1276,7 @@ QUOTE_PREMIUM_CSS = """
   }
   .ic-print-header table.ic-mast-table td.ic-mast-details {
     max-width: none !important;
-    text-align: right !important;
+    text-align: left !important;
   }
 """
 
@@ -1320,11 +1320,8 @@ QUOTATION_HTML = """
     </div>
     <table class="ic-qmeta">
       <tr><td class="k">Quotation No.</td><td class="v">{{ doc.name }}</td></tr>
-      <tr><td class="k">Revision</td><td class="v">{{ doc.ic_revision_number or 0 }}</td></tr>
       <tr><td class="k">Date</td><td class="v">{{ frappe.utils.formatdate(doc.transaction_date) }}</td></tr>
-      {% if doc.ic_quotation_type %}<tr><td class="k">Type</td><td class="v">{{ doc.ic_quotation_type }}</td></tr>{% endif %}
       <tr><td class="k">Currency</td><td class="v">{{ doc.currency or 'INR' }}</td></tr>
-      {% if doc.ic_workflow_status or doc.status %}<tr><td class="k">Status</td><td class="v">{{ doc.ic_workflow_status or doc.status }}</td></tr>{% endif %}
     </table>
   </div>
   {% if _party %}
@@ -1595,7 +1592,7 @@ QUOTATION_HTML = """
     <p style="margin:0 0 8px;">Yours faithfully,</p>
     {% if stamp %}<div style="margin:10px 0 6px;"><img src="{{ stamp }}" alt="Company Stamp" style="max-height:105px;max-width:135px;"/></div>{% endif %}
     <div class="ic-sign-for">For Instacertify Labs Private Limited</div>
-    <div style="margin-top:10px;padding-top:6px;border-top:1px solid #d9e6ee;color:#6A727C;font-size:8.5pt;">Quotation {{ doc.name }} · Rev {{ doc.ic_revision_number or 0 }}</div>
+    <div style="margin-top:10px;padding-top:6px;border-top:1px solid #d9e6ee;color:#6A727C;font-size:8.5pt;">Quotation {{ doc.name }}</div>
   </div>
 </td></tr>
 """ + QUOTE_DOCUMENT_END_HTML + """
@@ -3061,27 +3058,23 @@ def letterhead_html() -> str:
 	address = (getattr(s, "address_line", None) if s else None) or (
 		"PK 01 SECTOR 63A NOIDA, GAUTAM BUDDHA NAGAR, UTTAR PRADESH-201301, INDIA"
 	)
-	phone = frappe.utils.escape_html((getattr(s, "phone", None) if s else None) or "+91 9999118039")
 	email = frappe.utils.escape_html((getattr(s, "email", None) if s else None) or "contact@instacertify.com")
-	website = frappe.utils.escape_html((getattr(s, "website", None) if s else None) or "www.instacertify.com")
 	cin = frappe.utils.escape_html((getattr(s, "cin", None) if s else None) or "U74999UP2022PTC170291")
 	gstin = frappe.utils.escape_html((getattr(s, "gstin", None) if s else None) or "09AAGCI8396C1Z7")
 	addr_html = frappe.utils.escape_html(address or "").replace("\n", "<br>")
 	# Logo/words inset; brand rules full-bleed to A4 sheet edge.
 	return f"""
 <div class="ic-masthead ic-lh" style="width:100%;box-sizing:border-box;margin:0;padding:0;">
-  <div class="ic-mast-pad" style="padding:8mm 12mm 6px;">
+  <div class="ic-mast-pad" style="padding:1.5mm 12mm 2.5mm;">
     <div class="ic-mast-row" style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;">
       <div class="ic-mast-logo" style="flex:0 0 auto;min-width:0;">
         <img src="{logo}" alt="Instacertify" style="max-height:58px;max-width:280px;display:block;"/>
       </div>
-      <div class="ic-mast-details" style="flex:1 1 auto;max-width:64%;text-align:right;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:10px;line-height:1.45;letter-spacing:0;color:#111111;overflow:visible;white-space:normal;">
+      <div class="ic-mast-details" style="flex:1 1 auto;max-width:64%;text-align:left;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:10px;line-height:1.45;letter-spacing:0;color:#111111;overflow:visible;white-space:normal;">
         <div class="ic-mast-legal" style="color:#111111;font-size:11.5px;font-weight:700;line-height:1.35;letter-spacing:0.01em;padding:1px 0 2px;margin-bottom:6px;"><b>{legal}</b></div>
         <div class="ic-mast-plain" style="font-weight:400;">{addr_html}</div>
         <div class="ic-mast-plain" style="font-weight:400;">CIN {cin}</div>
-        <div class="ic-mast-plain" style="font-weight:400;margin-top:3px;">{phone}</div>
-        <div class="ic-mast-plain" style="font-weight:400;">{email}</div>
-        <div class="ic-mast-plain" style="font-weight:400;">{website}</div>
+        <div class="ic-mast-plain" style="font-weight:400;margin-top:3px;">{email}</div>
         <div class="ic-mast-plain" style="font-weight:400;">GSTIN {gstin}</div>
       </div>
     </div>

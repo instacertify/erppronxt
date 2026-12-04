@@ -10024,8 +10024,6 @@ instacertify.render_customer_currency_banner = function (frm) {
 	const mixed = instacertify.quote_has_mixed_currencies(frm);
 	const canChange = frm.doc.docstatus !== 1;
 	const wf = frm.doc.ic_workflow_status || "Draft";
-	const qtype = frm.doc.ic_quotation_type || __("Quotation");
-	const rev = cint(frm.doc.ic_revision_number);
 	const byCur = frm._ic_totals_by_currency || {};
 	const curKeys = Object.keys(byCur).filter((k) => flt(byCur[k]) > 0);
 	let totalText = "";
@@ -10038,20 +10036,9 @@ instacertify.render_customer_currency_banner = function (frm) {
 		totalText = format_currency(fallbackAmt, cur);
 	}
 	const isSaved = !frm.is_new();
-	const sig = `${party}|${cur}|${mixed ? 1 : 0}|${canChange ? 1 : 0}|${wf}|${qtype}|${rev}|${totalText}|${isSaved ? 1 : 0}`;
+	const sig = `${party}|${cur}|${mixed ? 1 : 0}|${canChange ? 1 : 0}|${wf}|${totalText}|${isSaved ? 1 : 0}`;
 	if (wrap.data("ic-banner-sig") === sig) return;
 	wrap.data("ic-banner-sig", sig);
-
-	const tone =
-		wf === "Accepted"
-			? "is-green"
-			: wf === "Rejected / Lost"
-				? "is-red"
-				: wf === "Changes Requested"
-					? "is-amber"
-					: wf === "Shared with Customer"
-						? "is-blue"
-						: "";
 
 	wrap.html(`
 		<div class="ic-quote-cmd-bar">
@@ -10059,13 +10046,6 @@ instacertify.render_customer_currency_banner = function (frm) {
 				<div class="ic-quote-cmd-item">
 					<span class="ic-quote-cmd-label">${__("Customer")}</span>
 					<span class="ic-quote-cmd-val">${frappe.utils.escape_html(party)}</span>
-				</div>
-				<div class="ic-quote-cmd-item">
-					<span class="ic-quote-cmd-label">${__("Type & Stage")}</span>
-					<span class="ic-quote-cmd-val">
-						${frappe.utils.escape_html(qtype)}${rev ? ` · Rev ${rev}` : ""}
-						<span class="ic-quote-wf-pill ${tone}">${frappe.utils.escape_html(wf)}</span>
-					</span>
 				</div>
 				<div class="ic-quote-cmd-item">
 					<span class="ic-quote-cmd-label">${__("Primary Currency")}</span>
