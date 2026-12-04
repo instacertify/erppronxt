@@ -53,6 +53,19 @@ echo "==> Bench: ${BENCH_ROOT}"
 echo "==> Site:  ${SITE}"
 echo "==> Branch: ${BRANCH}"
 
+# erp.yourdomain.com in the docs is an example. Backup then says the database
+# is corrupted when that folder is not a real site on this bench.
+if [[ ! -f "sites/${SITE}/site_config.json" ]]; then
+	mapfile -t FOUND < <(ls -1 sites 2>/dev/null | grep -vE '^(assets|common_site_config.json|apps.txt)$' || true)
+	echo "ERROR: '${SITE}' is not a site on this bench (missing sites/${SITE}/site_config.json)."
+	echo "Do not copy erp.yourdomain.com from the docs. It is only an example."
+	echo "Sites here: ${FOUND[*]:-none}"
+	if [[ ${#FOUND[@]} -gt 0 ]]; then
+		echo "Run: SITE=${FOUND[0]} bash apps/instacertify/scripts/hostinger_update.sh"
+	fi
+	exit 1
+fi
+
 # Frappe app path (may be a symlink to ~/src/erppronxt/instacertify)
 APP_PATH=""
 for cand in apps/instacertify apps/erppronxt/instacertify; do
