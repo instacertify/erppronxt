@@ -436,10 +436,27 @@ QUOTE_PAGE_CHROME_CSS = """
   /* Compact repeating clearance above the fixed bottom rule & QR so content
      never overlaps the footer while avoiding a giant blank gap at page bottom. */
   table.ic-page-frame > tfoot > tr > td.ic-foot-space {
-    height: 3mm !important;
+    height: 6mm !important;
     padding: 0 !important;
     border: 0 !important;
     background: transparent !important;
+  }
+  /* A real image, sized in millimetres. The old margin-box url() drew the
+     QR at its pixel size (clipped on Print) and Chrome's PDF pass dropped it. */
+  img.ic-page-qr {
+    position: fixed;
+    left: 12mm;
+    bottom: -10mm;
+    width: 12mm !important;
+    height: 12mm !important;
+    max-width: 12mm !important;
+    max-height: 12mm !important;
+    object-fit: contain;
+    z-index: 5;
+  }
+  .ic-narrative {
+    white-space: pre-wrap;
+    margin-top: 4px;
   }
   /* Each quotation section is its own table row so Chrome and Microsoft Edge
      keep normal sections intact on one page without splitting mid-section. */
@@ -656,16 +673,8 @@ QUOTE_PAGE_CHROME_CSS = """
 """
 
 QUOTE_RUNNING_HEADER_HTML = """
-{%- set _qr = quote_image_data_uri(doc.ic_qr_code) if doc.ic_qr_code else get_qr_code_data_uri(frappe.utils.get_url() + '/ic-verify/Quotation/' + (doc.name or 'DRAFT'), 4, 0, '#111111') -%}
-<style>
-  @page {
-    @bottom-left {
-      content: url("{{ _qr }}");
-      vertical-align: middle;
-      margin-left: 12mm;
-    }
-  }
-</style>
+{%- set _qr = get_qr_code_data_uri(frappe.utils.get_url() + '/ic-verify/Quotation/' + (doc.name or 'DRAFT'), 2, 1, '#111111') -%}
+{% if _qr %}<img class="ic-page-qr" src="{{ _qr }}" alt="" />{% endif %}
 <table class="ic-page-frame">
 <thead><tr><td class="ic-print-header">
 """ + LETTERHEAD_BLOCK_HTML + """
@@ -1335,16 +1344,14 @@ QUOTATION_HTML = """
   <p class="ic-qlead">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The particulars are set out below.</p>
 </td></tr>
 {% for _sk in quote_section_order(doc) %}
-{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_service_name or doc.ic_scope_of_work or doc.ic_about_service or doc.ic_about_testing) %}
+{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_service_name or quote_about_text(doc)) %}
 <tr class="ic-sec-row"><td class="ic-print-main ic-quote">
 <div class="ic-box">
-    <h3>Service Scope</h3>
+    <h3>{{ doc.ic_label_about or 'About' }}</h3>
     <div class="ic-box-body">
       {% if doc.ic_service_name %}<div><b>Service:</b> {{ doc.ic_service_name }}</div>{% endif %}
-      {% if doc.ic_certification_type %}<div><b>Certification Type:</b> {{ doc.ic_certification_type }}</div>{% endif %}
-      {% if doc.ic_applicable_standard %}<div><b>Standard:</b> {{ doc.ic_applicable_standard }}</div>{% endif %}
-      {% if doc.ic_about_service or doc.ic_about_testing or doc.ic_scope_of_work %}
-      <div style="margin-top:6px;">{{ doc.ic_about_service or doc.ic_about_testing or doc.ic_scope_of_work }}</div>
+      {% if quote_about_text(doc) %}
+      <div class="ic-narrative">{{ quote_about_text(doc) }}</div>
       {% endif %}
     </div>
   </div>
@@ -1931,18 +1938,12 @@ TESTING_QUOTATION_HTML = """
   </table></div>
 </td></tr>
 {% for _sk in quote_section_order(doc) %}
-{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') %}
+{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and quote_about_text(doc) %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
       <tr>
-            <td class="tq-label">{{ doc.ic_label_about_testing or 'ABOUT' }}</td>
-            <td class="tq-value">
-              {% if doc.ic_about_testing %}
-                {{ doc.ic_about_testing }}
-              {% else %}
-                {{ doc.ic_scope_of_work or '' }}
-              {% endif %}
-            </td>
+            <td class="tq-label">{{ doc.ic_label_about_testing or doc.ic_label_about or 'ABOUT' }}</td>
+            <td class="tq-value"><div class="ic-narrative">{{ quote_about_text(doc) }}</div></td>
           </tr>
     </table></div>
 </td></tr>
@@ -1953,8 +1954,8 @@ TESTING_QUOTATION_HTML = """
       <tr>
             <td class="tq-label">{{ doc.ic_label_applicable_standards or 'Applicable Standards' }}</td>
             <td class="tq-value">
-              {% if doc.ic_applicable_standards_text %}
-                {{ doc.ic_applicable_standards_text }}
+              {% if quote_standards_text(doc) %}
+                <div class="ic-narrative">{{ quote_standards_text(doc) }}</div>
               {% else %}
                 <div>The following standards are applicable for the proposed testing:</div>
                 <ul>
@@ -2190,6 +2191,16 @@ TESTING_QUOTATION_HTML = """
 </td></tr>
 {% endif %}
 {% endif %}
+{% if _sk == 'commercials' and quote_section_on(doc, 'ic_show_commercials') and doc.ic_commercials_notes %}
+<tr class="ic-sec-row"><td class="ic-print-main tq">
+<div class="ic-keep"><table class="tq-grid">
+      <tr>
+            <td class="tq-label">{{ doc.ic_label_commercials or 'Commercials' }}</td>
+            <td class="tq-value"><div class="ic-narrative">{{ quote_section_text(doc.ic_commercials_notes) }}</div></td>
+          </tr>
+    </table></div>
+</td></tr>
+{% endif %}
 {% if _sk == 'deliverables' and quote_section_on(doc, 'ic_show_deliverables') %}
 <tr class="ic-sec-row"><td class="ic-print-main tq">
 <div class="ic-keep"><table class="tq-grid">
@@ -2424,31 +2435,19 @@ CONSULTING_QUOTATION_HTML = """
   <p class="ic-qlead">Thank you for your enquiry. We are pleased to submit this quotation for your consideration. The scope, charges and terms are set out below.</p>
 </td></tr>
 {% for _sk in quote_section_order(doc) %}
-{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and (doc.ic_about_service or doc.ic_scope_of_work) %}
+{% if _sk == 'about' and quote_section_on(doc, 'ic_show_about') and quote_about_text(doc) %}
 <tr class="ic-sec-row"><td class="ic-print-main cq">
 <div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_about or 'About' }}</div>
-      <div class="cq-body">
-        {% if doc.ic_about_service %}{{ doc.ic_about_service }}{% endif %}
-        {% if doc.ic_scope_of_work %}
-          {% if doc.ic_about_service %}<div style="margin-top:10px;"></div>{% endif %}
-          {{ doc.ic_scope_of_work }}
-        {% endif %}
-      </div>
+      <div class="cq-body"><div class="ic-narrative">{{ quote_about_text(doc) }}</div></div>
     </div>
 </td></tr>
 {% endif %}
-{% if _sk == 'applicable_standards' and quote_section_on(doc, 'ic_show_applicable_standards') and (doc.ic_standard_narrative or doc.ic_applicable_standard) %}
+{% if _sk == 'applicable_standards' and quote_section_on(doc, 'ic_show_applicable_standards') and quote_standards_text(doc) %}
 <tr class="ic-sec-row"><td class="ic-print-main cq">
 <div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_standard or 'Standard Applicable' }}</div>
-      <div class="cq-body">
-        {% if doc.ic_standard_narrative %}
-          {{ doc.ic_standard_narrative }}
-        {% else %}
-          <p><b>Standard Applicable:</b> {{ doc.ic_applicable_standard or '' }}</p>
-        {% endif %}
-      </div>
+      <div class="cq-body"><div class="ic-narrative">{{ quote_standards_text(doc) }}</div></div>
     </div>
 </td></tr>
 {% endif %}
@@ -2540,7 +2539,7 @@ CONSULTING_QUOTATION_HTML = """
         </table>
         {% endif %}
         {% if doc.ic_commercials_notes %}
-          <div style="margin-top:8px;">{{ doc.ic_commercials_notes }}</div>
+          <div class="ic-narrative">{{ quote_section_text(doc.ic_commercials_notes) }}</div>
         {% endif %}
         {% endif %}
       </div>
@@ -2614,7 +2613,7 @@ CONSULTING_QUOTATION_HTML = """
         </table>
         {% endif %}
         {% if doc.ic_commercials_notes %}
-          <div style="margin-top:8px;">{{ doc.ic_commercials_notes }}</div>
+          <div class="ic-narrative">{{ quote_section_text(doc.ic_commercials_notes) }}</div>
         {% endif %}
       </div>
     </div>
@@ -2623,7 +2622,7 @@ CONSULTING_QUOTATION_HTML = """
 <tr class="ic-sec-row"><td class="ic-print-main cq">
 <div class="cq-sec">
       <div class="cq-bar">{{ doc.ic_label_commercials or 'Commercials' }}</div>
-      <div class="cq-body">{{ doc.ic_commercials_notes }}</div>
+      <div class="cq-body"><div class="ic-narrative">{{ quote_section_text(doc.ic_commercials_notes) }}</div></div>
     </div>
 </td></tr>
 {% endif %}

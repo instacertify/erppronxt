@@ -292,6 +292,48 @@ def quote_section_text(value=None, heading: str = "") -> str:
 	return clean_customer_text(value, heading)
 
 
+def _doc_value(doc, name: str):
+	if doc is None:
+		return None
+	try:
+		return doc.get(name)
+	except Exception:
+		return getattr(doc, name, None)
+
+
+def quote_joined_text(doc=None, *names: str) -> str:
+	"""Distinct narrative fields, in order, with empty rich-text skipped.
+
+	A Text Editor can hold ``<p><br></p>`` while the words the user typed sit
+	in another box. Printing only the first truthy field drops that text.
+	"""
+	parts: list[str] = []
+	seen: set[str] = set()
+	for name in names:
+		text = clean_customer_text(_doc_value(doc, name))
+		key = " ".join(text.split()).lower()
+		if not key or key in seen:
+			continue
+		seen.add(key)
+		parts.append(text)
+	return "\n\n".join(parts)
+
+
+def quote_about_text(doc=None) -> str:
+	"""About copy from the library and from the boxes on the quotation."""
+	return quote_joined_text(doc, "ic_about_testing", "ic_about_service", "ic_scope_of_work")
+
+
+def quote_standards_text(doc=None) -> str:
+	"""Standards copy from every standards box the quotation stores."""
+	return quote_joined_text(
+		doc,
+		"ic_applicable_standards_text",
+		"ic_standard_narrative",
+		"ic_applicable_standard",
+	)
+
+
 def quote_section_on(doc=None, fieldname: str = "") -> bool:
 	"""True unless the section checkbox is explicitly unchecked (0).
 
