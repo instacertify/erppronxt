@@ -4299,6 +4299,31 @@ instacertify.open_arrange_quotation_sections_dialog = function (frm) {
 	}, 50);
 };
 
+/** Move a print field onto a visible section so its depends_on cannot hide it. */
+instacertify.park_quote_field = function (frm, fieldname, afterName, show) {
+	const field = frm.fields_dict && frm.fields_dict[fieldname];
+	if (!field || !field.$wrapper || !field.$wrapper.length) return;
+	if (!show) {
+		field.$wrapper.addClass("hide").hide();
+		return;
+	}
+	if (field.df) {
+		field.df.hidden = 0;
+		field.df.depends_on = "";
+	}
+	try {
+		frm.set_df_property(fieldname, "hidden", 0);
+		frm.set_df_property(fieldname, "depends_on", "");
+	} catch (e) {
+		/* ignore */
+	}
+	field.$wrapper.removeClass("hide").show();
+	const after = afterName && frm.fields_dict[afterName];
+	if (after && after.$wrapper && after.$wrapper.length && after.$wrapper.is(":visible")) {
+		field.$wrapper.insertAfter(after.$wrapper);
+	}
+};
+
 /** Hide form fields for sections unchecked in Arrange / Print Sections. */
 instacertify.apply_quotation_section_visibility = function (frm) {
 	if (!frm || !frm.fields_dict) return;
@@ -4427,13 +4452,19 @@ instacertify.apply_quotation_section_visibility = function (frm) {
 		["ic_section_about", "ic_section_docs_timeline", "ic_section_scope"].forEach((name) => {
 			if (frm.fields_dict[name]) frm.set_df_property(name, "depends_on", open);
 		});
-		["ic_about_service", "ic_standard_narrative", "ic_commercials_notes"].forEach((name) =>
-			hideField(name, false)
+		hideField(
+			"ic_section_about",
+			isOn("ic_show_about") || isOn("ic_show_process") || isOn("ic_show_applicable_standards")
 		);
-		hideField("ic_section_about", isOn("ic_show_process"));
 		if (frm.fields_dict.ic_process_steps) {
 			frm.set_df_property("ic_process_steps", "read_only", 0);
-			frm.set_df_property("ic_section_about", "label", __("Process"));
+		}
+		if (frm.fields_dict.ic_section_about) {
+			frm.set_df_property(
+				"ic_section_about",
+				"label",
+				isOn("ic_show_about") ? __("About") : __("Process")
+			);
 		}
 		hideField(
 			"ic_section_docs_timeline",
@@ -4474,6 +4505,23 @@ instacertify.apply_quotation_section_visibility = function (frm) {
 			);
 		}
 	}
+	const aboutOn = isOn("ic_show_about");
+	instacertify.park_quote_field(frm, "ic_about_service", "ic_section_about", aboutOn);
+	instacertify.park_quote_field(frm, "ic_scope_of_work", "ic_about_service", aboutOn);
+	instacertify.park_quote_field(frm, "ic_about_testing", "ic_scope_of_work", aboutOn);
+	instacertify.park_quote_field(
+		frm,
+		"ic_applicable_standards_text",
+		"ic_standard_narrative",
+		isOn("ic_show_applicable_standards")
+	);
+	instacertify.park_quote_field(
+		frm,
+		"ic_sample_handling_policy",
+		"ic_confidentiality",
+		isOn("ic_show_sample_handling")
+	);
+	instacertify.park_quote_field(frm, "ic_gst_note", "ic_payment_terms", isOn("ic_show_payment_terms"));
 	instacertify.paint_quote_section_headings(frm);
 	instacertify.paint_quote_sample_box(frm);
 };
@@ -4812,8 +4860,26 @@ instacertify.toggle_quotation_sections = function (frm) {
 	const isTesting = ["Testing", "Multiple Products / Multiple Services"].includes(t);
 	const showTestLines = isTesting || isConsulting;
 	const sectionOn = (f) => frm.doc[f] == null || cint(frm.doc[f]) === 1;
-	["ic_section_about", "ic_section_docs_timeline", "ic_section_scope"].forEach((f) =>
-		frm.toggle_display(f, isConsulting)
+	// These sections hold the text that prints. Keep them on the form whenever
+	// that part of the quotation is included, including Testing quotes.
+	frm.toggle_display(
+		"ic_section_about",
+		sectionOn("ic_show_about") ||
+			sectionOn("ic_show_process") ||
+			sectionOn("ic_show_applicable_standards")
+	);
+	frm.toggle_display(
+		"ic_section_docs_timeline",
+		sectionOn("ic_show_validity") ||
+			sectionOn("ic_show_sample_required") ||
+			sectionOn("ic_show_documents_required") ||
+			sectionOn("ic_show_timelines")
+	);
+	frm.toggle_display(
+		"ic_section_scope",
+		sectionOn("ic_show_about") ||
+			sectionOn("ic_show_deliverables") ||
+			sectionOn("ic_show_commercials")
 	);
 	if (frm.fields_dict.ic_section_service) {
 		frm.set_df_property(

@@ -4,7 +4,7 @@ app_publisher = "Instacertify"
 app_description = "Instacertify ERP customizations on ERPNext for certification, compliance, consulting and testing"
 app_email = "admin@instacertify.com"
 app_license = "mit"
-app_version = "1.2.5"
+app_version = "1.2.6"
 
 # Apps
 required_apps = ["erpnext", "india_compliance", "hrms"]
@@ -245,6 +245,9 @@ jinja = {
 		"instacertify.accounting.banking.bank_for_document",
 		"instacertify.quotation.print_sections.quote_section_on",
 		"instacertify.quotation.print_sections.quote_section_text",
+		"instacertify.quotation.print_sections.quote_about_text",
+		"instacertify.quotation.print_sections.quote_standards_text",
+		"instacertify.quotation.print_sections.quote_joined_text",
 		"instacertify.quotation.print_sections.quote_totals_on",
 		"instacertify.quotation.print_sections.quote_section_order",
 		"instacertify.quotation.print_sections.quote_line_currency",

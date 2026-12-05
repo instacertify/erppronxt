@@ -360,7 +360,20 @@
             commercials += '<div class="ic-portal-total"><span>Final Costing</span><span>' +
               esc(combinedStr) + '</span></div>';
           }
-          const aboutText = d.ic_about_service || d.ic_scope_of_work || '';
+          function joinText(parts) {
+            const seen = {};
+            const out = [];
+            (parts || []).forEach(function (part) {
+              const text = String(part || '').trim();
+              const key = text.toLowerCase();
+              if (!text || seen[key]) return;
+              seen[key] = 1;
+              out.push(text);
+            });
+            return out.join('\n\n');
+          }
+          const aboutText = joinText([d.ic_about_testing, d.ic_about_service, d.ic_scope_of_work]);
+          const standardsText = joinText([d.ic_applicable_standards_text, d.ic_standard_narrative]);
           document.getElementById('content').innerHTML =
             (d.portal_notice ? ('<p class="ic-portal-muted" style="margin:0 0 12px;">' + esc(d.portal_notice) + '</p>') : '') +
             '<div class="ic-portal-meta-grid">' +
@@ -371,7 +384,7 @@
             '</div>' +
             (d.ic_show_timelines != 0 && d.ic_estimated_timeline ? ('<p class="ic-portal-muted" style="margin:0 0 12px;"><b>Estimated Timeline:</b> ' + esc(d.ic_estimated_timeline) + '</p>') : '') +
             (d.ic_show_about != 0 && aboutText ? ('<div class="ic-portal-section"><h4>Overview</h4><div class="ic-portal-prose">' + esc(aboutText) + '</div></div>') : '') +
-            (d.ic_show_applicable_standards != 0 && d.ic_applicable_standards_text ? ('<div class="ic-portal-section"><h4>Applicable Standards</h4><div class="ic-portal-prose">' + esc(d.ic_applicable_standards_text) + '</div></div>') : '') +
+            (d.ic_show_applicable_standards != 0 && standardsText ? ('<div class="ic-portal-section"><h4>Applicable Standards</h4><div class="ic-portal-prose">' + esc(standardsText) + '</div></div>') : '') +
             (d.ic_show_process != 0 && d.ic_process_steps ? ('<div class="ic-portal-section"><h4>Process Steps</h4><div class="ic-portal-prose">' + esc(d.ic_process_steps) + '</div></div>') : '') +
             (d.ic_show_validity != 0
               ? ('<div class="ic-portal-section"><h4>Validity</h4>' +

@@ -90,8 +90,12 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertIn("width: 210mm;", pf.QUOTE_PAGE_CHROME_CSS)
 		self.assertIn("border-bottom: 2.5px solid #065175;", pf.QUOTE_PAGE_CHROME_CSS)
 		self.assertIn('content: "Page " counter(page) " of " counter(pages);', pf.QUOTE_PAGE_CHROME_CSS)
-		self.assertIn('@bottom-left', pf.QUOTE_RUNNING_HEADER_HTML)
-		self.assertIn('content: url("{{ _qr }}");', pf.QUOTE_RUNNING_HEADER_HTML)
+		self.assertIn('class="ic-page-qr"', pf.QUOTE_RUNNING_HEADER_HTML)
+		self.assertIn("width: 12mm !important;", pf.QUOTE_PAGE_CHROME_CSS)
+		self.assertNotIn('content: url("{{ _qr }}")', pf.QUOTE_RUNNING_HEADER_HTML)
+		self.assertIn("quote_about_text(doc)", pf.QUOTATION_HTML)
+		self.assertIn("quote_about_text(doc)", pf.TESTING_QUOTATION_HTML)
+		self.assertIn("quote_about_text(doc)", pf.CONSULTING_QUOTATION_HTML)
 		self.assertIn("th.amt { text-align: right !important; color: #FFFFFF !important; }", pf.QUOTE_PREMIUM_CSS)
 		# .ic-box must not clip/break pagination with overflow:hidden
 		self.assertIn("overflow: visible !important", pf.QUOTE_EVEN_TYPE_CSS)
@@ -110,6 +114,31 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertNotIn("Currency &amp; Rev", portal_html)
 		self.assertIn("contact@instacertify.com", portal_html)
 		self.assertIn("text-align:left", portal_html)
+
+	def test_about_text_keeps_every_edited_box(self):
+		from instacertify.quotation.print_sections import quote_about_text
+
+		class Doc(dict):
+			def get(self, key, default=None):
+				return super().get(key, default)
+
+		text = quote_about_text(
+			Doc(
+				ic_about_testing="<p><br></p>",
+				ic_about_service="<p>Library about the service.</p>",
+				ic_scope_of_work="<p>The scope the user typed.</p>",
+			)
+		)
+		self.assertIn("Library about the service.", text)
+		self.assertIn("The scope the user typed.", text)
+		self.assertNotIn("<p>", text)
+		same = quote_about_text(
+			Doc(
+				ic_about_service="<p>Same words</p>",
+				ic_scope_of_work="Same words",
+			)
+		)
+		self.assertEqual(same, "Same words")
 
 	def test_testing_format_guards_empty_test_items(self):
 		self.assertIn("{% if doc.ic_test_items %}", pf.TESTING_QUOTATION_HTML)
