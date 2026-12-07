@@ -55,7 +55,8 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertNotIn("{{ phone }}", pf.LETTERHEAD_BLOCK_HTML)
 		self.assertNotIn("{{ website }}", pf.LETTERHEAD_BLOCK_HTML)
 		self.assertIn("{{ email }}", pf.LETTERHEAD_BLOCK_HTML)
-		self.assertIn("text-align: left !important", pf.QUOTE_PREMIUM_CSS)
+		self.assertIn("text-align: right !important", pf.QUOTE_PREMIUM_CSS)
+		self.assertIn("text-align:right", pf.LETTERHEAD_BLOCK_HTML)
 		self.assertIn("padding:1.5mm 12mm 2.5mm", pf.LETTERHEAD_BLOCK_HTML)
 		self.assertNotIn(">Revision<", pf.QUOTATION_HTML)
 		self.assertNotIn(">Type<", pf.QUOTATION_HTML)
@@ -113,7 +114,8 @@ class TestQuotationPrintPaginationAndAlignment(unittest.TestCase):
 		self.assertNotIn("portal-status-slot", portal_html)
 		self.assertNotIn("Currency &amp; Rev", portal_html)
 		self.assertIn("contact@instacertify.com", portal_html)
-		self.assertIn("text-align:left", portal_html)
+		self.assertIn("text-align:right", portal_html)
+		self.assertIn(".ic-portal-mast-meta", portal_html)
 
 	def test_about_text_keeps_every_edited_box(self):
 		from instacertify.quotation.print_sections import quote_about_text
