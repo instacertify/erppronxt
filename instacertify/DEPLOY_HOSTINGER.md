@@ -361,13 +361,13 @@ To test a PR branch before merging to `main`, pass `BRANCH=<branch-name>` to `ho
 
 ## Deploy command cheat-sheet
 
-```bash
-# Update production to latest main (recommended one-shot)
-SITE=erp.yourdomain.com bash ~/frappe-bench/apps/instacertify/scripts/hostinger_update.sh
+`erp.yourdomain.com` in the examples above is not a site name. Use the folder under `sites/` (`ls ~/frappe-bench/sites`). On this server that folder is `next.instacertify.com`.
 
-# Test a specific branch before merging to main
-SITE=erp.yourdomain.com BRANCH=cursor/doc-library-customer-testing-ui-307e bash ~/frappe-bench/apps/instacertify/scripts/hostinger_update.sh
+```bash
+# Update production to latest main
+cd ~/frappe-bench
+SITE=next.instacertify.com bash apps/instacertify/scripts/hostinger_update.sh
 
 # Smoke check only
-bench --site erp.yourdomain.com execute instacertify.setup.deploy_smoke.run
+bench --site next.instacertify.com execute instacertify.setup.deploy_smoke.run
 ```
