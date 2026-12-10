@@ -5042,6 +5042,95 @@ body body[data-route="Workspaces/instacertify-home"] .ce-block:has(.shortcut-wid
   display: none !important;
 }
 
+/* Action buttons keep their words, and the ink always contrasts with the fill.
+   Icon controls in the page head say what they do. The page itself stays inside
+   the screen; wide tables scroll inside their own box. */
+html body .page-actions .btn > .hidden-xs,
+html body .custom-actions .btn > .hidden-xs,
+html body .standard-actions .btn > .hidden-xs,
+html body .modal-footer .btn > .hidden-xs,
+html body .ic-flow-bar .btn > .hidden-xs,
+html body .ic-quote-cmd-actions .btn > .hidden-xs,
+html body .ic-cust-hub-actions .btn > .hidden-xs,
+html body .ic-docreq-cmd .btn > .hidden-xs {
+  display: inline !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+}
+
+html body .es-button:not([data-variant="solid"]):not([data-theme="red"]):not(.btn-danger) {
+  background: var(--ic-card, #ffffff) !important;
+  color: #1f2937 !important;
+  -webkit-text-fill-color: #1f2937 !important;
+  border: 1px solid var(--ic-line, #e7ebf2) !important;
+}
+
+html body .es-button[data-variant="solid"]:not([data-theme="red"]):not(.btn-danger) {
+  background: var(--ic-action, #315cf5) !important;
+  border-color: var(--ic-action, #315cf5) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body .es-button[data-theme="red"],
+html body .es-button.btn-danger[data-variant="solid"] {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html body .page-head .page-icon-group .icon-btn,
+html body .page-head .page-icon-group button {
+  width: auto !important;
+  min-width: 36px !important;
+  max-width: none !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  gap: 5px !important;
+  overflow: visible !important;
+}
+
+html body .page-head .page-icon-group .ic-icon-caption {
+  display: inline !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+html body .page-container,
+html body .layout-main,
+html body .layout-main-section-wrapper,
+html body .layout-main-section,
+html body .form-layout,
+html body .page-form {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
+html body .layout-main-section .form-grid,
+html body .layout-main-section .frappe-list,
+html body .list-row-container,
+html body .result-list {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 767px) {
+  body .page-container .page-head .page-actions .page-icon-group.hidden-xs {
+    display: inline-flex !important;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
 /* ==========================================================================
    Phone and tablet. Lead, Quotation, Customer, CRM and the other modules
    stay inside the screen. Desktop layout is unchanged from 1100px up.
