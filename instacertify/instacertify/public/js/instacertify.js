@@ -2348,12 +2348,41 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			(page && (page.icon_group || (page.page_actions && page.page_actions.find(".page-icon-group")))) ||
 			$(".page-head .page-icon-group").first();
 		if (!$group || !$group.length) return;
-		if ($group.attr("data-ic-styled") === "1" && $group.find(".icon-btn:not([data-ic-box])").length === 0) {
+		const needsCaption = $group.find(".icon-btn, button").filter(function () {
+			const $b = $(this);
+			const named = (
+				$b.attr("aria-label") ||
+				$b.attr("title") ||
+				$b.attr("data-original-title") ||
+				""
+			).trim();
+			return named && named.length <= 24 && !$b.find(".ic-icon-caption").length;
+		}).length;
+		if (
+			$group.attr("data-ic-styled") === "1" &&
+			$group.find(".icon-btn:not([data-ic-box])").length === 0 &&
+			!needsCaption
+		) {
 			return;
 		}
 		$group.removeClass("hide").addClass("ic-icon-group-ready");
 		$group.find(".icon-btn, button").each(function () {
 			const $b = $(this);
+			const caption = (
+				$b.attr("aria-label") ||
+				$b.attr("title") ||
+				$b.attr("data-original-title") ||
+				$b.attr("data-bs-original-title") ||
+				""
+			)
+				.replace(/\s+/g, " ")
+				.trim();
+			if (caption && caption.length <= 24 && !$b.find(".ic-icon-caption").length) {
+				if (!$b.attr("aria-label")) $b.attr("aria-label", caption);
+				$b.append(
+					`<span class="ic-icon-caption">${frappe.utils.escape_html(caption)}</span>`
+				);
+			}
 			// Kept as an attribute: the "anything left to do?" checks below read it with a selector.
 			if ($b.attr("data-ic-box") === "1") return;
 			const reload = isReloadIconBtn($b);
