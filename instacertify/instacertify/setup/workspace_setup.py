@@ -2153,8 +2153,10 @@ def _ensure_home_workspace():
 		"public": 1,
 		"is_hidden": 0,
 		"content": json.dumps(content),
-		"shortcuts": safe_shortcuts,
-		"links": safe_links,
+		# Shortcuts and link cards are the old Home tiles. The page draws the
+		# Business overview cards itself, so these child rows are not stored.
+		"shortcuts": [],
+		"links": [],
 	}
 
 	if frappe.db.exists("Workspace", name):
@@ -2166,10 +2168,6 @@ def _ensure_home_workspace():
 		ws.custom_blocks = []
 		ws.number_cards = []
 		ws.charts = []
-		for s in safe_shortcuts:
-			ws.append("shortcuts", s)
-		for l in safe_links:
-			ws.append("links", l)
 		ws.append("custom_blocks", {"custom_block_name": "Home Dashboard", "label": "Home Dashboard"})
 		ws.append("custom_blocks", {"custom_block_name": "CRM Lead Tracker", "label": "CRM Lead Tracker"})
 		for block in content:
