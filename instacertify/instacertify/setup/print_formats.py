@@ -165,7 +165,7 @@ IC_PRINT_TYPOGRAPHY_CSS = """
   .ic-mast-details, .ic-mast-details * {
     color: #111111 !important;
     font-family: 'Figtree', Arial, Helvetica, sans-serif !important;
-    text-align: left !important;
+    text-align: right !important;
   }
   .ic-mast-details {
     flex: 1 1 auto;
@@ -303,7 +303,7 @@ LETTERHEAD_BLOCK_HTML = """
         <td class="ic-mast-logo" style="width:42%;vertical-align:top;padding:0;text-align:left;">
           <img src="{{ logo }}" alt="Instacertify" style="max-height:48px;max-width:230px;display:block;"/>
         </td>
-        <td class="ic-mast-details" style="width:58%;vertical-align:top;text-align:left;padding:0 0 0 6mm;font-family:'Figtree', Arial, Helvetica, sans-serif;color:#111111;">
+        <td class="ic-mast-details" style="width:58%;vertical-align:top;text-align:right;padding:0 0 0 6mm;font-family:'Figtree', Arial, Helvetica, sans-serif;color:#111111;">
           <div class="ic-mast-legal" style="color:#065175;font-size:11pt;font-weight:700;line-height:1.2;margin:0 0 2px;white-space:nowrap;"><b>{{ legal }}</b></div>
           <div class="ic-mast-line">
             {%- if _addr_bits|length > 2 -%}{{ _addr_bits[:-2]|join(', ') }}{%- else -%}{{ address }}{%- endif -%}
@@ -363,7 +363,7 @@ QUOTE_PAGE_CHROME_CSS = """
     font-weight: 400;
     line-height: 1.35;
     letter-spacing: 0;
-    text-align: left;
+    text-align: right;
     white-space: nowrap;
     color: #111111;
   }
@@ -1276,7 +1276,7 @@ QUOTE_PREMIUM_CSS = """
   .ic-print-header .ic-mast-details div.ic-mast-legal b,
   .ic-print-header .ic-mast-details div.ic-mast-line {
     white-space: nowrap !important;
-    text-align: left !important;
+    text-align: right !important;
     line-height: 1.35 !important;
   }
   .ic-print-header .ic-mast-details div.ic-mast-line {
@@ -1285,7 +1285,7 @@ QUOTE_PREMIUM_CSS = """
   }
   .ic-print-header table.ic-mast-table td.ic-mast-details {
     max-width: none !important;
-    text-align: left !important;
+    text-align: right !important;
   }
 """
 
@@ -3069,7 +3069,7 @@ def letterhead_html() -> str:
       <div class="ic-mast-logo" style="flex:0 0 auto;min-width:0;">
         <img src="{logo}" alt="Instacertify" style="max-height:58px;max-width:280px;display:block;"/>
       </div>
-      <div class="ic-mast-details" style="flex:1 1 auto;max-width:64%;text-align:left;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:10px;line-height:1.45;letter-spacing:0;color:#111111;overflow:visible;white-space:normal;">
+      <div class="ic-mast-details" style="flex:1 1 auto;max-width:64%;text-align:right;font-family:'Figtree', Arial, Helvetica, sans-serif;font-size:10px;line-height:1.45;letter-spacing:0;color:#111111;overflow:visible;white-space:normal;">
         <div class="ic-mast-legal" style="color:#111111;font-size:11.5px;font-weight:700;line-height:1.35;letter-spacing:0.01em;padding:1px 0 2px;margin-bottom:6px;"><b>{legal}</b></div>
         <div class="ic-mast-plain" style="font-weight:400;">{addr_html}</div>
         <div class="ic-mast-plain" style="font-weight:400;">CIN {cin}</div>
