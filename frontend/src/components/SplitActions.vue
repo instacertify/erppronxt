@@ -2,7 +2,9 @@
   <div class="flex shrink-0 items-center gap-2">
     <Button
       v-if="quietLabel"
-      variant="ghost"
+      variant="subtle"
+      theme="gray"
+      size="sm"
       :icon-left="quietIcon"
       :label="quietLabel"
       :loading="quietLoading"
@@ -10,7 +12,9 @@
     />
     <div v-if="primaryLabel" class="ic-split inline-flex items-stretch">
       <Button
-        variant="solid"
+        variant="subtle"
+        theme="gray"
+        size="sm"
         :class="menu.length ? '!rounded-r-none' : ''"
         :icon-left="primaryIcon"
         :label="primaryLabel"
@@ -20,7 +24,9 @@
       <Dropdown v-if="menu.length" :options="menu">
         <template #default>
           <Button
-            variant="solid"
+            variant="subtle"
+            theme="gray"
+            size="sm"
             class="ic-split-more !rounded-l-none"
             icon="chevron-down"
             label="More actions"
@@ -31,7 +37,7 @@
     </div>
     <Dropdown v-else-if="menu.length" :options="menu">
       <template #default>
-        <Button variant="ghost" icon-left="external-link" label="Open in desk" />
+        <Button variant="subtle" theme="gray" size="sm" icon-left="external-link" label="Open in desk" />
       </template>
     </Dropdown>
   </div>
@@ -56,6 +62,6 @@ defineEmits(["quiet", "primary"]);
 
 <style>
 .ic-split-more {
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 1px 0 0 #e5e7eb;
 }
 </style>

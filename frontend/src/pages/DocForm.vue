@@ -41,7 +41,7 @@
       <div class="mt-4">
         <textarea v-model="commentDraft" rows="3" placeholder="Write a comment" class="w-full rounded-md border border-[#e7ebf2] px-3 py-2 text-sm outline-none focus:border-[var(--ic-navy)]"></textarea>
         <div class="mt-2 flex items-center gap-2">
-          <Button variant="solid" :loading="commenting" @click="sendComment">Comment</Button>
+          <Button variant="subtle" theme="gray" size="sm" :loading="commenting" label="Comment" @click="sendComment" />
           <span v-if="commentError" class="text-sm text-[#be3535]">{{ commentError }}</span>
         </div>
       </div>

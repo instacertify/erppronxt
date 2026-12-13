@@ -122,11 +122,3 @@ body,
   }
 }
 
-button.bg-surface-gray-7 {
-  background-color: var(--ic-navy) !important;
-  border-color: var(--ic-navy) !important;
-}
-
-button.bg-surface-gray-7:hover {
-  background-color: var(--ic-navy-hover) !important;
-}

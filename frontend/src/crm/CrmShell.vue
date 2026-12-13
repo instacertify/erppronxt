@@ -119,8 +119,8 @@
             <input v-model="draft[field.fieldname]" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1" />
           </label>
           <span v-if="createStatus" class="pb-1 text-sm text-ink-gray-6">Status: {{ createStatus }}</span>
-          <Button variant="solid" :loading="saving" @click="create">Create</Button>
-          <Button variant="outline" @click="creating = false">Cancel</Button>
+          <Button variant="subtle" theme="gray" size="sm" :loading="saving" label="Create" @click="create" />
+          <Button variant="subtle" theme="gray" size="sm" label="Cancel" @click="creating = false" />
           <span v-if="createError" class="text-sm text-[#be3535]">{{ createError }}</span>
         </div>
       </div>

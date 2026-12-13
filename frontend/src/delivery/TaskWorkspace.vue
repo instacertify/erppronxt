@@ -69,8 +69,8 @@
             {{ view === 'projects' ? 'Project name' : 'Subject' }}
             <input v-model="draft" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1" />
           </label>
-          <Button variant="solid" :loading="saving" @click="createRecord">Create</Button>
-          <Button variant="outline" @click="creating = false">Cancel</Button>
+          <Button variant="subtle" theme="gray" size="sm" :loading="saving" label="Create" @click="createRecord" />
+          <Button variant="subtle" theme="gray" size="sm" label="Cancel" @click="creating = false" />
           <span v-if="createError" class="text-sm text-[#be3535]">{{ createError }}</span>
         </div>
 

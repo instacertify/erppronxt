@@ -48,9 +48,9 @@
         @open="open"
       />
       <div v-if="!loading && (page || hasMore)" class="mt-3 flex items-center gap-2">
-        <Button variant="outline" :disabled="!page" @click="newer">Newer</Button>
+        <Button variant="subtle" theme="gray" size="sm" :disabled="!page" label="Newer" @click="newer" />
         <span class="text-sm text-[#64748b]">Page {{ page + 1 }}</span>
-        <Button variant="outline" :disabled="!hasMore" @click="older">Older</Button>
+        <Button variant="subtle" theme="gray" size="sm" :disabled="!hasMore" label="Older" @click="older" />
       </div>
       <div v-if="creating" class="mt-4 max-w-md rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
         <h2 class="mb-3 font-semibold">New {{ area.title }}</h2>
@@ -60,8 +60,8 @@
         </label>
         <p v-if="createError" class="mb-2 text-sm text-[#be3535]">{{ createError }}</p>
         <div class="flex gap-2">
-          <Button variant="solid" :loading="saving" @click="create">Create</Button>
-          <Button variant="outline" @click="creating = false">Cancel</Button>
+          <Button variant="subtle" theme="gray" size="sm" :loading="saving" label="Create" @click="create" />
+          <Button variant="subtle" theme="gray" size="sm" label="Cancel" @click="creating = false" />
         </div>
       </div>
     </template>

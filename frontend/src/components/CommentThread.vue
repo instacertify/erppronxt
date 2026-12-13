@@ -5,7 +5,8 @@
       <div class="h-px w-full bg-outline-gray-2"></div>
       <Button
         class="absolute left-1/2 -translate-x-1/2 bg-white"
-        variant="outline"
+        variant="subtle"
+        theme="gray"
         size="sm"
         :label="`Show ${older.length} older ${older.length === 1 ? 'comment' : 'comments'}`"
         @click="showOlder = true"

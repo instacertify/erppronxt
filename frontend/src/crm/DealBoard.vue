@@ -18,7 +18,7 @@
         <button
           v-if="column.drop"
           type="button"
-          class="inline-flex h-7 items-center gap-1 rounded px-1.5 text-xs text-ink-gray-6 hover:bg-surface-gray-3"
+          class="inline-flex h-7 items-center gap-1 rounded bg-surface-gray-2 px-2 text-sm text-ink-gray-8 hover:bg-surface-gray-3"
           @click="emit('add', column.status)"
         >
           <FeatherIcon name="plus" class="h-3.5 w-3.5" />

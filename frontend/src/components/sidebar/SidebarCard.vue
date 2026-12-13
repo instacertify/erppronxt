@@ -5,7 +5,8 @@
     <Button
       v-if="action?.label"
       class="mt-3 w-full"
-      variant="solid"
+      variant="subtle"
+      theme="gray"
       size="sm"
       :label="action.label"
       @click="action.onClick && action.onClick()"
