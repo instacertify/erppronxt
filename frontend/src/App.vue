@@ -1,10 +1,20 @@
 <template>
   <div class="flex h-full min-h-screen bg-[#f5f7fb] text-[#202938]">
-    <aside class="flex w-64 shrink-0 flex-col border-r border-[#e7ebf2] bg-white">
-      <router-link to="/" class="flex items-center gap-2 px-4 py-4">
+    <button
+      v-if="menuOpen"
+      type="button"
+      class="fixed inset-0 z-10 bg-[#0f172a]/40 md:hidden"
+      aria-label="Close menu"
+      @click="menuOpen = false"
+    ></button>
+    <aside
+      class="fixed inset-y-0 left-0 z-20 flex w-64 shrink-0 flex-col border-r border-[#e7ebf2] bg-white md:static"
+      :class="menuOpen ? 'flex' : 'hidden md:flex'"
+    >
+      <router-link to="/" class="flex items-center gap-2 px-4 py-4" @click="menuOpen = false">
         <span class="text-lg font-bold text-[#065175]">Instacertify</span>
       </router-link>
-      <nav class="flex-1 overflow-auto px-2 pb-4">
+      <nav class="flex-1 overflow-auto px-2 pb-4" @click="menuOpen = false">
         <div v-for="group in nav" :key="group.label" class="mb-4">
           <div class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-[#64748b]">
             {{ group.label }}
@@ -21,14 +31,23 @@
         </div>
       </nav>
     </aside>
-    <main class="min-w-0 flex-1 overflow-auto">
-      <router-view />
-    </main>
+    <div class="flex min-w-0 flex-1 flex-col">
+      <div class="flex items-center border-b border-[#e7ebf2] bg-white px-4 py-2 md:hidden">
+        <button type="button" class="text-sm font-semibold text-[#315cf5]" @click="menuOpen = !menuOpen">
+          {{ menuOpen ? "Close menu" : "Menu" }}
+        </button>
+      </div>
+      <main class="min-w-0 flex-1 overflow-auto">
+        <router-view />
+      </main>
+    </div>
   </div>
 </template>
 
 <script setup>
+import { ref } from "vue";
 import { groups } from "./areas";
 
 const nav = groups();
+const menuOpen = ref(false);
 </script>

@@ -1,63 +1,70 @@
 <template>
-  <div class="p-6">
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-bold text-[#065175]">{{ area?.title || "Records" }}</h1>
-        <p class="text-sm text-[#64748b]">{{ area?.doctype }}</p>
-      </div>
-      <div class="flex gap-2">
-        <Button variant="outline" @click="load">Refresh</Button>
-        <Button v-if="area?.create" variant="solid" icon-left="plus" @click="creating = true">
-          New
-        </Button>
-      </div>
+  <div class="mx-auto max-w-6xl p-4 sm:p-6">
+    <div v-if="!area" class="rounded-xl border border-[#e7ebf2] bg-white p-6">
+      <h1 class="text-xl font-bold text-[#065175]">Page not found</h1>
+      <p class="mt-2 text-sm text-[#64748b]">That area is not part of this frontend.</p>
+      <router-link class="mt-4 inline-block text-sm font-semibold text-[#315cf5]" to="/">Back home</router-link>
     </div>
-    <p v-if="error" class="mb-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">
-      {{ error }}
-    </p>
-    <div v-if="loading" class="text-sm text-[#64748b]">Loading {{ area?.title }}…</div>
-    <div v-else class="overflow-hidden rounded-xl border border-[#e7ebf2] bg-white">
-      <table class="w-full text-left text-sm">
-        <thead class="bg-[#f8fafc] text-xs uppercase tracking-wide text-[#64748b]">
-          <tr>
-            <th v-for="label in area?.labels || []" :key="label" class="px-3 py-2 font-semibold">
-              {{ label }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="!rows.length">
-            <td class="px-3 py-6 text-[#64748b]" :colspan="area?.labels?.length || 1">
-              No records yet.
-            </td>
-          </tr>
-          <tr
-            v-for="row in rows"
-            :key="row.name"
-            class="cursor-pointer border-t border-[#e7ebf2] hover:bg-[#f8fafc]"
-            @click="open(row)"
-          >
-            <td v-for="field in area?.fields || []" :key="field" class="px-3 py-2">
-              {{ row[field] ?? "" }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div v-if="creating" class="mt-4 max-w-md rounded-xl border border-[#e7ebf2] bg-white p-4">
-      <h2 class="mb-3 font-semibold">New {{ area.title }}</h2>
-      <label v-for="field in area.create" :key="field.fieldname" class="mb-3 block text-sm">
-        {{ field.label }}
-        <input
-          v-model="draft[field.fieldname]"
-          class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2"
-        />
-      </label>
-      <div class="flex gap-2">
-        <Button variant="solid" :loading="saving" @click="create">Create</Button>
-        <Button variant="outline" @click="creating = false">Cancel</Button>
+    <template v-else>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-xl font-bold text-[#065175]">{{ area.title }}</h1>
+          <p class="text-sm text-[#64748b]">{{ area.doctype }}</p>
+        </div>
+        <div class="flex gap-2">
+          <Button variant="outline" :loading="loading" @click="load">Refresh</Button>
+          <Button v-if="area.create" variant="solid" icon-left="plus" @click="openCreate">New</Button>
+        </div>
       </div>
-    </div>
+      <input
+        v-model="query"
+        type="search"
+        placeholder="Search this list"
+        class="mb-3 w-full max-w-sm rounded-md border border-[#e7ebf2] bg-white px-3 py-2 text-sm outline-none focus:border-[#315cf5] focus:ring-2 focus:ring-[#315cf5]/20"
+      />
+      <p v-if="error" class="mb-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">
+        {{ error }}
+      </p>
+      <div v-if="loading" class="space-y-2">
+        <div v-for="n in 4" :key="n" class="h-10 animate-pulse rounded-lg bg-[#e7ebf2]"></div>
+      </div>
+      <div v-else-if="!error" class="overflow-x-auto rounded-xl border border-[#e7ebf2] bg-white shadow-sm">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-[#f8fafc] text-xs uppercase tracking-wide text-[#64748b]">
+            <tr>
+              <th v-for="label in area.labels" :key="label" class="px-3 py-2 font-semibold">{{ label }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!filtered.length">
+              <td class="px-3 py-8 text-[#64748b]" :colspan="area.labels.length">
+                {{ query ? "Nothing matches that search." : "No records yet." }}
+              </td>
+            </tr>
+            <tr
+              v-for="row in filtered"
+              :key="row.name"
+              class="cursor-pointer border-t border-[#e7ebf2] hover:bg-[#f8fafc]"
+              @click="open(row)"
+            >
+              <td v-for="field in area.fields" :key="field" class="px-3 py-2">{{ display(row[field]) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-if="creating" class="mt-4 max-w-md rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
+        <h2 class="mb-3 font-semibold">New {{ area.title }}</h2>
+        <label v-for="field in area.create" :key="field.fieldname" class="mb-3 block text-sm">
+          {{ field.label }}
+          <input v-model="draft[field.fieldname]" class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2" />
+        </label>
+        <p v-if="createError" class="mb-2 text-sm text-[#be3535]">{{ createError }}</p>
+        <div class="flex gap-2">
+          <Button variant="solid" :loading="saving" @click="create">Create</Button>
+          <Button variant="outline" @click="creating = false">Cancel</Button>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -76,20 +83,32 @@ const loading = ref(false);
 const error = ref("");
 const creating = ref(false);
 const saving = ref(false);
+const createError = ref("");
+const query = ref("");
 const draft = reactive({});
+
+const filtered = computed(() => {
+  const needle = query.value.trim().toLowerCase();
+  if (!needle) return rows.value;
+  return rows.value.filter((row) =>
+    (area.value?.fields || []).some((field) => String(row[field] ?? "").toLowerCase().includes(needle))
+  );
+});
+
+function display(value) {
+  if (value == null || value === "") return "—";
+  return value;
+}
 
 async function load() {
   if (!area.value) return;
   loading.value = true;
   error.value = "";
+  rows.value = [];
   try {
     rows.value = await listDocs(area.value.doctype, area.value.fields);
   } catch (err) {
-    rows.value = [];
-    error.value =
-      err.status === 403 || err.status === 401
-        ? "Sign in to the desk to load these records."
-        : err.message;
+    error.value = err.message;
   } finally {
     loading.value = false;
   }
@@ -99,19 +118,36 @@ function open(row) {
   router.push(`/list/${props.area}/${encodeURIComponent(row.name)}`);
 }
 
+function openCreate() {
+  createError.value = "";
+  (area.value.create || []).forEach((field) => {
+    draft[field.fieldname] = "";
+  });
+  creating.value = true;
+}
+
 async function create() {
+  const missing = (area.value.create || []).filter((field) => field.reqd && !String(draft[field.fieldname] || "").trim());
+  if (missing.length) {
+    createError.value = `Enter ${missing.map((field) => field.label).join(", ")}.`;
+    return;
+  }
   saving.value = true;
-  error.value = "";
+  createError.value = "";
   try {
     const doc = await createDoc(area.value.doctype, { ...draft });
     creating.value = false;
     router.push(`/list/${props.area}/${encodeURIComponent(doc.name)}`);
   } catch (err) {
-    error.value = err.message;
+    createError.value = err.message;
   } finally {
     saving.value = false;
   }
 }
 
-watch(() => props.area, load, { immediate: true });
+watch(() => props.area, () => {
+  query.value = "";
+  creating.value = false;
+  load();
+}, { immediate: true });
 </script>

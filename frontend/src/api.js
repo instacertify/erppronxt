@@ -13,14 +13,33 @@ async function request(path, options = {}) {
   if (token && options.method && options.method !== "GET") {
     headers["X-Frappe-CSRF-Token"] = token;
   }
-  const response = await fetch(path, {
-    credentials: "include",
-    ...options,
-    headers,
-  });
-  const body = await response.json().catch(() => ({}));
+  let response;
+  try {
+    response = await fetch(path, { credentials: "include", ...options, headers });
+  } catch (cause) {
+    const error = new Error("The site did not answer. Check the connection and try again.");
+    error.status = 0;
+    error.cause = cause;
+    throw error;
+  }
+  const text = await response.text();
+  let body = {};
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = {};
+    }
+  }
   if (!response.ok) {
-    const error = new Error(body.exc_type || body.message || "Request failed");
+    const message =
+      body.exception ||
+      body.exc_type ||
+      body.message ||
+      (response.status === 401 || response.status === 403
+        ? "Sign in to the desk to load these records."
+        : `The site returned ${response.status}.`);
+    const error = new Error(String(message).replace(/<[^>]+>/g, "").slice(0, 240));
     error.status = response.status;
     throw error;
   }
