@@ -41,10 +41,10 @@ async function request(path, options = {}) {
   return body;
 }
 
-export function listDocs(doctype, fields, start = 0) {
+export function listDocs(doctype, fields, start = 0, limit = 50) {
   const params = new URLSearchParams({
     fields: JSON.stringify(fields),
-    limit_page_length: "50",
+    limit_page_length: String(limit),
     limit_start: String(start),
     order_by: "modified desc",
   });

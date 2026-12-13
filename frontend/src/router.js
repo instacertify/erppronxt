@@ -2,18 +2,28 @@ import Home from "./pages/Home.vue";
 import DocList from "./pages/DocList.vue";
 import DocForm from "./pages/DocForm.vue";
 import Hub from "./pages/Hub.vue";
+import CrmShell from "./crm/CrmShell.vue";
 import Missing from "./pages/Missing.vue";
 import { areaPath, findHubByArea, hubs } from "./areas";
 
-const hubRoutes = hubs.flatMap((hub) => [
-  { path: `/${hub.name}`, component: Hub, props: { hub: hub.name } },
-  {
-    path: `/${hub.name}/:area`,
-    component: Hub,
-    props: (route) => ({ hub: hub.name, area: route.params.area }),
-  },
-  { path: `/${hub.name}/:area/:name`, component: DocForm, props: true },
-]);
+const hubRoutes = hubs.flatMap((hub) => {
+  if (hub.name === "sales") {
+    return [
+      { path: "/sales", component: CrmShell },
+      { path: "/sales/:area", component: CrmShell, props: true },
+      { path: "/sales/:area/:name", component: CrmShell, props: true },
+    ];
+  }
+  return [
+    { path: `/${hub.name}`, component: Hub, props: { hub: hub.name } },
+    {
+      path: `/${hub.name}/:area`,
+      component: Hub,
+      props: (route) => ({ hub: hub.name, area: route.params.area }),
+    },
+    { path: `/${hub.name}/:area/:name`, component: DocForm, props: true },
+  ];
+});
 
 export const routes = [
   { path: "/", name: "home", component: Home },

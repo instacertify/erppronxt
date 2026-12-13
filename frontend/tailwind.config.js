@@ -1,3 +1,5 @@
+import frappeTheme from "frappe-ui/src/tailwind/plugin.js";
+
 export default {
   content: [
     "./index.html",
@@ -12,5 +14,5 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [frappeTheme],
 };

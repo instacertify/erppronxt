@@ -1,5 +1,8 @@
 <template>
-  <div class="flex h-full min-h-screen bg-[#f5f7fb] text-[#202938]">
+  <div v-if="salesWorkspace" class="h-screen min-h-0">
+    <router-view />
+  </div>
+  <div v-else class="flex h-full min-h-screen bg-[#f5f7fb] text-[#202938]">
     <button
       v-if="menuOpen"
       type="button"
@@ -63,13 +66,14 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { hubs, looseGroups } from "./areas";
 
 const route = useRoute();
 const rest = looseGroups();
 const menuOpen = ref(false);
+const salesWorkspace = computed(() => route.path === "/sales" || route.path.startsWith("/sales/"));
 
 function hubOpen(name) {
   return route.path === `/${name}` || route.path.startsWith(`/${name}/`);
