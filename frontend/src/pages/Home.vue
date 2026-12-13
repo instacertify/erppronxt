@@ -14,7 +14,27 @@
       {{ banner }}
       <a v-if="needsSignIn" class="ml-2 font-semibold text-[#315cf5]" href="/login?redirect-to=/ic-app/">Sign in</a>
     </p>
-    <div v-for="group in nav" :key="group.label" class="mb-6">
+    <div class="mb-8 grid gap-4 lg:grid-cols-3">
+      <router-link
+        v-for="hub in hubs"
+        :key="hub.name"
+        :to="`/${hub.name}`"
+        class="rounded-xl border border-[#e7ebf2] bg-white p-5 shadow-sm transition hover:border-[#315cf5]"
+      >
+        <div class="text-lg font-bold text-[#065175]">{{ hub.title }}</div>
+        <p class="mt-1 text-sm text-[#64748b]">{{ hub.summary }}</p>
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-3">
+          <div v-for="item in hubAreas(hub)" :key="item.name">
+            <div class="text-xs text-[#64748b]">{{ item.title }}</div>
+            <div class="text-lg font-bold text-[#065175]">
+              <span v-if="loading" class="inline-block h-6 w-8 animate-pulse rounded bg-[#e7ebf2]"></span>
+              <span v-else>{{ counts[item.name] ?? "—" }}</span>
+            </div>
+          </div>
+        </div>
+      </router-link>
+    </div>
+    <div v-for="group in rest" :key="group.label" class="mb-6">
       <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-[#64748b]">{{ group.label }}</h2>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <router-link
@@ -38,10 +58,10 @@
 <script setup>
 import { onMounted, reactive, ref } from "vue";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import { areas, groups } from "../areas";
+import { areas, hubAreas, hubs, looseGroups } from "../areas";
 import { countDocs, sessionUser } from "../api";
 
-const nav = groups();
+const rest = looseGroups();
 const counts = reactive({});
 const user = ref("");
 const banner = ref("");

@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-auto max-w-6xl p-4 sm:p-6">
+  <div :class="embedded ? '' : 'mx-auto max-w-6xl p-4 sm:p-6'">
     <div v-if="!area" class="rounded-xl border border-[#e7ebf2] bg-white p-6">
       <h1 class="text-xl font-bold text-[#065175]">Page not found</h1>
       <p class="mt-2 text-sm text-[#64748b]">That area is not part of this frontend.</p>
@@ -7,11 +7,11 @@
     </div>
     <template v-else>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div v-if="!embedded">
           <h1 class="text-xl font-bold text-[#065175]">{{ area.title }}</h1>
           <p class="text-sm text-[#64748b]">{{ area.doctype }}</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex gap-2" :class="embedded ? 'ml-auto' : ''">
           <Button variant="outline" :loading="loading" @click="load">Refresh</Button>
           <Button v-if="area.create" variant="solid" icon-left="plus" @click="openCreate">New</Button>
         </div>
@@ -80,11 +80,11 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import { findArea } from "../areas";
+import { areaPath, findArea } from "../areas";
 import { createDoc, listDocs } from "../api";
 import { createPayload } from "../form-data";
 
-const props = defineProps({ area: String });
+const props = defineProps({ area: String, embedded: Boolean });
 const router = useRouter();
 const area = computed(() => findArea(props.area));
 const rows = ref([]);
@@ -154,7 +154,7 @@ function older() {
 }
 
 function open(row) {
-  router.push(`/list/${props.area}/${encodeURIComponent(row.name)}`);
+  router.push(areaPath(props.area, row.name));
 }
 
 function openCreate() {
@@ -181,7 +181,7 @@ async function create() {
     const doc = await createDoc(doctype, values);
     if (!doc?.name) throw new Error("The record was saved but the site did not return its name.");
     creating.value = false;
-    router.push(`/list/${areaName}/${encodeURIComponent(doc.name)}`);
+    router.push(areaPath(areaName, doc.name));
   } catch (err) {
     createError.value = err.message;
   } finally {

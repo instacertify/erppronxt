@@ -1,6 +1,8 @@
 <template>
   <div class="mx-auto max-w-3xl p-4 sm:p-6">
-    <button class="text-sm font-semibold text-[#315cf5]" type="button" @click="back">Back to list</button>
+    <button class="text-sm font-semibold text-[#315cf5]" type="button" @click="back">
+      Back to {{ area?.title || "home" }}
+    </button>
     <div class="mt-2 mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl font-bold text-[#065175]">{{ name }}</h1>
@@ -35,7 +37,7 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import { findArea } from "../areas";
+import { areaPath, findArea } from "../areas";
 import { getDoc, saveDoc } from "../api";
 import { changedValues } from "../form-data";
 
@@ -75,7 +77,7 @@ function display(value) {
 }
 
 function back() {
-  router.push(area.value ? `/list/${props.area}` : "/");
+  router.push(area.value ? areaPath(props.area) : "/");
 }
 
 async function load() {

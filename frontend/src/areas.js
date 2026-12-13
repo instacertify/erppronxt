@@ -131,7 +131,7 @@ export const areas = [
     labels: ["Invoice", "Customer", "Status", "Total", "Date"],
   },
   {
-    group: "Finance",
+    group: "Purchase",
     name: "purchase-invoices",
     title: "Purchase invoices",
     doctype: "Purchase Invoice",
@@ -186,14 +186,50 @@ export const areas = [
   },
 ];
 
+export const hubs = [
+  {
+    name: "hrms",
+    title: "HRMS",
+    summary: "Employees, leave, salary slips, and expense claims.",
+    areas: ["employees", "leave", "salary", "expenses"],
+  },
+  {
+    name: "sales",
+    title: "Sales",
+    summary: "Leads, customers, opportunities, quotations, invoices, and payments.",
+    areas: ["leads", "customers", "opportunities", "quotations", "sales-invoices", "payments"],
+  },
+  {
+    name: "testing-labs",
+    title: "Testing and labs",
+    summary: "Testing requests, samples, laboratories, documents, and dispatch.",
+    areas: ["testing", "samples", "labs", "documents", "dispatch"],
+  },
+];
+
 export function findArea(name) {
   return areas.find((area) => area.name === name);
 }
 
-export function groups() {
+export function findHub(name) {
+  return hubs.find((hub) => hub.name === name);
+}
+
+export function findHubByArea(areaName) {
+  return hubs.find((hub) => hub.areas.includes(areaName));
+}
+
+export function hubAreas(hub) {
+  if (!hub) return [];
+  return hub.areas.map((name) => findArea(name)).filter(Boolean);
+}
+
+export function looseGroups() {
+  const claimed = new Set(hubs.flatMap((hub) => hub.areas));
   const order = [];
   const map = {};
   areas.forEach((area) => {
+    if (claimed.has(area.name)) return;
     if (!map[area.group]) {
       map[area.group] = [];
       order.push(area.group);
@@ -201,4 +237,11 @@ export function groups() {
     map[area.group].push(area);
   });
   return order.map((label) => ({ label, items: map[label] }));
+}
+
+export function areaPath(areaName, docName) {
+  const hub = findHubByArea(areaName);
+  const base = hub ? `/${hub.name}/${areaName}` : `/list/${areaName}`;
+  if (!docName) return base;
+  return `${base}/${encodeURIComponent(docName)}`;
 }

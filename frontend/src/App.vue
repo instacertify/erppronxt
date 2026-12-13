@@ -15,7 +15,18 @@
         <span class="text-lg font-bold text-[#065175]">Instacertify</span>
       </router-link>
       <nav class="flex-1 overflow-auto px-2 pb-4" @click="menuOpen = false">
-        <div v-for="group in nav" :key="group.label" class="mb-4">
+        <div class="mb-4">
+          <router-link
+            v-for="hub in hubs"
+            :key="hub.name"
+            :to="`/${hub.name}`"
+            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[#eef3ff]"
+            :class="hubOpen(hub.name) ? 'bg-[#eef3ff] font-semibold text-[#315cf5]' : ''"
+          >
+            {{ hub.title }}
+          </router-link>
+        </div>
+        <div v-for="group in rest" :key="group.label" class="mb-4">
           <div class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-[#64748b]">
             {{ group.label }}
           </div>
@@ -46,8 +57,14 @@
 
 <script setup>
 import { ref } from "vue";
-import { groups } from "./areas";
+import { useRoute } from "vue-router";
+import { hubs, looseGroups } from "./areas";
 
-const nav = groups();
+const route = useRoute();
+const rest = looseGroups();
 const menuOpen = ref(false);
+
+function hubOpen(name) {
+  return route.path === `/${name}` || route.path.startsWith(`/${name}/`);
+}
 </script>
