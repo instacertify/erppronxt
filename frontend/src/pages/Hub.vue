@@ -12,7 +12,7 @@
         <router-link
           v-for="item in members"
           :key="item.name"
-          :to="`/${hub.name}/${item.name}`"
+          :to="areaPath(item.name)"
           class="shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold"
           :class="item.name === area ? 'border-[#315cf5] bg-[#315cf5] text-white' : 'border-[#e7ebf2] bg-white text-[#202938]'"
         >
@@ -32,7 +32,7 @@
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
 import DocList from "./DocList.vue";
-import { findHub, hubAreas } from "../areas";
+import { areaPath, findHub, hubAreas } from "../areas";
 
 const props = defineProps({ hub: String, area: String });
 const router = useRouter();

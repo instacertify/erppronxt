@@ -58,7 +58,7 @@ export const sections = [
   {
     id: "purchase",
     title: "Purchase",
-    to: "/list/purchase-invoices",
+    to: "/finance",
     insights: [
       { key: "unpaid-bills", label: "Unpaid bills", area: "purchase-invoices", doctype: "Purchase Invoice", attention: true, filters: { status: ["in", ["Unpaid", "Overdue", "Partly Paid"]] } },
       { key: "money-paid", label: "Money paid", area: "payments", doctype: "Payment Entry", filters: { payment_type: "Pay" } },

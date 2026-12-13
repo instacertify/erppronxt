@@ -260,7 +260,20 @@ export function looseGroups() {
   return order.map((label) => ({ label, items: map[label] }));
 }
 
+const financePages = {
+  "sales-invoices": "invoices",
+  payments: "payments",
+  "purchase-invoices": "bills",
+  expenses: "expenses",
+  salary: "payroll",
+};
+
 export function areaPath(areaName, docName) {
+  if (financePages[areaName]) {
+    const base = `/finance/${financePages[areaName]}`;
+    if (!docName) return base;
+    return `${base}/${encodeURIComponent(docName)}`;
+  }
   const hub = findHubByArea(areaName);
   const base = hub ? `/${hub.name}/${areaName}` : `/list/${areaName}`;
   if (!docName) return base;

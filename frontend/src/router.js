@@ -4,6 +4,7 @@ import DocForm from "./pages/DocForm.vue";
 import Hub from "./pages/Hub.vue";
 import CrmShell from "./crm/CrmShell.vue";
 import TaskWorkspace from "./delivery/TaskWorkspace.vue";
+import FinanceShell from "./finance/FinanceShell.vue";
 import Missing from "./pages/Missing.vue";
 import { areaPath, findHubByArea, hubs } from "./areas";
 
@@ -28,6 +29,13 @@ const hubRoutes = hubs.flatMap((hub) => {
 
 export const routes = [
   { path: "/", name: "home", component: Home },
+  { path: "/hrms/salary", redirect: "/finance/payroll" },
+  { path: "/hrms/expenses", redirect: "/finance/expenses" },
+  { path: "/sales/sales-invoices", redirect: "/finance/invoices" },
+  { path: "/sales/payments", redirect: "/finance/payments" },
+  { path: "/finance", component: FinanceShell },
+  { path: "/finance/:page", component: FinanceShell, props: true },
+  { path: "/finance/:page/:name", component: FinanceShell, props: true },
   { path: "/delivery", redirect: "/delivery/tasks" },
   { path: "/delivery/tasks", component: TaskWorkspace },
   { path: "/delivery/tasks/:name", component: TaskWorkspace, props: true },
@@ -53,6 +61,8 @@ export function installRouter(router) {
     if (to.params.area === "calendar") {
       return to.name === "form" ? `/delivery/events/${encodeURIComponent(to.params.name)}` : "/delivery/events";
     }
+    const next = areaPath(to.params.area, to.name === "form" ? to.params.name : undefined);
+    if (next.startsWith("/finance")) return next;
     const hub = findHubByArea(to.params.area);
     if (!hub) return true;
     return areaPath(to.params.area, to.name === "form" ? to.params.name : undefined);
