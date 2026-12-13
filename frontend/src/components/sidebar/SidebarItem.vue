@@ -3,7 +3,7 @@
     data-slot="sidebar-item"
     :data-state="resolvedActive ? 'active' : 'inactive'"
     class="group/sidebar-item flex h-7 items-center rounded-md transition"
-    :class="resolvedActive ? 'bg-white text-ink-gray-9 shadow-sm' : 'text-ink-gray-7 hover:bg-surface-gray-3'"
+    :class="resolvedActive ? 'ic-raise bg-white text-ink-gray-9' : 'text-ink-gray-7 hover:bg-surface-gray-3'"
   >
     <router-link
       v-if="route"

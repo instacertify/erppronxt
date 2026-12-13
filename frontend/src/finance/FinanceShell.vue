@@ -50,6 +50,7 @@
 
       <div v-else-if="page === 'cashflow'" class="min-h-0 flex-1 overflow-auto p-4">
         <div class="mx-auto max-w-4xl space-y-6">
+          <div class="ic-raise rounded-lg">
           <div class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-outline-gray-2 bg-outline-gray-2 md:grid-cols-4">
             <div v-for="stat in stats" :key="stat.label" class="bg-surface-white px-4 py-3">
               <div class="text-xs text-ink-gray-5">{{ stat.label }}</div>
@@ -59,8 +60,9 @@
               </div>
             </div>
           </div>
+          </div>
 
-          <section v-if="monthlyBars.length" class="h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
+          <section v-if="monthlyBars.length" class="ic-raise h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
             <BarChart v-bind="moneyBars" />
           </section>
 
@@ -69,7 +71,7 @@
             <div v-if="loading" class="space-y-2">
               <div v-for="n in 4" :key="n" class="h-10 animate-pulse rounded-lg bg-surface-gray-2"></div>
             </div>
-            <div v-else class="divide-y divide-outline-gray-1 rounded-lg border border-outline-gray-1 bg-surface-white">
+            <div v-else class="ic-raise divide-y divide-outline-gray-1 rounded-lg border border-outline-gray-1 bg-surface-white">
               <button
                 v-for="row in flowRows"
                 :key="row.name"
@@ -85,7 +87,7 @@
             </div>
           </section>
 
-          <section v-if="flowSlices.length" class="h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
+          <section v-if="flowSlices.length" class="ic-raise h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
             <DonutChart
               :data="flowSlices"
               category="label"
@@ -96,7 +98,7 @@
             />
           </section>
 
-          <section v-if="spend.length" class="h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
+          <section v-if="spend.length" class="ic-raise h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
             <DonutChart
               :data="spend"
               category="category"
@@ -113,7 +115,7 @@
         <div v-if="loading" class="space-y-2">
           <div v-for="n in 6" :key="n" class="h-10 animate-pulse rounded-lg bg-surface-gray-2"></div>
         </div>
-        <div v-else class="overflow-hidden rounded-lg border border-outline-gray-1 bg-surface-white">
+        <div v-else class="ic-raise overflow-hidden rounded-lg border border-outline-gray-1 bg-surface-white">
           <div class="grid grid-cols-[8rem_minmax(0,1fr)_8rem_8rem] gap-2 bg-surface-gray-1 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">
             <span>Date</span>
             <span>Name</span>

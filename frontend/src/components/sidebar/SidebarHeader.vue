@@ -5,7 +5,7 @@
         <button
           type="button"
           class="flex h-10 items-center rounded-md px-1.5 duration-300 ease-in-out"
-          :class="collapsed ? 'w-auto' : open ? 'w-full bg-white shadow-sm' : 'w-full hover:bg-surface-gray-3'"
+          :class="collapsed ? 'w-auto' : open ? 'ic-raise w-full bg-white' : 'w-full hover:bg-surface-gray-3'"
         >
           <HeaderFace :open="open" />
           <FeatherIcon

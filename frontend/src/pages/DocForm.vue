@@ -23,7 +23,7 @@
     <div v-if="loading" class="space-y-2">
       <div v-for="n in 4" :key="n" class="h-12 animate-pulse rounded-lg bg-[#e7ebf2]"></div>
     </div>
-    <div v-else-if="area && !loadError" class="rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
+    <div v-else-if="area && !loadError" class="ic-raise rounded-xl border border-[#e7ebf2] bg-white p-4">
       <label v-for="field in editable" :key="field" class="mb-3 block text-sm font-medium">
         {{ labelFor(field) }}
         <input
@@ -35,7 +35,7 @@
       </label>
     </div>
     <p v-else-if="!area" class="text-sm text-[#64748b]">That record page is not part of this frontend.</p>
-    <section v-if="area && name && !loadError" class="mt-6 rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
+    <section v-if="area && name && !loadError" class="ic-raise mt-6 rounded-xl border border-[#e7ebf2] bg-white p-4">
       <h2 class="mb-4 text-sm font-semibold text-ink-gray-8">Comments</h2>
       <CommentThread :comments="thread" />
       <div class="mt-4">

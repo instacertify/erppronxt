@@ -1,5 +1,5 @@
 <template>
-  <div v-show="!collapsed" data-slot="sidebar-card" class="rounded-lg border border-outline-gray-2 bg-white p-3">
+  <div v-show="!collapsed" data-slot="sidebar-card" class="ic-raise rounded-lg border border-outline-gray-2 bg-white p-3">
     <div class="truncate text-sm font-medium text-ink-gray-8">{{ title }}</div>
     <p v-if="description" class="mt-1 text-xs leading-5 text-ink-gray-6">{{ description }}</p>
     <Button

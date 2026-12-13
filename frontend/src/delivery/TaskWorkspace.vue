@@ -64,7 +64,7 @@
           <Select v-model="sortBy" :options="sortOptions" />
         </div>
 
-        <div v-if="creating" class="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
+        <div v-if="creating" class="ic-raise mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
           <label class="text-sm">
             {{ view === 'projects' ? 'Project name' : 'Subject' }}
             <input v-model="draft" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1" />

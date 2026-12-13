@@ -92,6 +92,14 @@ body,
   background: var(--ic-navy-soft);
 }
 
+.ic-raise {
+  box-shadow:
+    inset 0px 0.25px 1.5px 0px #ffffff29,
+    0px 0px 1.5px 0px #0000002e,
+    0px 0px 6px 3px #00000008,
+    0px 18px 22px -6px #0000001a;
+}
+
 .ic-alert {
   border: 1px solid #fecaca;
   background: #fff0f0;

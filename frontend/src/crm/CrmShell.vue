@@ -80,7 +80,7 @@
             v-for="item in notices"
             :key="item.key"
             :to="areaPath(item.area)"
-            class="rounded-lg border border-outline-gray-1 bg-surface-white p-4"
+            class="ic-raise rounded-lg border border-outline-gray-1 bg-surface-white p-4"
           >
             <div class="text-sm text-ink-gray-6">{{ item.label }}</div>
             <div class="mt-2 text-2xl font-semibold text-ink-gray-9">{{ noticeValues[item.key] ?? "—" }}</div>

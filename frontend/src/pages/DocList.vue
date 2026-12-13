@@ -52,7 +52,7 @@
         <span class="text-sm text-[#64748b]">Page {{ page + 1 }}</span>
         <Button variant="subtle" theme="gray" size="sm" :disabled="!hasMore" label="Older" @click="older" />
       </div>
-      <div v-if="creating" class="mt-4 max-w-md rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
+      <div v-if="creating" class="ic-raise mt-4 max-w-md rounded-xl border border-[#e7ebf2] bg-white p-4">
         <h2 class="mb-3 font-semibold">New {{ area.title }}</h2>
         <label v-for="field in area.create" :key="field.fieldname" class="mb-3 block text-sm">
           {{ field.label }}

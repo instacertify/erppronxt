@@ -27,7 +27,7 @@
       </div>
 
       <div data-column-scroll class="min-h-0 flex-1 overflow-y-auto">
-        <TransitionGroup name="deals" tag="div" class="flex flex-col gap-2 p-2">
+        <TransitionGroup name="deals" tag="div" class="flex flex-col gap-2 p-3">
           <div
             v-for="deal in column.deals"
             :key="deal.name"
@@ -43,7 +43,7 @@
               class="rounded-lg border-2 border-dashed border-outline-gray-2 bg-surface-gray-3"
               :style="{ height: drag.height + 'px' }"
             ></div>
-            <div v-else class="cursor-grab rounded-lg border border-outline-gray-1 bg-surface-white p-3 shadow-sm">
+            <div v-else class="ic-raise cursor-grab rounded-lg border border-outline-gray-1 bg-surface-white p-3">
               <DealCard
                 :title="card.title(deal)"
                 :subtitle="card.subtitle(deal)"
@@ -71,7 +71,7 @@
     >
       <div
         class="drag-ghost rounded-lg border border-outline-gray-2 bg-surface-white p-3 transition-[transform,box-shadow] duration-150 ease-out"
-        :class="drag.settling ? '' : 'rotate-2 scale-[1.02] shadow-xl'"
+          :class="drag.settling ? '' : 'ic-raise rotate-2 scale-[1.02]'"
       >
         <DealCard
           :title="card.title(drag.deal)"

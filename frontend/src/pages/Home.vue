@@ -16,7 +16,7 @@
     </p>
 
     <section v-if="loading" class="mb-6 h-80 animate-pulse rounded-xl bg-[#e7ebf2]"></section>
-    <section v-else-if="sectionSlices.length" class="mb-6 h-80 rounded-xl border border-[#e7ebf2] bg-white p-3 shadow-sm">
+    <section v-else-if="sectionSlices.length" class="ic-raise mb-6 h-80 rounded-xl border border-[#e7ebf2] bg-white p-3">
       <DonutChart
         :data="sectionSlices"
         category="section"
@@ -27,7 +27,7 @@
       />
     </section>
 
-    <section class="mb-6 rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
+    <section class="ic-raise mb-6 rounded-xl border border-[#e7ebf2] bg-white p-4">
       <h2 class="text-sm font-semibold uppercase tracking-wide text-[#64748b]">Needs attention</h2>
       <div v-if="loading" class="mt-3 h-16 animate-pulse rounded-lg bg-[#e7ebf2]"></div>
       <p v-else-if="needsSignIn" class="mt-3 text-sm text-[#64748b]">Sign in to see what is waiting.</p>
@@ -55,7 +55,7 @@
           v-for="item in section.insights"
           :key="item.key"
           :to="areaPath(item.area)"
-          class="rounded-xl border bg-white p-4 shadow-sm transition hover:border-[var(--ic-orange)]"
+          class="ic-raise rounded-xl border bg-white p-4 transition hover:border-[var(--ic-orange)]"
           :class="needsAction(item) ? 'border-[#fde68a] bg-[#fffbeb]' : 'border-[#e7ebf2]'"
         >
           <div class="text-sm text-[#64748b]">{{ item.label }}</div>

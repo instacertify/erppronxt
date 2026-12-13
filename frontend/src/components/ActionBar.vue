@@ -1,5 +1,5 @@
 <template>
-  <div class="flex w-full flex-wrap items-center gap-3 rounded-lg border border-outline-gray-1 bg-white px-4 py-3">
+  <div class="ic-raise flex w-full flex-wrap items-center gap-3 rounded-lg border border-outline-gray-1 bg-white px-4 py-3">
     <div class="min-w-0">
       <div v-if="eyebrow" class="text-sm text-ink-gray-5">{{ eyebrow }}</div>
       <div class="truncate text-lg font-semibold text-ink-gray-9">{{ title }}</div>
