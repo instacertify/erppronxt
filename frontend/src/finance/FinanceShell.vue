@@ -23,16 +23,24 @@
     </Sidebar>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
-        <button type="button" class="ic-menu md:hidden" @click="menuOpen = !menuOpen">Menu</button>
-        <h1 class="mr-auto text-lg font-semibold">{{ title }}</h1>
-        <TabButtons
-          v-if="page === 'cashflow' && !recordName"
-          v-model="flowTab"
-          :buttons="[{ label: 'Incomings', value: 'incomings' }, { label: 'Outgoings', value: 'outgoings' }]"
-        />
-        <Button variant="outline" :loading="loading" @click="load">Refresh</Button>
-      </header>
+      <div class="border-b border-outline-gray-1 bg-surface-gray-1 px-3 py-2">
+        <button type="button" class="ic-menu mb-2 md:hidden" @click="menuOpen = !menuOpen">Menu</button>
+        <ActionBar
+          eyebrow="Finance"
+          :title="title"
+          quiet-label="Refresh"
+          quiet-icon="refresh-cw"
+          :quiet-loading="loading"
+          :menu="deskMenu"
+          @quiet="load"
+        >
+          <TabButtons
+            v-if="page === 'cashflow' && !recordName"
+            v-model="flowTab"
+            :buttons="[{ label: 'Incomings', value: 'incomings' }, { label: 'Outgoings', value: 'outgoings' }]"
+          />
+        </ActionBar>
+      </div>
 
       <p v-if="error" class="ic-alert mx-4 mt-3">{{ error }}</p>
 
@@ -134,9 +142,10 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import Button from "frappe-ui/src/components/Button/Button.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
+import ActionBar from "../components/ActionBar.vue";
+import { deskPath } from "../areas";
 import { countDocs, listDocs, sessionUser } from "../api";
 import DonutChart from "../components/DonutChart.vue";
 import BarChart from "../components/BarChart.vue";
@@ -208,6 +217,18 @@ const page = computed(() => props.page || "cashflow");
 const recordName = computed(() => props.name || "");
 const recordArea = computed(() => pageArea[page.value] || "");
 const title = computed(() => titles[page.value] || "Finance");
+const deskMenu = computed(() => {
+  const doctype = recordArea.value ? "" : {
+    cashflow: "",
+    invoices: "Sales Invoice",
+    payments: "Payment Entry",
+    bills: "Purchase Invoice",
+    expenses: "IC Expense Claim",
+    payroll: "Salary Slip",
+  }[page.value];
+  if (!doctype || recordName.value) return [];
+  return [{ label: "Open in desk", icon: "external-link", onClick: () => window.location.assign(deskPath(doctype)) }];
+});
 const flowRows = computed(() => (flowTab.value === "incomings" ? received.value : [...paid.value, ...claims.value]));
 const flowSlices = computed(() =>
   stats.value

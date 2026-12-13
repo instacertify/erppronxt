@@ -33,13 +33,21 @@
     </Sidebar>
 
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
-        <button type="button" class="ic-menu md:hidden" @click="menuOpen = !menuOpen">Menu</button>
-        <h1 class="mr-auto truncate text-lg font-semibold">{{ heading }}</h1>
-        <Button v-if="view !== 'task' && view !== 'event'" variant="outline" :loading="loading" @click="load">Refresh</Button>
-        <Button v-if="view === 'all' || view === 'mine' || view === 'project'" variant="solid" icon-left="plus" @click="creating = !creating">Add task</Button>
-        <Button v-if="view === 'projects'" variant="solid" icon-left="plus" @click="creating = !creating">Add project</Button>
-      </header>
+      <div class="border-b border-outline-gray-1 bg-surface-gray-1 px-3 py-2">
+        <button type="button" class="ic-menu mb-2 md:hidden" @click="menuOpen = !menuOpen">Menu</button>
+        <ActionBar
+          eyebrow="Delivery"
+          :title="heading"
+          :quiet-label="view !== 'task' && view !== 'event' ? 'Refresh' : ''"
+          quiet-icon="refresh-cw"
+          :quiet-loading="loading"
+          :primary-label="primaryLabel"
+          primary-icon="plus"
+          :menu="addMenu"
+          @quiet="load"
+          @primary="creating = !creating"
+        />
+      </div>
 
       <p v-if="error" class="ic-alert mx-4 mt-3">{{ error }}</p>
 
@@ -138,6 +146,8 @@ import SidebarSection from "../components/sidebar/SidebarSection.vue";
 import SidebarCard from "../components/sidebar/SidebarCard.vue";
 import SidebarCollapseToggle from "../components/sidebar/SidebarCollapseToggle.vue";
 import { brandLogo, deskCard, workspaceMenu } from "../components/sidebar/context";
+import ActionBar from "../components/ActionBar.vue";
+import { deskPath } from "../areas";
 
 const route = useRoute();
 const router = useRouter();
@@ -183,6 +193,18 @@ const heading = computed(() => {
     return project?.project_name || projectName.value || "Project";
   }
   return view.value === "mine" ? "My tasks" : "All tasks";
+});
+const primaryLabel = computed(() => {
+  if (view.value === "projects") return "Add project";
+  if (view.value === "all" || view.value === "mine" || view.value === "project") return "Add task";
+  return "";
+});
+const addMenu = computed(() => {
+  const items = [];
+  if (view.value !== "projects") items.push({ label: "Add project", icon: "plus", onClick: () => router.push("/delivery/projects") });
+  const doctype = view.value === "events" || view.value === "event" ? "Event" : view.value === "projects" ? "Project" : "Task";
+  items.push({ label: "Open in desk", icon: "external-link", onClick: () => window.location.assign(deskPath(doctype, recordName.value)) });
+  return items;
 });
 
 const statusFilterOptions = [{ label: "Status", value: "" }, ...taskStatuses.map((status) => ({ label: status, value: status }))];

@@ -268,6 +268,12 @@ const financePages = {
   salary: "payroll",
 };
 
+export function deskPath(doctype, name) {
+  const slug = String(doctype || "").trim().toLowerCase().replace(/ /g, "-");
+  if (!slug) return "/app";
+  return name ? `/app/${slug}/${encodeURIComponent(name)}` : `/app/${slug}`;
+}
+
 export function areaPath(areaName, docName) {
   if (areaName === "helpdesk") {
     const base = "/support";

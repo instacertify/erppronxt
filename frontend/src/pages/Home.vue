@@ -1,15 +1,15 @@
 <template>
   <div class="mx-auto max-w-6xl p-4 sm:p-6">
-    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="ic-heading text-2xl font-bold">Dashboard</h1>
-        <p class="mt-1 text-sm text-[#64748b]">
-          What each section needs from you.
-          <span v-if="user"> Signed in as {{ user }}.</span>
-        </p>
-      </div>
-      <Button variant="outline" :loading="loading" @click="reload">Refresh</Button>
-    </div>
+    <ActionBar
+      class="mb-6"
+      :eyebrow="user ? `Signed in as ${user}` : 'Instacertify'"
+      title="Dashboard"
+      quiet-label="Refresh"
+      quiet-icon="refresh-cw"
+      :quiet-loading="loading"
+      @quiet="reload"
+    />
+    <p class="mb-6 text-sm text-[#64748b]">What each section needs from you.</p>
     <p v-if="banner" class="mb-4 rounded-lg border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-sm">
       {{ banner }}
       <a v-if="needsSignIn" class="ic-link ml-2" href="/login?redirect-to=/ic-app/">Sign in</a>
@@ -71,8 +71,8 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
-import Button from "frappe-ui/src/components/Button/Button.vue";
 import DonutChart from "../components/DonutChart.vue";
+import ActionBar from "../components/ActionBar.vue";
 import { areaPath } from "../areas";
 import { countDocs, sessionUser } from "../api";
 import { allInsights, sections } from "../dashboard";

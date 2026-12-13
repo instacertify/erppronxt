@@ -1,15 +1,20 @@
 <template>
   <div class="mx-auto max-w-3xl p-4 sm:p-6">
-    <button class="ic-link text-sm" type="button" @click="back">
+    <button class="ic-link mb-3 text-sm" type="button" @click="back">
       Back to {{ area?.title || "home" }}
     </button>
-    <div class="mt-2 mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="ic-heading text-xl font-bold">{{ name }}</h1>
-        <p class="text-sm text-[#64748b]">{{ area?.title }} · {{ area?.doctype }}</p>
-      </div>
-      <Button v-if="area && loaded && !loadError" variant="solid" :loading="saving" @click="save">Save</Button>
-    </div>
+    <ActionBar
+      class="mb-4"
+      :eyebrow="area ? `${area.title} · ${area.doctype}` : 'Record'"
+      :title="name"
+      :quiet-label="area ? 'Open in desk' : ''"
+      quiet-icon="external-link"
+      :primary-label="area && loaded && !loadError ? 'Save' : ''"
+      :primary-loading="saving"
+      :menu="area ? [{ label: 'Reload record', icon: 'refresh-cw', onClick: load }] : []"
+      @quiet="openDesk"
+      @primary="save"
+    />
     <p v-if="saved" class="mb-3 rounded-lg border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm">Saved.</p>
     <p v-if="hint" class="mb-3 rounded-lg border border-[#e7ebf2] bg-white px-4 py-3 text-sm">{{ hint }}</p>
     <p v-if="loadError || saveError" class="ic-alert mb-3">
@@ -49,7 +54,8 @@ import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import CommentThread from "../components/CommentThread.vue";
-import { areaPath, findArea } from "../areas";
+import { areaPath, deskPath, findArea } from "../areas";
+import ActionBar from "../components/ActionBar.vue";
 import { createDoc, getDoc, listDocs, saveDoc } from "../api";
 import { changedValues } from "../form-data";
 
@@ -114,6 +120,11 @@ function display(value) {
 
 function back() {
   router.push(area.value ? areaPath(props.area) : "/");
+}
+
+function openDesk() {
+  if (!area.value) return;
+  window.location.assign(deskPath(area.value.doctype, props.name));
 }
 
 async function load() {

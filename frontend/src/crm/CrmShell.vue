@@ -41,24 +41,34 @@
       </div>
     </Sidebar>
     <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
-        <button type="button" class="ic-menu md:hidden" @click="menuOpen = !menuOpen">Menu</button>
-        <h1 class="mr-auto text-lg font-semibold text-ink-gray-9">{{ title }}</h1>
-        <TabButtons
-          v-if="board && !name"
-          v-model="view"
-          :buttons="[{ label: 'Board', value: 'Board' }, { label: 'List', value: 'List' }]"
-        />
-        <input
-          v-if="!name && board && view === 'Board'"
-          v-model="query"
-          type="search"
-          placeholder="Search"
-          class="w-40 rounded-md border border-outline-gray-2 bg-surface-white px-2 py-1 text-sm"
-        />
-        <Button v-if="!name" variant="outline" :loading="loading" @click="load">Refresh</Button>
-        <Button v-if="canCreate && !name" variant="solid" icon-left="plus" @click="openCreate()">{{ newLabel }}</Button>
-      </header>
+      <div class="border-b border-outline-gray-1 bg-surface-gray-1 px-3 py-2">
+        <button type="button" class="ic-menu mb-2 md:hidden" @click="menuOpen = !menuOpen">Menu</button>
+        <ActionBar
+          eyebrow="Sales"
+          :title="title"
+          quiet-label="Refresh"
+          quiet-icon="refresh-cw"
+          :quiet-loading="loading && !name"
+          :primary-label="canCreate && !name ? newLabel : ''"
+          primary-icon="plus"
+          :menu="deskMenu"
+          @quiet="load"
+          @primary="openCreate()"
+        >
+          <TabButtons
+            v-if="board && !name"
+            v-model="view"
+            :buttons="[{ label: 'Board', value: 'Board' }, { label: 'List', value: 'List' }]"
+          />
+          <input
+            v-if="!name && board && view === 'Board'"
+            v-model="query"
+            type="search"
+            placeholder="Search"
+            class="w-40 rounded-md border border-outline-gray-2 bg-surface-white px-2 py-1 text-sm"
+          />
+        </ActionBar>
+      </div>
       <p v-if="moveError" class="ic-alert mx-4 mt-3">{{ moveError }}</p>
       <p v-if="error && (name || area === 'notifications' || (board && view === 'Board'))" class="ic-alert mx-4 mt-3">{{ error }}</p>
       <div v-if="name" class="min-h-0 flex-1 overflow-auto">
@@ -135,7 +145,8 @@ import SidebarCard from "../components/sidebar/SidebarCard.vue";
 import SidebarCollapseToggle from "../components/sidebar/SidebarCollapseToggle.vue";
 import { brandLogo, deskCard, workspaceMenu } from "../components/sidebar/context";
 import { crmNav, moreNav, boards, pageTitle } from "./pages";
-import { areaPath, findArea } from "../areas";
+import ActionBar from "../components/ActionBar.vue";
+import { areaPath, deskPath, findArea } from "../areas";
 import { countDocs, createDoc, listDocs, saveDoc, sessionUser } from "../api";
 import { createPayload } from "../form-data";
 import { sections } from "../dashboard";
@@ -168,6 +179,11 @@ const newLabel = computed(() => {
   if (props.area === "opportunities") return "New deal";
   if (props.area === "leads") return "New lead";
   return "New";
+});
+const deskMenu = computed(() => {
+  const doctype = board.value?.doctype || listArea.value?.doctype;
+  if (!doctype || props.name) return [];
+  return [{ label: "Open in desk", icon: "external-link", onClick: () => window.location.assign(deskPath(doctype)) }];
 });
 const notices = sections.find((section) => section.id === "sales")?.insights || [];
 

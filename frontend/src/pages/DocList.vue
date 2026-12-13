@@ -6,15 +6,31 @@
       <router-link class="ic-link mt-4 inline-block text-sm" to="/">Back home</router-link>
     </div>
     <template v-else>
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div v-if="!embedded">
-          <h1 class="ic-heading text-xl font-bold">{{ area.title }}</h1>
-          <p class="text-sm text-[#64748b]">{{ area.doctype }}</p>
-        </div>
-        <div class="flex gap-2" :class="embedded ? 'ml-auto' : ''">
-          <Button variant="outline" :loading="loading" @click="load">Refresh</Button>
-          <Button v-if="area.create" variant="solid" icon-left="plus" @click="openCreate">New</Button>
-        </div>
+      <ActionBar
+        v-if="!embedded"
+        class="mb-4"
+        :eyebrow="area.doctype"
+        :title="area.title"
+        quiet-label="Refresh"
+        quiet-icon="refresh-cw"
+        :quiet-loading="loading"
+        :primary-label="area.create ? 'New' : ''"
+        primary-icon="plus"
+        :menu="[{ label: 'Open in desk', icon: 'external-link', onClick: () => window.location.assign(deskPath(area.doctype)) }]"
+        @quiet="load"
+        @primary="openCreate"
+      />
+      <div v-else class="mb-4 flex justify-end">
+        <SplitActions
+          quiet-label="Refresh"
+          quiet-icon="refresh-cw"
+          :quiet-loading="loading"
+          :primary-label="area.create ? 'New' : ''"
+          primary-icon="plus"
+          :menu="[{ label: 'Open in desk', icon: 'external-link', onClick: () => window.location.assign(deskPath(area.doctype)) }]"
+          @quiet="load"
+          @primary="openCreate"
+        />
       </div>
       <p v-if="!loading && !error && (page || hasMore)" class="mb-3 text-sm text-ink-gray-5">
         Latest records, 50 at a time. Search looks through this page.
@@ -56,8 +72,10 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import { areaPath, findArea, findHubByArea } from "../areas";
+import { areaPath, deskPath, findArea, findHubByArea } from "../areas";
 import RecordBrowser from "../components/RecordBrowser.vue";
+import ActionBar from "../components/ActionBar.vue";
+import SplitActions from "../components/SplitActions.vue";
 import { createDoc, listDocs } from "../api";
 import { createPayload } from "../form-data";
 

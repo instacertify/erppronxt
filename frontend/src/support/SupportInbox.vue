@@ -92,18 +92,14 @@
             Select a ticket to read it.
           </div>
           <template v-else>
-            <div class="flex items-start justify-between gap-3 border-b border-outline-gray-1 px-5 py-3">
-              <div class="min-w-0">
-                <h2 class="truncate text-lg font-semibold">{{ current.subject || current.name }}</h2>
-                <p class="mt-1 text-sm text-ink-gray-5">
-                  {{ current.customer || "No customer" }} · {{ current.ticket_type || "Ticket" }} · {{ current.priority || "Medium" }}
-                </p>
-              </div>
-              <div class="flex shrink-0 flex-wrap justify-end gap-1">
-                <Button variant="outline" @click="setStatus('In Progress')">In progress</Button>
-                <Button variant="outline" @click="setStatus('Waiting on Customer')">Waiting</Button>
-                <Button variant="solid" @click="setStatus('Resolved')">Resolve</Button>
-              </div>
+            <div class="border-b border-outline-gray-1 bg-surface-gray-1 px-3 py-2">
+              <ActionBar
+                :eyebrow="[current.customer || 'No customer', current.ticket_type || 'Ticket', current.priority || 'Medium'].join(' · ')"
+                :title="current.subject || current.name"
+                primary-label="Resolve"
+                :menu="statusMenu"
+                @primary="setStatus('Resolved')"
+              />
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
               <CommentThread :comments="thread" />
@@ -129,6 +125,7 @@ import Button from "frappe-ui/src/components/Button/Button.vue";
 import { createDoc, listDocs, saveDoc } from "../api";
 import DonutChart from "../components/DonutChart.vue";
 import CommentThread from "../components/CommentThread.vue";
+import ActionBar from "../components/ActionBar.vue";
 import Sidebar from "../components/sidebar/Sidebar.vue";
 import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
 import SidebarItem from "../components/sidebar/SidebarItem.vue";
@@ -170,6 +167,10 @@ const mailboxes = computed(() => [
   { key: "resolved", label: "Resolved", icon: "check-circle", count: count(boxes.resolved) },
   { key: "closed", label: "Closed", icon: "archive", count: count(boxes.closed) },
 ]);
+const statusMenu = [
+  { label: "In progress", icon: "clock", onClick: () => setStatus("In Progress") },
+  { label: "Waiting on customer", icon: "pause-circle", onClick: () => setStatus("Waiting on Customer") },
+];
 const thread = computed(() => {
   if (!current.value) return [];
   const opening = {
