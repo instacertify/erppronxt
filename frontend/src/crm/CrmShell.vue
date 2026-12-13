@@ -11,12 +11,8 @@
       class="crm-side fixed inset-y-0 left-0 z-30 w-56 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white"
       :class="{ 'crm-side-open': menuOpen }"
     >
-      <router-link to="/" class="flex items-center gap-2 px-3 py-3" @click="menuOpen = false">
-        <span class="flex size-8 items-center justify-center rounded-md bg-[#315cf5] text-sm font-bold text-white">IC</span>
-        <span>
-          <span class="block text-sm font-semibold text-ink-gray-9">Instacertify</span>
-          <span class="block text-xs text-ink-gray-5">{{ user || "Sales" }}</span>
-        </span>
+      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
+        <BrandMark :caption="user || 'Sales'" />
       </router-link>
       <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-3" @click="menuOpen = false">
         <router-link
@@ -24,17 +20,17 @@
           :key="item.area"
           :to="crmTo(item.area)"
           class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-gray-8 hover:bg-surface-gray-2"
-          :class="active(item.area) ? 'bg-surface-gray-2 font-semibold text-ink-gray-9' : ''"
+          :class="active(item.area) ? 'ic-nav-on' : ''"
         >
           <FeatherIcon :name="item.icon" class="h-4 w-4" />
           <span class="flex-1 truncate">{{ item.label }}</span>
         </router-link>
         <div class="mb-1 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Pinned views</div>
-        <button type="button" class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink-gray-8 hover:bg-surface-gray-2" :class="pin === 'open' ? 'bg-surface-gray-2 font-semibold' : ''" @click="setPin('open')">
+        <button type="button" class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink-gray-8 hover:bg-surface-gray-2" :class="pin === 'open' ? 'ic-nav-on' : ''" @click="setPin('open')">
           <FeatherIcon name="star" class="h-4 w-4" />
           Open deals
         </button>
-        <button type="button" class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink-gray-8 hover:bg-surface-gray-2" :class="pin === 'month' ? 'bg-surface-gray-2 font-semibold' : ''" @click="setPin('month')">
+        <button type="button" class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink-gray-8 hover:bg-surface-gray-2" :class="pin === 'month' ? 'ic-nav-on' : ''" @click="setPin('month')">
           <FeatherIcon name="calendar" class="h-4 w-4" />
           Closing this month
         </button>
@@ -44,7 +40,7 @@
           :key="item.area"
           :to="areaPath(item.area)"
           class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-gray-8 hover:bg-surface-gray-2"
-          :class="active(item.area) ? 'bg-surface-gray-2 font-semibold text-ink-gray-9' : ''"
+          :class="active(item.area) ? 'ic-nav-on' : ''"
         >
           <FeatherIcon :name="item.icon" class="h-4 w-4" />
           <span class="truncate">{{ item.label }}</span>
@@ -60,7 +56,7 @@
     </aside>
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
-        <button type="button" class="text-sm font-semibold text-[#315cf5] md:hidden" @click="menuOpen = !menuOpen">Menu</button>
+        <button type="button" class="ic-menu md:hidden" @click="menuOpen = !menuOpen">Menu</button>
         <h1 class="mr-auto text-lg font-semibold text-ink-gray-9">{{ title }}</h1>
         <TabButtons
           v-if="board && !name"
@@ -77,8 +73,8 @@
         <Button v-if="!name" variant="outline" :loading="loading" @click="load">Refresh</Button>
         <Button v-if="canCreate && !name" variant="solid" icon-left="plus" @click="openCreate()">{{ newLabel }}</Button>
       </header>
-      <p v-if="moveError" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ moveError }}</p>
-      <p v-if="error && (name || area === 'notifications' || (board && view === 'Board'))" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ error }}</p>
+      <p v-if="moveError" class="ic-alert mx-4 mt-3">{{ moveError }}</p>
+      <p v-if="error && (name || area === 'notifications' || (board && view === 'Board'))" class="ic-alert mx-4 mt-3">{{ error }}</p>
       <div v-if="name" class="min-h-0 flex-1 overflow-auto">
         <DocForm :area="area" :name="name" />
       </div>
@@ -145,6 +141,7 @@ import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import DealBoard from "./DealBoard.vue";
 import RecordBrowser from "../components/RecordBrowser.vue";
+import BrandMark from "../components/BrandMark.vue";
 import { crmNav, moreNav, boards, pageTitle } from "./pages";
 import { areaPath, findArea } from "../areas";
 import { countDocs, createDoc, listDocs, saveDoc, sessionUser } from "../api";

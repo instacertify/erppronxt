@@ -1724,8 +1724,8 @@ def setup_settings():
 		return
 	try:
 		doc = frappe.get_single("IC Settings")
-		doc.primary_color = "#0D47A1"
-		doc.accent_color = "#EC691F"
+		doc.primary_color = "#064E72"
+		doc.accent_color = "#EA661E"
 		doc.legal_name = "Instacertify Labs Private Limited"
 		doc.address_line = "PK 01 SECTOR 63A NOIDA, GAUTAM BUDDHA NAGAR, UTTAR PRADESH-201301, INDIA"
 		doc.phone = doc.phone or "+91 9999118039"

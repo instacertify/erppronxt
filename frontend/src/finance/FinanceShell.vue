@@ -2,12 +2,8 @@
   <div class="flex h-screen bg-surface-gray-1 text-ink-gray-9">
     <button v-if="menuOpen" type="button" class="fixed inset-0 z-20 bg-black/30 md:hidden" aria-label="Close menu" @click="menuOpen = false"></button>
     <aside class="fin-side fixed inset-y-0 left-0 z-30 w-60 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white" :class="{ 'fin-side-open': menuOpen }">
-      <router-link to="/" class="flex items-center gap-2 px-3 py-3" @click="menuOpen = false">
-        <span class="flex size-8 items-center justify-center rounded-md bg-[#315cf5] text-sm font-bold text-white">IC</span>
-        <span>
-          <span class="block text-sm font-semibold">Instacertify</span>
-          <span class="block text-xs text-ink-gray-5">{{ user || "Finance" }}</span>
-        </span>
+      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
+        <BrandMark :caption="user || 'Finance'" />
       </router-link>
       <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" @click="menuOpen = false">
         <div v-for="group in nav" :key="group.label" class="mb-3">
@@ -17,7 +13,7 @@
             :key="item.key"
             :to="item.to"
             class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2"
-            :class="page === item.key ? 'bg-surface-gray-2 font-semibold' : ''"
+            :class="page === item.key ? 'ic-nav-on' : ''"
           >
             <FeatherIcon :name="item.icon" class="h-4 w-4" />
             <span class="truncate">{{ item.label }}</span>
@@ -28,7 +24,7 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
-        <button type="button" class="text-sm font-semibold text-[#315cf5] md:hidden" @click="menuOpen = !menuOpen">Menu</button>
+        <button type="button" class="ic-menu md:hidden" @click="menuOpen = !menuOpen">Menu</button>
         <h1 class="mr-auto text-lg font-semibold">{{ title }}</h1>
         <TabButtons
           v-if="page === 'cashflow' && !recordName"
@@ -38,7 +34,7 @@
         <Button variant="outline" :loading="loading" @click="load">Refresh</Button>
       </header>
 
-      <p v-if="error" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ error }}</p>
+      <p v-if="error" class="ic-alert mx-4 mt-3">{{ error }}</p>
 
       <div v-if="recordName" class="min-h-0 flex-1 overflow-auto">
         <DocForm :area="recordArea" :name="recordName" />
@@ -132,6 +128,7 @@ import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import { countDocs, listDocs, sessionUser } from "../api";
+import BrandMark from "../components/BrandMark.vue";
 
 const props = defineProps({ page: String, name: String });
 const route = useRoute();

@@ -28,14 +28,14 @@
    "fieldname": "primary_color",
    "fieldtype": "Color",
    "label": "Primary Color",
-   "default": "#0D47A1"
+   "default": "#064E72"
   },
   {
    "doctype": "DocField",
    "fieldname": "accent_color",
    "fieldtype": "Color",
    "label": "Accent Color",
-   "default": "#EC691F"
+   "default": "#EA661E"
   },
   {
    "doctype": "DocField",

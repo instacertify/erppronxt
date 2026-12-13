@@ -14,15 +14,15 @@
       class="ic-sidebar fixed inset-y-0 left-0 z-20 w-64 shrink-0 flex-col border-r border-[#e7ebf2] bg-white"
       :class="{ 'ic-sidebar-open': menuOpen }"
     >
-      <router-link to="/" class="flex items-center gap-2 px-4 py-4" @click="menuOpen = false">
-        <span class="text-lg font-bold text-[#065175]">Instacertify</span>
+      <router-link to="/" class="flex items-center px-3 py-4" @click="menuOpen = false">
+        <BrandMark />
       </router-link>
       <nav class="flex-1 overflow-auto px-2 pb-4" @click="menuOpen = false">
         <div class="mb-4">
           <router-link
             to="/"
-            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[#eef3ff]"
-            exact-active-class="bg-[#eef3ff] font-semibold text-[#315cf5]"
+            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[var(--ic-navy-soft)]"
+            exact-active-class="ic-nav-on"
           >
             Dashboard
           </router-link>
@@ -30,8 +30,8 @@
             v-for="hub in hubs"
             :key="hub.name"
             :to="`/${hub.name}`"
-            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[#eef3ff]"
-            :class="hubOpen(hub.name) ? 'bg-[#eef3ff] font-semibold text-[#315cf5]' : ''"
+            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[var(--ic-navy-soft)]"
+            :class="hubOpen(hub.name) ? 'ic-nav-on' : ''"
           >
             {{ hub.title }}
           </router-link>
@@ -44,8 +44,8 @@
             v-for="item in group.items"
             :key="item.name"
             :to="`/list/${item.name}`"
-            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[#eef3ff]"
-            active-class="bg-[#eef3ff] font-semibold text-[#315cf5]"
+            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[var(--ic-navy-soft)]"
+            active-class="ic-nav-on"
           >
             {{ item.title }}
           </router-link>
@@ -54,7 +54,7 @@
     </aside>
     <div class="flex min-w-0 flex-1 flex-col">
       <div class="flex items-center border-b border-[#e7ebf2] bg-white px-4 py-2 md:hidden">
-        <button type="button" class="text-sm font-semibold text-[#315cf5]" @click="menuOpen = !menuOpen">
+        <button type="button" class="ic-menu" @click="menuOpen = !menuOpen">
           {{ menuOpen ? "Close menu" : "Menu" }}
         </button>
       </div>
@@ -68,6 +68,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
+import BrandMark from "./components/BrandMark.vue";
 import { hubs, looseGroups } from "./areas";
 
 const route = useRoute();

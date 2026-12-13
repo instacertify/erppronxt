@@ -9,8 +9,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: "#315CF5",
-        navy: "#065175",
+        brand: "#064E72",
+        accent: "#EA661E",
+        navy: "#064E72",
       },
     },
   },

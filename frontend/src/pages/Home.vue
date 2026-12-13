@@ -2,7 +2,7 @@
   <div class="mx-auto max-w-6xl p-4 sm:p-6">
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-[#065175]">Dashboard</h1>
+        <h1 class="ic-heading text-2xl font-bold">Dashboard</h1>
         <p class="mt-1 text-sm text-[#64748b]">
           What each section needs from you.
           <span v-if="user"> Signed in as {{ user }}.</span>
@@ -12,7 +12,7 @@
     </div>
     <p v-if="banner" class="mb-4 rounded-lg border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-sm">
       {{ banner }}
-      <a v-if="needsSignIn" class="ml-2 font-semibold text-[#315cf5]" href="/login?redirect-to=/ic-app/">Sign in</a>
+      <a v-if="needsSignIn" class="ic-link ml-2" href="/login?redirect-to=/ic-app/">Sign in</a>
     </p>
 
     <section class="mb-6 rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
@@ -36,18 +36,18 @@
     <section v-for="section in sections" :key="section.id" class="mb-6">
       <div class="mb-2 flex items-center justify-between gap-3">
         <h2 class="text-sm font-semibold uppercase tracking-wide text-[#64748b]">{{ section.title }}</h2>
-        <router-link class="text-sm font-semibold text-[#315cf5]" :to="section.to">Open</router-link>
+        <router-link class="ic-link text-sm" :to="section.to">Open</router-link>
       </div>
       <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <router-link
           v-for="item in section.insights"
           :key="item.key"
           :to="areaPath(item.area)"
-          class="rounded-xl border bg-white p-4 shadow-sm transition hover:border-[#315cf5]"
+          class="rounded-xl border bg-white p-4 shadow-sm transition hover:border-[var(--ic-orange)]"
           :class="needsAction(item) ? 'border-[#fde68a] bg-[#fffbeb]' : 'border-[#e7ebf2]'"
         >
           <div class="text-sm text-[#64748b]">{{ item.label }}</div>
-          <div class="mt-2 text-2xl font-bold text-[#065175]">
+          <div class="ic-heading mt-2 text-2xl font-bold">
             <span v-if="values[item.key] == null" class="inline-block h-7 w-10 animate-pulse rounded bg-[#e7ebf2]"></span>
             <span v-else>{{ values[item.key] }}</span>
           </div>

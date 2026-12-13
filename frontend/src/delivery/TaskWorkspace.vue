@@ -2,33 +2,29 @@
   <div class="flex h-screen bg-surface-gray-1 text-ink-gray-9">
     <button v-if="menuOpen" type="button" class="fixed inset-0 z-20 bg-black/30 md:hidden" aria-label="Close menu" @click="menuOpen = false"></button>
     <aside class="work-side fixed inset-y-0 left-0 z-30 w-56 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white" :class="{ 'work-side-open': menuOpen }">
-      <router-link to="/" class="flex items-center gap-2 px-3 py-3" @click="menuOpen = false">
-        <span class="flex size-8 items-center justify-center rounded-md bg-[#315cf5] text-sm font-bold text-white">IC</span>
-        <span>
-          <span class="block text-sm font-semibold">Instacertify</span>
-          <span class="block text-xs text-ink-gray-5">{{ user || "Delivery" }}</span>
-        </span>
+      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
+        <BrandMark :caption="user || 'Delivery'" />
       </router-link>
       <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" @click="menuOpen = false">
-        <router-link to="/delivery/tasks" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'all' ? 'bg-surface-gray-2 font-semibold' : ''">
+        <router-link to="/delivery/tasks" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'all' ? 'ic-nav-on' : ''">
           <FeatherIcon name="list" class="h-4 w-4" /> All tasks
         </router-link>
-        <router-link to="/delivery/tasks?mine=1" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'mine' ? 'bg-surface-gray-2 font-semibold' : ''">
+        <router-link to="/delivery/tasks?mine=1" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'mine' ? 'ic-nav-on' : ''">
           <FeatherIcon name="user" class="h-4 w-4" /> My tasks
         </router-link>
-        <router-link to="/delivery/events" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'events' ? 'bg-surface-gray-2 font-semibold' : ''">
+        <router-link to="/delivery/events" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'events' ? 'ic-nav-on' : ''">
           <FeatherIcon name="calendar" class="h-4 w-4" /> Events
         </router-link>
         <div class="mb-1 mt-4 flex items-center justify-between px-2">
           <span class="text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Projects</span>
-          <router-link to="/delivery/projects" class="text-xs font-semibold text-[#315cf5]">All</router-link>
+          <router-link to="/delivery/projects" class="ic-link text-xs">All</router-link>
         </div>
         <router-link
           v-for="project in projects"
           :key="project.name"
           :to="`/delivery/projects/${encodeURIComponent(project.name)}`"
           class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2"
-          :class="view === 'project' && projectName === project.name ? 'bg-surface-gray-2 font-semibold' : ''"
+          :class="view === 'project' && projectName === project.name ? 'ic-nav-on' : ''"
         >
           <FeatherIcon name="briefcase" class="h-4 w-4 shrink-0" />
           <span class="flex-1 truncate">{{ project.project_name || project.name }}</span>
@@ -44,14 +40,14 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
-        <button type="button" class="text-sm font-semibold text-[#315cf5] md:hidden" @click="menuOpen = !menuOpen">Menu</button>
+        <button type="button" class="ic-menu md:hidden" @click="menuOpen = !menuOpen">Menu</button>
         <h1 class="mr-auto truncate text-lg font-semibold">{{ heading }}</h1>
         <Button v-if="view !== 'task' && view !== 'event'" variant="outline" :loading="loading" @click="load">Refresh</Button>
         <Button v-if="view === 'all' || view === 'mine' || view === 'project'" variant="solid" icon-left="plus" @click="creating = !creating">Add task</Button>
         <Button v-if="view === 'projects'" variant="solid" icon-left="plus" @click="creating = !creating">Add project</Button>
       </header>
 
-      <p v-if="error" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ error }}</p>
+      <p v-if="error" class="ic-alert mx-4 mt-3">{{ error }}</p>
 
       <div v-if="view === 'task' || view === 'event'" class="min-h-0 flex-1 overflow-auto">
         <DocForm :area="view === 'task' ? 'tasks' : 'calendar'" :name="recordName" />
@@ -142,6 +138,7 @@ import Select from "frappe-ui/src/components/Select/Select.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import { createDoc, listDocs, sessionUser } from "../api";
+import BrandMark from "../components/BrandMark.vue";
 
 const route = useRoute();
 const router = useRouter();

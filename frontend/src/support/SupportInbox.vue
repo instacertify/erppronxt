@@ -2,12 +2,8 @@
   <div class="flex h-screen bg-surface-gray-1 text-ink-gray-9">
     <button v-if="menuOpen" type="button" class="fixed inset-0 z-20 bg-black/30 md:hidden" aria-label="Close menu" @click="menuOpen = false"></button>
     <aside class="sup-side fixed inset-y-0 left-0 z-30 w-56 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white" :class="{ 'sup-side-open': menuOpen }">
-      <router-link to="/" class="flex items-center gap-2 px-3 py-3" @click="menuOpen = false">
-        <span class="flex size-8 items-center justify-center rounded-md bg-[#315cf5] text-sm font-bold text-white">IC</span>
-        <span>
-          <span class="block text-sm font-semibold">Instacertify</span>
-          <span class="block text-xs text-ink-gray-5">Support</span>
-        </span>
+      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
+        <BrandMark caption="Support" />
       </router-link>
       <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" @click="menuOpen = false">
         <button
@@ -15,7 +11,7 @@
           :key="box.key"
           type="button"
           class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-gray-2"
-          :class="mailbox === box.key ? 'bg-surface-gray-2 font-semibold' : ''"
+          :class="mailbox === box.key ? 'ic-nav-on' : ''"
           @click="mailbox = box.key"
         >
           <FeatherIcon :name="box.icon" class="h-4 w-4" />
@@ -28,7 +24,7 @@
           :key="type"
           type="button"
           class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-gray-2"
-          :class="ticketType === type ? 'bg-surface-gray-2 font-semibold' : ''"
+          :class="ticketType === type ? 'ic-nav-on' : ''"
           @click="ticketType = type"
         >
           <FeatherIcon name="tag" class="h-4 w-4" />
@@ -42,8 +38,8 @@
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-3 py-2 md:hidden">
-        <button type="button" class="text-sm font-semibold text-[#315cf5]" @click="menuOpen = !menuOpen">Menu</button>
-        <button type="button" class="text-sm font-semibold text-[#315cf5]" @click="showList = !showList">{{ showList ? "Reading" : "List" }}</button>
+        <button type="button" class="ic-menu" @click="menuOpen = !menuOpen">Menu</button>
+        <button type="button" class="ic-menu" @click="showList = !showList">{{ showList ? "Reading" : "List" }}</button>
       </header>
       <div class="flex min-h-0 flex-1">
         <section v-show="showList" class="flex h-full min-h-0 w-full shrink-0 flex-col border-r border-outline-gray-1 md:w-[23rem]">
@@ -59,7 +55,7 @@
             </div>
             <p v-if="createError" class="mt-2 text-sm text-[#be3535]">{{ createError }}</p>
           </div>
-          <p v-if="error" class="m-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-3 py-2 text-sm">{{ error }}</p>
+          <p v-if="error" class="ic-alert m-3">{{ error }}</p>
           <div v-if="loading" class="space-y-2 p-3">
             <div v-for="n in 6" :key="n" class="h-14 animate-pulse rounded-lg bg-surface-gray-2"></div>
           </div>
@@ -69,7 +65,7 @@
               :key="ticket.name"
               type="button"
               class="mb-1 w-full rounded-lg px-3 py-2 text-left hover:bg-surface-gray-1"
-              :class="ticket.name === selectedName ? 'bg-surface-gray-2' : ''"
+              :class="ticket.name === selectedName ? 'ic-selected' : ''"
               @click="openTicket(ticket)"
             >
               <div class="flex items-center gap-2">
@@ -104,7 +100,7 @@
             <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
               <article class="rounded-lg border border-outline-gray-1 bg-surface-white p-4">
                 <div class="text-sm font-semibold">{{ current.customer || current.owner || "Ticket" }}</div>
-                <p class="mt-2 whitespace-pre-line text-sm text-ink-gray-8">{{ preview(current) || "No description." }}</p>
+                <p class="mt-2 whitespace-pre-line text-sm text-ink-gray-8">{{ plain(current.description) || "No description." }}</p>
               </article>
               <article v-for="note in comments" :key="note.name" class="mt-4 border-t border-outline-gray-1 pt-4">
                 <div class="flex items-baseline justify-between gap-3">
@@ -134,6 +130,7 @@ import { useRoute, useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import { createDoc, listDocs, saveDoc } from "../api";
+import BrandMark from "../components/BrandMark.vue";
 
 const props = defineProps({ name: String });
 const route = useRoute();

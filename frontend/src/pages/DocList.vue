@@ -1,14 +1,14 @@
 <template>
   <div :class="embedded ? '' : 'mx-auto max-w-6xl p-4 sm:p-6'">
     <div v-if="!area" class="rounded-xl border border-[#e7ebf2] bg-white p-6">
-      <h1 class="text-xl font-bold text-[#065175]">Page not found</h1>
+      <h1 class="ic-heading text-xl font-bold">Page not found</h1>
       <p class="mt-2 text-sm text-[#64748b]">That area is not part of this frontend.</p>
-      <router-link class="mt-4 inline-block text-sm font-semibold text-[#315cf5]" to="/">Back home</router-link>
+      <router-link class="ic-link mt-4 inline-block text-sm" to="/">Back home</router-link>
     </div>
     <template v-else>
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div v-if="!embedded">
-          <h1 class="text-xl font-bold text-[#065175]">{{ area.title }}</h1>
+          <h1 class="ic-heading text-xl font-bold">{{ area.title }}</h1>
           <p class="text-sm text-[#64748b]">{{ area.doctype }}</p>
         </div>
         <div class="flex gap-2" :class="embedded ? 'ml-auto' : ''">

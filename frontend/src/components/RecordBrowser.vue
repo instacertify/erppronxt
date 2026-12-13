@@ -9,7 +9,7 @@
       </TextInput>
       <Select v-if="statusOptions.length > 1" v-model="status" :options="statusOptions" />
     </div>
-    <p v-if="error" class="mb-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ error }}</p>
+    <p v-if="error" class="ic-alert mb-3">{{ error }}</p>
     <div v-if="loading" class="space-y-2">
       <div v-for="n in 5" :key="n" class="h-10 animate-pulse rounded-lg bg-surface-gray-2"></div>
     </div>

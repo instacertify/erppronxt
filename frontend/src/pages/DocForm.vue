@@ -1,18 +1,18 @@
 <template>
   <div class="mx-auto max-w-3xl p-4 sm:p-6">
-    <button class="text-sm font-semibold text-[#315cf5]" type="button" @click="back">
+    <button class="ic-link text-sm" type="button" @click="back">
       Back to {{ area?.title || "home" }}
     </button>
     <div class="mt-2 mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-xl font-bold text-[#065175]">{{ name }}</h1>
+        <h1 class="ic-heading text-xl font-bold">{{ name }}</h1>
         <p class="text-sm text-[#64748b]">{{ area?.title }} · {{ area?.doctype }}</p>
       </div>
       <Button v-if="area && loaded && !loadError" variant="solid" :loading="saving" @click="save">Save</Button>
     </div>
     <p v-if="saved" class="mb-3 rounded-lg border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm">Saved.</p>
     <p v-if="hint" class="mb-3 rounded-lg border border-[#e7ebf2] bg-white px-4 py-3 text-sm">{{ hint }}</p>
-    <p v-if="loadError || saveError" class="mb-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">
+    <p v-if="loadError || saveError" class="ic-alert mb-3">
       {{ loadError || saveError }}
     </p>
     <div v-if="loading" class="space-y-2">
@@ -24,7 +24,7 @@
         <input
           v-if="!locked.has(field)"
           v-model="form[field]"
-          class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2 font-normal outline-none focus:border-[#315cf5] focus:ring-2 focus:ring-[#315cf5]/20"
+          class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2 font-normal outline-none focus:border-[var(--ic-navy)] focus:ring-2 focus:ring-[var(--ic-navy)]/20"
         />
         <div v-else class="mt-1 rounded-md bg-[#f8fafc] px-3 py-2 font-normal text-[#64748b]">{{ display(form[field]) }}</div>
       </label>

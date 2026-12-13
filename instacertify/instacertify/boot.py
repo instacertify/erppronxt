@@ -8,8 +8,8 @@ import frappe
 
 def boot_session(bootinfo):
 	bootinfo["instacertify"] = {
-		"primary_color": "#0D47A1",
-		"accent_color": "#EC691F",
+		"primary_color": "#064E72",
+		"accent_color": "#EA661E",
 		"surface_color": "#E7F1FC",
 		"theme": "light",
 		"app_name": "Instacertify",
