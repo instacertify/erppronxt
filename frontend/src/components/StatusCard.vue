@@ -8,9 +8,7 @@
   >
     <div class="flex items-center justify-between gap-3">
       <span class="min-w-0 truncate text-base font-medium text-ink-gray-8">{{ title }}</span>
-      <span v-if="badge" class="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium" :class="statusPill(badge)">
-        {{ badge }}
-      </span>
+      <span v-if="badge" class="chip shrink-0" :class="statusPill(badge)">{{ badge }}</span>
     </div>
     <p v-if="detail" class="mt-1 text-sm text-ink-gray-5">{{ detail }}</p>
   </button>

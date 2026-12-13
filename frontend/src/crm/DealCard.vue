@@ -10,7 +10,7 @@
         :title="owner"
       >{{ initials }}</span>
       <span v-if="due" class="text-xs text-ink-gray-5">{{ due }}</span>
-      <span v-if="tag" class="ml-auto truncate rounded-full bg-surface-gray-2 px-2 py-0.5 text-xs text-ink-gray-6">{{ tag }}</span>
+      <span v-if="tag" class="chip ml-auto">{{ tag }}</span>
     </div>
   </div>
 </template>

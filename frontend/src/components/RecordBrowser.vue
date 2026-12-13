@@ -38,7 +38,10 @@
               <FeatherIcon :name="icon" class="h-4 w-4 shrink-0 text-ink-gray-5" />
               <span class="truncate text-ink-gray-8">{{ nameOf(row) }}</span>
             </span>
-            <span class="truncate text-ink-gray-6">{{ statusOf(row) || "—" }}</span>
+            <span class="min-w-0">
+              <span v-if="statusOf(row)" class="chip" :class="statusPill(statusOf(row))">{{ statusOf(row) }}</span>
+              <span v-else class="text-ink-gray-6">—</span>
+            </span>
             <span class="text-ink-gray-6">{{ relativeLabel(daysAgo(row.modified)) }}</span>
             <span class="truncate text-right text-ink-gray-6">{{ detailOf(row) || "—" }}</span>
           </button>
@@ -58,6 +61,7 @@ import { computed, ref } from "vue";
 import Breadcrumbs from "frappe-ui/src/components/Breadcrumbs/Breadcrumbs.vue";
 import Select from "frappe-ui/src/components/Select/Select.vue";
 import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
+import { statusPill } from "./statusTone";
 
 const props = defineProps({
   rows: { type: Array, default: () => [] },

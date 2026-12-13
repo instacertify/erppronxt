@@ -38,7 +38,7 @@
           v-for="item in attention"
           :key="item.key"
           :to="areaPath(item.area)"
-          class="rounded-full border border-[#fde68a] bg-[#fffbeb] px-3 py-1.5 text-sm font-semibold text-[#92400e]"
+          class="chip chip-lg chip-red focus-visible:focus-ring-red"
         >
           {{ item.label }} · {{ values[item.key] }}
         </router-link>

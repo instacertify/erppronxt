@@ -17,9 +17,9 @@ export function statusRing(label) {
 
 export function statusPill(label) {
   return {
-    green: "bg-surface-green-2 text-ink-green-7",
-    red: "bg-surface-red-1 text-ink-red-7",
-    blue: "bg-surface-blue-1 text-ink-blue-7",
+    green: "chip-green",
+    red: "chip-red",
+    blue: "chip-blue",
   }[statusTone(label)];
 }
 

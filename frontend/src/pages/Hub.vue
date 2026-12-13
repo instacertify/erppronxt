@@ -13,8 +13,8 @@
           v-for="item in members"
           :key="item.name"
           :to="areaPath(item.name)"
-          class="shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold"
-          :class="item.name === area ? 'border-[var(--ic-navy)] bg-[var(--ic-navy)] text-white' : 'border-[#e7ebf2] bg-white text-[#202938]'"
+          class="chip chip-lg shrink-0 focus-visible:focus-ring-blue"
+          :class="item.name === area ? 'chip-selected' : ''"
         >
           {{ item.title }}
         </router-link>
