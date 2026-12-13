@@ -22,6 +22,9 @@
         placeholder="Search this list"
         class="mb-3 w-full max-w-sm rounded-md border border-[#e7ebf2] bg-white px-3 py-2 text-sm outline-none focus:border-[#315cf5] focus:ring-2 focus:ring-[#315cf5]/20"
       />
+      <p v-if="!loading && !error && (page || hasMore)" class="mb-3 text-sm text-[#64748b]">
+        Latest records, 50 at a time. Search looks through this page.
+      </p>
       <p v-if="error" class="mb-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">
         {{ error }}
       </p>
@@ -52,6 +55,11 @@
           </tbody>
         </table>
       </div>
+      <div v-if="!loading && (page || hasMore)" class="mt-3 flex items-center gap-2">
+        <Button variant="outline" :disabled="!page" @click="newer">Newer</Button>
+        <span class="text-sm text-[#64748b]">Page {{ page + 1 }}</span>
+        <Button variant="outline" :disabled="!hasMore" @click="older">Older</Button>
+      </div>
       <div v-if="creating" class="mt-4 max-w-md rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
         <h2 class="mb-3 font-semibold">New {{ area.title }}</h2>
         <label v-for="field in area.create" :key="field.fieldname" class="mb-3 block text-sm">
@@ -74,6 +82,7 @@ import { useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import { findArea } from "../areas";
 import { createDoc, listDocs } from "../api";
+import { createPayload } from "../form-data";
 
 const props = defineProps({ area: String });
 const router = useRouter();
@@ -86,6 +95,9 @@ const saving = ref(false);
 const createError = ref("");
 const query = ref("");
 const draft = reactive({});
+const page = ref(0);
+const hasMore = ref(false);
+let requestId = 0;
 
 const filtered = computed(() => {
   const needle = query.value.trim().toLowerCase();
@@ -101,17 +113,44 @@ function display(value) {
 }
 
 async function load() {
-  if (!area.value) return;
+  const id = ++requestId;
+  if (!area.value) {
+    rows.value = [];
+    error.value = "";
+    loading.value = false;
+    hasMore.value = false;
+    return;
+  }
+  const doctype = area.value.doctype;
+  const fields = area.value.fields;
+  const start = page.value * 50;
   loading.value = true;
   error.value = "";
-  rows.value = [];
   try {
-    rows.value = await listDocs(area.value.doctype, area.value.fields);
+    const next = await listDocs(doctype, fields, start);
+    if (id !== requestId) return;
+    rows.value = next;
+    hasMore.value = next.length === 50;
   } catch (err) {
+    if (id !== requestId) return;
+    rows.value = [];
+    hasMore.value = false;
     error.value = err.message;
   } finally {
-    loading.value = false;
+    if (id === requestId) loading.value = false;
   }
+}
+
+function newer() {
+  if (!page.value || loading.value) return;
+  page.value -= 1;
+  load();
+}
+
+function older() {
+  if (!hasMore.value || loading.value) return;
+  page.value += 1;
+  load();
 }
 
 function open(row) {
@@ -132,12 +171,17 @@ async function create() {
     createError.value = `Enter ${missing.map((field) => field.label).join(", ")}.`;
     return;
   }
+  if (saving.value) return;
+  const areaName = props.area;
+  const doctype = area.value.doctype;
+  const values = createPayload(area.value.create, draft);
   saving.value = true;
   createError.value = "";
   try {
-    const doc = await createDoc(area.value.doctype, { ...draft });
+    const doc = await createDoc(doctype, values);
+    if (!doc?.name) throw new Error("The record was saved but the site did not return its name.");
     creating.value = false;
-    router.push(`/list/${props.area}/${encodeURIComponent(doc.name)}`);
+    router.push(`/list/${areaName}/${encodeURIComponent(doc.name)}`);
   } catch (err) {
     createError.value = err.message;
   } finally {
@@ -148,6 +192,7 @@ async function create() {
 watch(() => props.area, () => {
   query.value = "";
   creating.value = false;
+  page.value = 0;
   load();
 }, { immediate: true });
 </script>

@@ -6,3 +6,18 @@ body,
   background: #f5f7fb;
   color: #202938;
 }
+
+.ic-sidebar {
+  display: none;
+}
+
+.ic-sidebar.ic-sidebar-open {
+  display: flex;
+}
+
+@media (min-width: 768px) {
+  .ic-sidebar {
+    display: flex;
+    position: static;
+  }
+}

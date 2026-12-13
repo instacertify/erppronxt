@@ -6,9 +6,10 @@
         <h1 class="text-xl font-bold text-[#065175]">{{ name }}</h1>
         <p class="text-sm text-[#64748b]">{{ area?.title }} · {{ area?.doctype }}</p>
       </div>
-      <Button v-if="area && !loadError" variant="solid" :loading="saving" @click="save">Save</Button>
+      <Button v-if="area && loaded && !loadError" variant="solid" :loading="saving" @click="save">Save</Button>
     </div>
     <p v-if="saved" class="mb-3 rounded-lg border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 text-sm">Saved.</p>
+    <p v-if="hint" class="mb-3 rounded-lg border border-[#e7ebf2] bg-white px-4 py-3 text-sm">{{ hint }}</p>
     <p v-if="loadError || saveError" class="mb-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">
       {{ loadError || saveError }}
     </p>
@@ -36,16 +37,21 @@ import { useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import { findArea } from "../areas";
 import { getDoc, saveDoc } from "../api";
+import { changedValues } from "../form-data";
 
 const props = defineProps({ area: String, name: String });
 const router = useRouter();
 const area = computed(() => findArea(props.area));
 const form = reactive({});
+const baseline = reactive({});
 const loading = ref(false);
+const loaded = ref(false);
 const saving = ref(false);
 const saved = ref(false);
+const hint = ref("");
 const loadError = ref("");
 const saveError = ref("");
+let requestId = 0;
 const skip = new Set(["name", "modified", "creation", "owner", "docstatus"]);
 const locked = new Set([
   "status",
@@ -73,36 +79,57 @@ function back() {
 }
 
 async function load() {
+  const id = ++requestId;
   saved.value = false;
-  if (!area.value) return;
+  hint.value = "";
+  loaded.value = false;
+  if (!area.value) {
+    loading.value = false;
+    return;
+  }
+  const doctype = area.value.doctype;
+  const name = props.name;
   loading.value = true;
   loadError.value = "";
   saveError.value = "";
   try {
-    const doc = await getDoc(area.value.doctype, props.name);
+    const doc = await getDoc(doctype, name);
+    if (id !== requestId) return;
+    if (!doc || typeof doc !== "object") throw new Error("The record did not load.");
     editable.value.forEach((field) => {
-      form[field] = doc[field] ?? "";
+      const value = doc[field] ?? "";
+      baseline[field] = value;
+      form[field] = value;
     });
+    loaded.value = true;
   } catch (err) {
+    if (id !== requestId) return;
     loadError.value = err.message;
   } finally {
-    loading.value = false;
+    if (id === requestId) loading.value = false;
   }
 }
 
 async function save() {
-  saving.value = true;
+  if (!loaded.value || loading.value || saving.value || !area.value) return;
+  const values = changedValues(form, baseline, editable.value, locked);
+  hint.value = "";
   saved.value = false;
   saveError.value = "";
+  if (!Object.keys(values).length) {
+    hint.value = "No changes to save.";
+    return;
+  }
+  const doctype = area.value.doctype;
+  const name = props.name;
+  saving.value = true;
   try {
-    const values = {};
-    editable.value.forEach((field) => {
-      if (!locked.has(field)) values[field] = form[field];
-    });
-    await saveDoc(area.value.doctype, props.name, values);
+    await saveDoc(doctype, name, values);
+    if (name !== props.name || doctype !== area.value?.doctype) return;
+    Object.assign(baseline, values);
     saved.value = true;
   } catch (err) {
-    saveError.value = err.message;
+    if (name === props.name) saveError.value = err.message;
   } finally {
     saving.value = false;
   }

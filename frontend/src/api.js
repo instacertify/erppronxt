@@ -1,3 +1,5 @@
+import { messageFromBody } from "./form-data";
+
 function csrfToken() {
   const match = document.cookie.match(/(?:^|; )csrf_token=([^;]+)/);
   return match ? decodeURIComponent(match[1]) : "";
@@ -32,29 +34,32 @@ async function request(path, options = {}) {
     }
   }
   if (!response.ok) {
-    const message =
-      body.exception ||
-      body.exc_type ||
-      body.message ||
-      (response.status === 401 || response.status === 403
-        ? "Sign in to the desk to load these records."
-        : `The site returned ${response.status}.`);
-    const error = new Error(String(message).replace(/<[^>]+>/g, "").slice(0, 240));
+    const error = new Error(messageFromBody(body, response.status));
     error.status = response.status;
     throw error;
   }
   return body;
 }
 
-export function listDocs(doctype, fields) {
+export function listDocs(doctype, fields, start = 0) {
   const params = new URLSearchParams({
     fields: JSON.stringify(fields),
     limit_page_length: "50",
+    limit_start: String(start),
     order_by: "modified desc",
   });
   return request(`/api/resource/${encodeURIComponent(doctype)}?${params}`).then(
     (body) => body.data || []
   );
+}
+
+export function countDocs(doctype) {
+  const params = new URLSearchParams({ doctype });
+  return request(`/api/method/frappe.client.get_count?${params}`).then((body) => {
+    const count = Number(body.message);
+    if (!Number.isFinite(count)) throw new Error("The site did not return a count.");
+    return count;
+  });
 }
 
 export function getDoc(doctype, name) {

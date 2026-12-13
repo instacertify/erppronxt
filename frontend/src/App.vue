@@ -8,8 +8,8 @@
       @click="menuOpen = false"
     ></button>
     <aside
-      class="fixed inset-y-0 left-0 z-20 flex w-64 shrink-0 flex-col border-r border-[#e7ebf2] bg-white md:static"
-      :class="menuOpen ? 'flex' : 'hidden md:flex'"
+      class="ic-sidebar fixed inset-y-0 left-0 z-20 w-64 shrink-0 flex-col border-r border-[#e7ebf2] bg-white"
+      :class="{ 'ic-sidebar-open': menuOpen }"
     >
       <router-link to="/" class="flex items-center gap-2 px-4 py-4" @click="menuOpen = false">
         <span class="text-lg font-bold text-[#065175]">Instacertify</span>

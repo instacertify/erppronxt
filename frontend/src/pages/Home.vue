@@ -39,7 +39,7 @@
 import { onMounted, reactive, ref } from "vue";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import { areas, groups } from "../areas";
-import { listDocs, sessionUser } from "../api";
+import { countDocs, sessionUser } from "../api";
 
 const nav = groups();
 const counts = reactive({});
@@ -47,8 +47,10 @@ const user = ref("");
 const banner = ref("");
 const needsSignIn = ref(false);
 const loading = ref(false);
+let reloadId = 0;
 
 async function reload() {
+  const id = ++reloadId;
   loading.value = true;
   banner.value = "";
   needsSignIn.value = false;
@@ -56,6 +58,7 @@ async function reload() {
   try {
     user.value = await sessionUser();
   } catch (error) {
+    if (id !== reloadId) return;
     if (error.status === 401 || error.status === 403 || error.status === 0) {
       needsSignIn.value = true;
       banner.value = "Sign in on the desk, then open this page again.";
@@ -65,16 +68,19 @@ async function reload() {
   await Promise.all(
     areas.map(async (area) => {
       try {
-        const rows = await listDocs(area.doctype, ["name"]);
-        counts[area.name] = rows.length;
+        counts[area.name] = await countDocs(area.doctype);
       } catch {
+        if (id !== reloadId) return;
         counts[area.name] = "—";
         failed.push(area.title);
       }
     })
   );
+  if (id !== reloadId) return;
   if (!banner.value && failed.length) {
-    banner.value = "Some counts could not be loaded. Refresh to try again.";
+    banner.value = failed.length === areas.length
+      ? "Counts could not be loaded. Refresh to try again."
+      : "Some counts could not be loaded. Refresh to try again.";
   }
   loading.value = false;
 }
