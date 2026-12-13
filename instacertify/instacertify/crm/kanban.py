@@ -8,7 +8,7 @@ from frappe import _
 from frappe.utils import getdate, today
 
 LEAD_KANBAN_STAGES = [
-	{"id": "Lead", "label": "Lead", "color": "#315CF5", "core": True},
+	{"id": "Lead", "label": "Lead", "color": "#064E72", "core": True},
 	{"id": "Requirement Analysis", "label": "Requirement Analysis", "color": "#0073EA", "core": True},
 	{"id": "Technical Review", "label": "Technical Review", "color": "#8B5CF6", "core": True},
 	{"id": "Quote", "label": "Quote", "color": "#F59E0B", "core": True},
@@ -22,7 +22,7 @@ LEAD_KANBAN_STAGES = [
 LEAD_STAGE_IDS = {s["id"] for s in LEAD_KANBAN_STAGES}
 
 PROJECT_KANBAN_STAGES = [
-	{"id": "Project Initiated", "label": "Initiated", "color": "#315CF5"},
+	{"id": "Project Initiated", "label": "Initiated", "color": "#064E72"},
 	{"id": "Customer Documents Pending", "label": "Docs Pending", "color": "#F59E0B"},
 	{"id": "Documents Under Review", "label": "Docs Review", "color": "#0284C7"},
 	{"id": "Application Submitted", "label": "Submitted", "color": "#6366F1"},

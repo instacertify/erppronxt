@@ -8,9 +8,9 @@
 :root,
 html[data-theme="light"] {
   /* ——— Brand ——— */
-  --ic-brand: #315CF5;
-  --ic-brand-hover: #2449D8;
-  --ic-brand-soft: #EEF3FF;
+  --ic-brand: #064E72;
+  --ic-brand-hover: #043954;
+  --ic-brand-soft: #E7F1F6;
   --ic-indigo: #635BDB;
   --ic-navy: #172554;
 
@@ -86,9 +86,9 @@ html[data-theme="light"] {
   --ic-muted: var(--ic-text-2);
   --ic-border: var(--ic-line);
   --ic-shadow: 0 1px 2px rgba(23, 37, 84, 0.05), 0 8px 24px rgba(23, 37, 84, 0.04);
-  --ic-shadow-hover: 0 8px 22px rgba(49, 92, 245, 0.12);
-  --ic-hl-bg: rgba(49, 92, 245, 0.08);
-  --ic-hl-bg-strong: rgba(49, 92, 245, 0.14);
+  --ic-shadow-hover: 0 8px 22px rgba(6, 78, 114, 0.12);
+  --ic-hl-bg: rgba(6, 78, 114, 0.08);
+  --ic-hl-bg-strong: rgba(6, 78, 114, 0.14);
   --ic-hl-edge: var(--ic-brand);
   --bg-color: var(--ic-bg);
   --fg-color: var(--ic-card);
@@ -111,9 +111,9 @@ html[data-theme="light"] {
 
 html[data-theme="dark"],
 body[data-theme="dark"] {
-  --ic-brand: #5B7CFA;
-  --ic-brand-hover: #7C96FB;
-  --ic-brand-soft: #1B2547;
+  --ic-brand: #8EC4E0;
+  --ic-brand-hover: #B7D9EC;
+  --ic-brand-soft: #143044;
   --ic-indigo: #8E88EC;
   --ic-bg: #11141D;
   --ic-card: #181C28;
@@ -125,9 +125,9 @@ body[data-theme="dark"] {
   --ic-line: #2A3044;
   --ic-border: #2A3044;
   --ic-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
-  --ic-shadow-hover: 0 8px 22px rgba(91, 124, 250, 0.22);
-  --ic-action: #3D63F0;
-  --ic-action-hover: #5B7CFA;
+  --ic-shadow-hover: 0 8px 22px rgba(142, 196, 224, 0.22);
+  --ic-action: #186487;
+  --ic-action-hover: #2180A8;
   --btn-primary: var(--ic-action);
   --btn-primary-hover: var(--ic-action-hover);
   --ic-accent: var(--ic-brand);
@@ -183,8 +183,8 @@ body[data-theme="dark"] {
 }
 .ic-field-info:hover,
 .ic-field-info:focus-visible {
-  border-color: var(--ic-brand, #315CF5);
-  color: var(--ic-brand, #315CF5);
+  border-color: var(--ic-brand, #064E72);
+  color: var(--ic-brand, #064E72);
   outline: none;
 }
 .ic-help-pop {
@@ -250,7 +250,7 @@ body .btn:focus-visible,
 body [role="button"]:focus-visible,
 body [tabindex]:not([tabindex="-1"]):focus-visible,
 body .list-row:focus-visible {
-  outline: 2px solid var(--ic-brand, #315CF5) !important;
+  outline: 2px solid var(--ic-brand, #064E72) !important;
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -1726,9 +1726,9 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 .page-head .page-actions .actions-btn-group > .btn-default:hover,
 .page-head .page-actions .ic-more-actions > .btn-default:hover {
   background: var(--ic-surface-subtle, #f8fafc) !important;
-  border-color: var(--ic-action, #315cf5) !important;
-  color: var(--ic-action, #315cf5) !important;
-  -webkit-text-fill-color: var(--ic-action, #315cf5) !important;
+  border-color: var(--ic-action, #064E72) !important;
+  color: var(--ic-action, #064E72) !important;
+  -webkit-text-fill-color: var(--ic-action, #064E72) !important;
 }
 
 .page-head .page-icon-group .btn,
@@ -1879,8 +1879,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
   min-height: 34px !important;
   padding: 0 14px !important;
   border-radius: 8px !important;
-  border: 1px solid var(--ic-action, #315cf5) !important;
-  background: var(--ic-action, #315cf5) !important;
+  border: 1px solid var(--ic-action, #064E72) !important;
+  background: var(--ic-action, #064E72) !important;
   color: #ffffff !important;
   font-size: 13px !important;
   font-weight: 600 !important;
@@ -1948,8 +1948,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-lr-hero-actions .ic-lr-btn.btn-primary {
-  background: var(--ic-action, #315cf5) !important;
-  border: 1px solid var(--ic-action, #315cf5) !important;
+  background: var(--ic-action, #064E72) !important;
+  border: 1px solid var(--ic-action, #064E72) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -1968,9 +1968,9 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 
 .ic-lr-hero-actions .ic-lr-btn.btn-default:hover {
   background: var(--ic-surface-subtle, #f8fafc) !important;
-  border-color: var(--ic-action, #315cf5) !important;
-  color: var(--ic-action, #315cf5) !important;
-  -webkit-text-fill-color: var(--ic-action, #315cf5) !important;
+  border-color: var(--ic-action, #064E72) !important;
+  color: var(--ic-action, #064E72) !important;
+  -webkit-text-fill-color: var(--ic-action, #064E72) !important;
 }
 
 .ic-lr-filters {
@@ -2135,8 +2135,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 
 .ic-kb-search:focus {
   background: var(--ic-card, #FFFFFF);
-  border-color: var(--ic-brand, #315CF5);
-  box-shadow: 0 0 0 3px var(--ic-hl-bg-strong, rgba(49, 92, 245, 0.14));
+  border-color: var(--ic-brand, #064E72);
+  box-shadow: 0 0 0 3px var(--ic-hl-bg-strong, rgba(6, 78, 114, 0.14));
 }
 
 .ic-kb-pills {
@@ -2173,14 +2173,14 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-kb-pill:hover {
-  border-color: var(--ic-brand, #315CF5);
+  border-color: var(--ic-brand, #064E72);
   color: var(--ic-text, #202938);
 }
 
 .ic-kb-pill.is-active {
-  background: var(--ic-brand-soft, #EEF3FF);
-  border-color: var(--ic-brand, #315CF5);
-  color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  border-color: var(--ic-brand, #064E72);
+  color: var(--ic-brand, #064E72);
 }
 
 .ic-kb-select {
@@ -2200,19 +2200,19 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 .ic-kb-btn-ghost:hover,
 .ic-kb-btn-ghost.is-active {
   background: var(--ic-surface-2, #EEF1F7);
-  border-color: var(--ic-brand, #315CF5);
-  color: var(--ic-brand, #315CF5);
+  border-color: var(--ic-brand, #064E72);
+  color: var(--ic-brand, #064E72);
 }
 
 .ic-kb-btn-primary {
-  border: 1px solid var(--ic-action, #315CF5);
-  background: var(--ic-action, #315CF5);
+  border: 1px solid var(--ic-action, #064E72);
+  background: var(--ic-action, #064E72);
   color: #FFFFFF !important;
 }
 
 .ic-kb-btn-primary:hover {
-  background: var(--ic-action-hover, #2449D8);
-  border-color: var(--ic-action-hover, #2449D8);
+  background: var(--ic-action-hover, #043954);
+  border-color: var(--ic-action-hover, #043954);
 }
 
 .ic-kb-meta-strip {
@@ -2258,8 +2258,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-kb-col.is-drop-over {
-  background: var(--ic-brand-soft, #EEF3FF);
-  border-color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  border-color: var(--ic-brand, #064E72);
 }
 
 .ic-kb-col-head {
@@ -2321,7 +2321,7 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 
 .ic-kb-col-add:hover {
   background: var(--ic-card, #FFFFFF);
-  color: var(--ic-brand, #315CF5);
+  color: var(--ic-brand, #064E72);
 }
 
 .ic-kb-col-body {
@@ -2358,8 +2358,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-kb-card:hover {
-  border-color: var(--ic-brand, #315CF5);
-  box-shadow: var(--ic-shadow-hover, 0 6px 16px rgba(49, 92, 245, 0.1));
+  border-color: var(--ic-brand, #064E72);
+  box-shadow: var(--ic-shadow-hover, 0 6px 16px rgba(6, 78, 114, 0.1));
   transform: translateY(-1px);
 }
 
@@ -2433,8 +2433,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-kb-tag.is-service {
-  background: var(--ic-brand-soft, #EEF3FF);
-  color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  color: var(--ic-brand, #064E72);
 }
 
 .ic-kb-card-foot {
@@ -2457,8 +2457,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: var(--ic-brand-soft, #EEF3FF);
-  color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  color: var(--ic-brand, #064E72);
   font-size: 10px;
   font-weight: 700;
   display: inline-flex;
@@ -2512,9 +2512,9 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-kb-call-btn:hover {
-  background: var(--ic-brand-soft, #EEF3FF);
-  border-color: var(--ic-brand, #315CF5);
-  color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  border-color: var(--ic-brand, #064E72);
+  color: var(--ic-brand, #064E72);
 }
 
 .ic-kb-progress-row {
@@ -2535,7 +2535,7 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 .ic-kb-progress-fill {
   display: block;
   height: 100%;
-  background: var(--ic-brand, #315CF5);
+  background: var(--ic-brand, #064E72);
   border-radius: 999px;
 }
 
@@ -2667,9 +2667,9 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-kb-drawer-stage.is-active {
-  background: var(--ic-brand-soft, #EEF3FF);
-  border-color: var(--ic-brand, #315CF5);
-  color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  border-color: var(--ic-brand, #064E72);
+  color: var(--ic-brand, #064E72);
   font-weight: 700;
 }
 
@@ -2717,7 +2717,7 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
   margin: 6px 0 12px;
   background: var(--ic-card, #FFFFFF);
   border: 1px solid var(--ic-line, #E7EBF2);
-  border-left: 3px solid var(--ic-brand, #315CF5);
+  border-left: 3px solid var(--ic-brand, #064E72);
   border-radius: 12px;
   box-shadow: var(--ic-shadow, 0 1px 2px rgba(23, 37, 84, 0.05));
 }
@@ -2757,7 +2757,7 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-quote-total-val {
-  color: var(--ic-brand, #315CF5);
+  color: var(--ic-brand, #064E72);
   font-size: 15px;
 }
 
@@ -2779,8 +2779,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-quote-wf-pill.is-blue {
-  background: var(--ic-brand-soft, #EEF3FF);
-  color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  color: var(--ic-brand, #064E72);
 }
 
 .ic-quote-wf-pill.is-amber {
@@ -2795,8 +2795,8 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 
 .ic-quote-inline-link {
   border: 0;
-  background: var(--ic-brand-soft, #EEF3FF);
-  color: var(--ic-brand, #315CF5);
+  background: var(--ic-brand-soft, #E7F1F6);
+  color: var(--ic-brand, #064E72);
   border-radius: 5px;
   padding: 2px 7px;
   font-size: 11px;
@@ -2805,7 +2805,7 @@ body[data-route="List/Quotation"] .list-row-col .ellipsis {
 }
 
 .ic-quote-inline-link:hover {
-  background: var(--ic-hl-bg-strong, rgba(49, 92, 245, 0.14));
+  background: var(--ic-hl-bg-strong, rgba(6, 78, 114, 0.14));
 }
 
 .ic-quote-cmd-actions {
@@ -4893,7 +4893,7 @@ body .primary-action svg {
    button, so a label and the glyph beside it can never differ.
    ========================================================================== */
 html body .es-button:not([data-theme="red"]):not(.btn-danger) {
-  --bt-solid-bg: var(--ic-action, #315CF5);
+  --bt-solid-bg: var(--ic-action, #064E72);
   --bt-solid-bg-hover: var(--ic-action-hover, #2448D8);
   --bt-solid-bg-active: var(--ic-action-hover, #2448D8);
   --bt-solid-fg: #ffffff;
@@ -5079,8 +5079,8 @@ html body .es-button:not([data-variant="solid"]):not([data-theme="red"]):not(.bt
 }
 
 html body .es-button[data-variant="solid"]:not([data-theme="red"]):not(.btn-danger) {
-  background: var(--ic-action, #315cf5) !important;
-  border-color: var(--ic-action, #315cf5) !important;
+  background: var(--ic-action, #064E72) !important;
+  border-color: var(--ic-action, #064E72) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }

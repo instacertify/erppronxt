@@ -2,8 +2,8 @@
 frappe.provide("instacertify");
 
 instacertify.brand = {
-	primary: "#0D47A1",
-	accent: "#EC691F",
+	primary: "#064E72",
+	accent: "#EA661E",
 	surface: "#E7F1FC",
 	white: "#FFFFFF",
 	logo: "/assets/instacertify/images/instacertify_logo.png",
@@ -35,9 +35,9 @@ instacertify.ensure_contrast_guard = function () {
   --icon-stroke: var(--ic-text, #0B1820);
   --text-muted: var(--ic-text-2, #475569);
   --ic-line-ink: var(--ic-text, #0B1820);
-  --ic-hl-bg: rgba(49, 92, 245, 0.06);
-  --ic-hl-bg-strong: rgba(49, 92, 245, 0.11);
-  --ic-hl-edge: rgba(49, 92, 245, 0.45);
+  --ic-hl-bg: rgba(6, 78, 114, 0.06);
+  --ic-hl-bg-strong: rgba(6, 78, 114, 0.11);
+  --ic-hl-edge: rgba(6, 78, 114, 0.45);
 }
 .btn-primary, .btn.btn-primary, a.btn-primary, button.btn-primary,
 .btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary:disabled,
@@ -237,11 +237,11 @@ html body .ic-list-cat-btn.btn-primary svg.es-icon use {
   color: #ffffff !important;
 }
 ::selection, ::-moz-selection {
-  background: rgba(49, 92, 245, 0.16) !important;
+  background: rgba(6, 78, 114, 0.16) !important;
   color: var(--ic-text, #0B1820) !important;
 }
 mark, .highlight, .search-highlight, .frappe-list .highlight, .ql-editor mark, span.highlight, .awesomplete mark {
-  background: rgba(49, 92, 245, 0.1) !important;
+  background: rgba(6, 78, 114, 0.1) !important;
   color: var(--ic-text, #0B1820) !important;
   box-shadow: none !important;
   border-radius: 2px;
@@ -251,13 +251,13 @@ mark, .highlight, .search-highlight, .frappe-list .highlight, .ql-editor mark, s
 .awesomplete > ul > li[aria-selected="true"], .awesomplete > ul > li:hover,
 .dropdown-item.active, .dropdown-item:hover,
 .ic-ts-table tbody tr:hover, .ic-ts-tr-row.is-open, .ic-ts-table tbody tr.is-selected {
-  background: var(--ic-hover-bg, rgba(49, 92, 245, 0.06)) !important;
+  background: var(--ic-hover-bg, rgba(6, 78, 114, 0.06)) !important;
   color: var(--ic-text, #0B1820) !important;
 }
 .desk-sidebar .standard-sidebar-item.selected,
 .workspace-sidebar .item-anchor.active {
-  background: var(--ic-brand-soft, rgba(49, 92, 245, 0.1)) !important;
-  color: var(--ic-brand, #315CF5) !important;
+  background: var(--ic-brand-soft, rgba(6, 78, 114, 0.1)) !important;
+  color: var(--ic-brand, #064E72) !important;
 }
 .indicator-pill.blue, .indicator.blue, .indicator-pill.green {
   background: #e4f1f8 !important;
@@ -268,15 +268,15 @@ mark, .highlight, .search-highlight, .frappe-list .highlight, .ql-editor mark, s
   color: #c44710 !important;
 }
 .modal .btn-primary, .page-actions .btn-primary, .standard-actions .btn-primary {
-  background: var(--ic-action, #315CF5) !important;
-  border-color: var(--ic-action, #315CF5) !important;
+  background: var(--ic-action, #064E72) !important;
+  border-color: var(--ic-action, #064E72) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 /* Frappe 16.50+ buttons (.es-button): brand fill on the filled ones, and every
    icon takes the ink of its own button. Kept in step with ic_design_system.css. */
 html body .es-button:not([data-theme="red"]):not(.btn-danger) {
-  --bt-solid-bg: var(--ic-action, #315CF5);
+  --bt-solid-bg: var(--ic-action, #064E72);
   --bt-solid-bg-hover: var(--ic-action-hover, #2448D8);
   --bt-solid-bg-active: var(--ic-action-hover, #2448D8);
   --bt-solid-fg: #ffffff;
@@ -332,17 +332,17 @@ html body .btn-default[data-ic-tone="brand"] svg.icon:not(.es-icon),
 html body .btn-default[data-ic-tone="brand"] svg.icon:not(.es-icon) use,
 html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.icon:not(.es-icon),
 html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.icon:not(.es-icon) use {
-  stroke: var(--ic-brand, #315CF5) !important;
-  color: var(--ic-brand, #315CF5) !important;
-  --icon-stroke: var(--ic-brand, #315CF5) !important;
+  stroke: var(--ic-brand, #064E72) !important;
+  color: var(--ic-brand, #064E72) !important;
+  --icon-stroke: var(--ic-brand, #064E72) !important;
   fill: none !important;
 }
 html body .btn-default[data-ic-tone="brand"] svg.es-icon,
 html body .btn-default[data-ic-tone="brand"] svg.es-icon use,
 html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.es-icon,
 html body .es-button.ic-has-action-icon:not([data-variant="solid"])[data-ic-tone="brand"] svg.es-icon use {
-  fill: var(--ic-brand, #315CF5) !important;
-  color: var(--ic-brand, #315CF5) !important;
+  fill: var(--ic-brand, #064E72) !important;
+  color: var(--ic-brand, #064E72) !important;
   stroke: none !important;
 }
 html body .btn-default[data-ic-tone="danger"] svg.icon:not(.es-icon),
@@ -3506,7 +3506,7 @@ instacertify.open_quote_item_lab_price_picker = function (frm, cdt, cdn, offers,
 				<td><b>${frappe.utils.escape_html(o.laboratory_name || "")}</b></td>
 				<td>${frappe.utils.escape_html(o.test_name || "")}</td>
 				<td>${frappe.utils.escape_html(o.applicable_standard || "—")}</td>
-				<td style="text-align:right;font-weight:700;color:#EC691F">${frappe.utils.escape_html(buy)}</td>
+				<td style="text-align:right;font-weight:700;color:#EA661E">${frappe.utils.escape_html(buy)}</td>
 				<td style="text-align:right">${frappe.utils.escape_html(sell)}</td>
 			</tr>`;
 		})
@@ -4288,7 +4288,7 @@ instacertify.open_arrange_quotation_sections_dialog = function (frm) {
 		const rows = state
 			.map((row, idx) => {
 				const hi = highlight.has(row.key)
-					? "border-color:#EC691F;background:#fff8f3;"
+					? "border-color:#EA661E;background:#fff8f3;"
 					: "border-color:var(--border-color,#d0d7de);background:#fff;";
 				return `<div class="ic-section-arrange-row" data-idx="${idx}" style="
 					display:flex;align-items:center;gap:10px;padding:8px 10px;margin:4px 0;
@@ -5854,7 +5854,7 @@ instacertify.open_quote_test_lab_picker = function (frm, cdt, cdn, offers) {
 				<td>${frappe.utils.escape_html(o.location || "—")}</td>
 				<td>${frappe.utils.escape_html(o.test_name || "")}</td>
 				<td>${frappe.utils.escape_html(o.applicable_standard || "—")}</td>
-				<td style="text-align:right;font-weight:700;color:#EC691F">${frappe.utils.escape_html(buy)}</td>
+				<td style="text-align:right;font-weight:700;color:#EA661E">${frappe.utils.escape_html(buy)}</td>
 				<td style="text-align:right">${frappe.utils.escape_html(sell)}</td>
 			</tr>`;
 		})
@@ -8621,7 +8621,7 @@ instacertify.open_testing_request_lab_picker = function (frm, offers) {
 				<td>${frappe.utils.escape_html(o.location || "—")}</td>
 				<td>${frappe.utils.escape_html(o.test_name || "")}</td>
 				<td>${frappe.utils.escape_html(o.applicable_standard || "—")}</td>
-				<td style="text-align:right;font-weight:700;color:#EC691F">${frappe.utils.escape_html(buy)}</td>
+				<td style="text-align:right;font-weight:700;color:#EA661E">${frappe.utils.escape_html(buy)}</td>
 				<td style="text-align:right">${frappe.utils.escape_html(sell)}</td>
 			</tr>`;
 		})
@@ -8938,7 +8938,7 @@ instacertify.render_project_testing_panel = function (frm) {
 			const html = `
 				<div class="ic-project-testing form-dashboard-section" style="margin:12px 0;padding:12px;border:1px solid #d7e6ef;border-radius:10px;background:#F5F9FD;">
 					<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">
-						<div style="font-weight:650;color:#0D47A1;">${__("Testing & Sample Custody")}</div>
+						<div style="font-weight:650;color:#064E72;">${__("Testing & Sample Custody")}</div>
 						<button type="button" class="btn btn-xs btn-primary ic-open-testing-samples">${__("Open Testing & Samples")}</button>
 					</div>
 					<div class="text-muted" style="font-size:12px;margin-bottom:8px;">

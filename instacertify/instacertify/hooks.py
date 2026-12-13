@@ -59,6 +59,8 @@ website_route_rules = [
 	{"from_route": "/ic-report/<path:name>", "to_route": "ic_report"},
 	{"from_route": "/ic-verify/sample/<path:name>", "to_route": "ic_verify"},
 	{"from_route": "/ic-verify/<path:doctype>/<path:name>", "to_route": "ic_verify"},
+	{"from_route": "/ic-app", "to_route": "ic_app"},
+	{"from_route": "/ic-app/<path:app_path>", "to_route": "ic_app"},
 ]
 
 # Frappe 16 Desk is /desk — legacy /desktop and /workspace bookmarks must not 404

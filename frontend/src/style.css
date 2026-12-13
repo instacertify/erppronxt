@@ -1,0 +1,126 @@
+:root {
+  --ic-navy: #064e72;
+  --ic-navy-hover: #043954;
+  --ic-navy-soft: #e7f1f6;
+  --ic-orange: #ea661e;
+  --ic-ink: #1c2b36;
+  --ic-muted: #5c6d7a;
+  --ic-canvas: #f4f7fb;
+  --ic-line: #e3e8ef;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: var(--ic-canvas);
+  color: var(--ic-ink);
+}
+
+.ic-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.ic-brand-mark {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+}
+
+.ic-brand-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.ic-brand-word {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.ic-brand-insta {
+  color: var(--ic-navy);
+}
+
+.ic-brand-certify {
+  color: var(--ic-orange);
+}
+
+.ic-brand-caption {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ic-muted);
+}
+
+.ic-heading {
+  color: var(--ic-navy);
+}
+
+.ic-link {
+  color: var(--ic-navy);
+  font-weight: 600;
+}
+
+.ic-menu {
+  color: var(--ic-navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ic-nav-on {
+  background: var(--ic-navy-soft) !important;
+  color: var(--ic-navy) !important;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--ic-orange);
+}
+
+.ic-selected {
+  background: var(--ic-navy-soft);
+}
+
+.ic-alert {
+  border: 1px solid #fecaca;
+  background: #fff0f0;
+  color: #7f1d1d;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+}
+
+.ic-sidebar {
+  display: none;
+}
+
+.ic-sidebar.ic-sidebar-open {
+  display: flex;
+}
+
+@media (min-width: 768px) {
+  .ic-sidebar {
+    display: flex;
+    position: static;
+  }
+}
+
+button.bg-surface-gray-7 {
+  background-color: var(--ic-navy) !important;
+  border-color: var(--ic-navy) !important;
+}
+
+button.bg-surface-gray-7:hover {
+  background-color: var(--ic-navy-hover) !important;
+}

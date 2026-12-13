@@ -245,7 +245,7 @@ class TestDocumentLibraryAndUI(unittest.TestCase):
 		for portal_name in ("ic_documents.html", "ic_trf.html", "ic_dispatch.html", "ic_report.html"):
 			html = (REPO_APP_ROOT / "www" / portal_name).read_text(encoding="utf-8")
 			self.assertIn("ic-portal-shell", html, f"{portal_name} missing .ic-portal-shell")
-			self.assertIn("#315CF5", html, f"{portal_name} missing #315CF5 brand token")
+			self.assertIn("#064E72", html, f"{portal_name} missing #064E72 brand token")
 			self.assertNotIn("#065175", html, f"{portal_name} still contains legacy #065175 teal")
 			self.assertNotIn("#0D47A1", html, f"{portal_name} still contains legacy #0D47A1 blue")
 

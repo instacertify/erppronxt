@@ -74,7 +74,7 @@ IC_PRINT_TYPOGRAPHY_CSS = """
   :root {
     --ic-navy: #065175;
     --ic-navy-deep: #043A54;
-    --ic-orange: #EC691F;
+    --ic-orange: #EA661E;
     --ic-ink: #111111;
     --ic-value: #6A727C;
     --ic-muted: #6A727C;
@@ -318,7 +318,7 @@ LETTERHEAD_BLOCK_HTML = """
     </table>
   </div>
   <div class="ic-bleed-rule ic-bleed-navy" style="height:3px;background:#065175;width:100%;margin:0;padding:0;border:0;"></div>
-  <div class="ic-bleed-rule ic-bleed-orange" style="height:2.5px;background:#EC691F;width:100%;margin:0;padding:0;border:0;"></div>
+  <div class="ic-bleed-rule ic-bleed-orange" style="height:2.5px;background:#EA661E;width:100%;margin:0;padding:0;border:0;"></div>
 </div>
 """
 
@@ -516,7 +516,7 @@ QUOTE_PAGE_CHROME_CSS = """
     box-sizing: border-box;
   }
   .ic-bleed-navy { height: 3px !important; background: #065175 !important; }
-  .ic-bleed-orange { height: 2.5px !important; background: #EC691F !important; }
+  .ic-bleed-orange { height: 2.5px !important; background: #EA661E !important; }
   /* One straight footer line: left half navy, right half orange */
   .ic-footer-rules {
     display: flex;
@@ -537,7 +537,7 @@ QUOTE_PAGE_CHROME_CSS = """
     border: 0;
   }
   .ic-footer-half.navy { background: #065175; }
-  .ic-footer-half.orange { background: #EC691F; }
+  .ic-footer-half.orange { background: #EA661E; }
   .ic-print-body,
   table.ic-page-frame > tbody > tr > td.ic-print-main {
     /* A4 content band with consistent 12mm side margins and tight uniform gap between sections */
@@ -639,7 +639,7 @@ QUOTE_PAGE_CHROME_CSS = """
     padding: 0;
   }
   .ic-page-rule .navy { background: #065175 !important; }
-  .ic-page-rule .orange { background: #EC691F !important; }
+  .ic-page-rule .orange { background: #EA661E !important; }
   .ic-print-header { background: #fff; }
   .ic-print-footer-tag {
     display: block;
@@ -1667,15 +1667,15 @@ SAMPLE_HTML = """
   @page { size: A4; margin: 12mm; }
   .print-format { padding:0 !important; margin:0 !important; }
   .ic { font-family: 'Figtree', Arial, Helvetica, sans-serif; font-size:11px; }
-  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EC691F; margin-bottom:12px; }
+  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EA661E; margin-bottom:12px; }
   .ic-lh-logo img { max-height:48px; max-width:280px; }
   .ic-lh-co { text-align:right; color:#222; font-size:9.5px; line-height:1.35; }
-  .ic-lh-co .name { color:#EC691F; font-weight:700; font-size:11px; text-transform:uppercase; }
+  .ic-lh-co .name { color:#EA661E; font-weight:700; font-size:11px; text-transform:uppercase; }
   .qr-block { display:flex; align-items:center; gap:14px; margin-top:12px; }
   .qr-block img { width:90px; height:90px; image-rendering: pixelated; }
   .qr-block .trk { font-family: 'DejaVu Sans Mono', Consolas, monospace; font-size:14px; font-weight:700; color:#065175; letter-spacing:0.02em; }
   .ic-footer-bar {
-    background: transparent; color: #6A727C; border-top: 1px solid #065175; border-bottom: 1px solid #EC691F;
+    background: transparent; color: #6A727C; border-top: 1px solid #065175; border-bottom: 1px solid #EA661E;
     color:#fff; text-align:center; padding:5px 12px; margin-top:20px;
     font-size:10px; font-weight:500; letter-spacing:0.14em; text-transform:lowercase;
     border:none; line-height:1.2;
@@ -1802,12 +1802,12 @@ TESTING_HTML = """
   @page { size: A4; margin: 12mm; }
   .print-format { padding:0 !important; margin:0 !important; }
   .ic { font-family: 'Figtree', Arial, Helvetica, sans-serif; font-size:11px; }
-  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EC691F; margin-bottom:12px; }
+  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EA661E; margin-bottom:12px; }
   .ic-lh-logo img { max-height:48px; max-width:280px; }
   .ic-lh-co { text-align:right; color:#222; font-size:9.5px; line-height:1.35; }
-  .ic-lh-co .name { color:#EC691F; font-weight:700; font-size:11px; text-transform:uppercase; }
+  .ic-lh-co .name { color:#EA661E; font-weight:700; font-size:11px; text-transform:uppercase; }
   .ic-footer-bar {
-    background: transparent; color: #6A727C; border-top: 1px solid #065175; border-bottom: 1px solid #EC691F;
+    background: transparent; color: #6A727C; border-top: 1px solid #065175; border-bottom: 1px solid #EA661E;
     color:#fff; text-align:center; padding:5px 12px; margin-top:20px;
     font-size:10px; font-weight:500; letter-spacing:0.14em; text-transform:lowercase;
     border:none; line-height:1.2;
@@ -1834,14 +1834,14 @@ JOINING_HTML = """
   @page { size: A4; margin: 12mm; }
   .print-format { padding:0 !important; margin:0 !important; }
   .ic { font-family: Georgia, 'Times New Roman', serif; font-size:12px; }
-  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:3px solid #EC691F; margin-bottom:14px; }
+  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:3px solid #EA661E; margin-bottom:14px; }
   .ic-lh-logo img { max-height:52px; max-width:300px; }
   .ic-lh-co { text-align:right; font-family: 'Figtree', Arial, Helvetica, sans-serif; color:#222; font-size:10px; line-height:1.4; }
-  .ic-lh-co .name { color:#EC691F; font-weight:700; font-size:12px; text-transform:uppercase; }
+  .ic-lh-co .name { color:#EA661E; font-weight:700; font-size:12px; text-transform:uppercase; }
   .qr { text-align:right; }
   .qr img { width:72px; height:72px; }
   .ic-footer-bar {
-    background: transparent; color: #6A727C; border-top: 1px solid #065175; border-bottom: 1px solid #EC691F;
+    background: transparent; color: #6A727C; border-top: 1px solid #065175; border-bottom: 1px solid #EA661E;
     color:#fff; text-align:center; padding:5px 12px; margin-top:20px;
     font-size:10px; font-weight:500; letter-spacing:0.14em; text-transform:lowercase;
     border:none; line-height:1.2;
@@ -2770,7 +2770,7 @@ DOCUMENTS_COLLECTION_HTML = """
   @page { size: A4; margin: 12mm; }
   .print-format { padding: 0 !important; margin: 0 !important; }
   .ic-sheet { font-family: 'Figtree', Arial, Helvetica, sans-serif; color:#1a1a1a; font-size:11px; }
-  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EC691F; margin-bottom:12px; }
+  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EA661E; margin-bottom:12px; }
   .ic-lh-logo img { max-height:58px; max-width:320px; }
   .ic-title { color:#065175; font-size:16px; font-weight:700; margin:8px 0 4px; }
   .ic-sub { color:#555; margin-bottom:12px; }
@@ -2780,7 +2780,7 @@ DOCUMENTS_COLLECTION_HTML = """
   table.ic-table th { background:#065175; color:#fff; padding:6px 8px; text-align:left; font-size:10px; }
   table.ic-table td { border-bottom:1px solid #e5eef3; padding:6px 8px; }
   .ic-meta { margin-bottom:10px; }
-  .ic-footer-bar { background:transparent;color:#6A727C;border-top:1px solid #065175;border-bottom:1px solid #EC691F; color:#fff; text-align:center; padding:5px 12px; margin-top:20px; font-size:10px; letter-spacing:0.14em; }
+  .ic-footer-bar { background:transparent;color:#6A727C;border-top:1px solid #065175;border-bottom:1px solid #EA661E; color:#fff; text-align:center; padding:5px 12px; margin-top:20px; font-size:10px; letter-spacing:0.14em; }
 </style>
 <div class="ic-sheet">
 """ + LETTERHEAD_BLOCK_HTML + """
@@ -2873,7 +2873,7 @@ TRF_HTML = """
   @page { size: A4; margin: 12mm; }
   .print-format { padding: 0 !important; margin: 0 !important; }
   .ic-sheet { font-family: 'Figtree', Arial, Helvetica, sans-serif; color:#1a1a1a; font-size:11px; }
-  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EC691F; margin-bottom:12px; }
+  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EA661E; margin-bottom:12px; }
   .ic-lh-logo img { max-height:58px; max-width:320px; }
   .ic-title { color:#065175; font-size:16px; font-weight:700; margin:8px 0 4px; }
   .ic-sub { color:#555; margin-bottom:12px; }
@@ -2885,7 +2885,7 @@ TRF_HTML = """
   .ic-meta { margin-bottom:10px; }
   .ic-qr-row { display:flex; gap:16px; align-items:center; }
   .ic-qr-row img { width:28mm; height:28mm; border:1px solid #cfd8dc; }
-  .ic-footer-bar { background:transparent;color:#6A727C;border-top:1px solid #065175;border-bottom:1px solid #EC691F; color:#fff; text-align:center; padding:5px 12px; margin-top:20px; font-size:10px; letter-spacing:0.14em; }
+  .ic-footer-bar { background:transparent;color:#6A727C;border-top:1px solid #065175;border-bottom:1px solid #EA661E; color:#fff; text-align:center; padding:5px 12px; margin-top:20px; font-size:10px; letter-spacing:0.14em; }
 </style>
 <div class="ic-sheet">
 """ + LETTERHEAD_BLOCK_HTML + """
@@ -2948,7 +2948,7 @@ SAMPLE_DISPATCH_COLLECTION_HTML = """
   @page { size: A4; margin: 12mm; }
   .print-format { padding: 0 !important; margin: 0 !important; }
   .ic-sheet { font-family: 'Figtree', Arial, Helvetica, sans-serif; color:#1a1a1a; font-size:11px; }
-  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EC691F; margin-bottom:12px; }
+  .ic-lh { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:8px; border-bottom:1.5px solid #EA661E; margin-bottom:12px; }
   .ic-lh-logo img { max-height:58px; max-width:320px; }
   .ic-title { color:#065175; font-size:16px; font-weight:700; margin:8px 0 4px; }
   .ic-sub { color:#555; margin-bottom:12px; }
@@ -2958,7 +2958,7 @@ SAMPLE_DISPATCH_COLLECTION_HTML = """
   table.ic-table td { border-bottom:1px solid #e5eef3; padding:6px 8px; vertical-align:top; }
   table.ic-table td:first-child { width:32%; color:#065175; font-weight:600; }
   .ic-meta { margin-bottom:10px; }
-  .ic-footer-bar { background:transparent;color:#6A727C;border-top:1px solid #065175;border-bottom:1px solid #EC691F; color:#fff; text-align:center; padding:5px 12px; margin-top:20px; font-size:10px; letter-spacing:0.14em; }
+  .ic-footer-bar { background:transparent;color:#6A727C;border-top:1px solid #065175;border-bottom:1px solid #EA661E; color:#fff; text-align:center; padding:5px 12px; margin-top:20px; font-size:10px; letter-spacing:0.14em; }
 </style>
 <div class="ic-sheet">
 """ + LETTERHEAD_BLOCK_HTML + """
@@ -3079,7 +3079,7 @@ def letterhead_html() -> str:
     </div>
   </div>
   <div class="ic-bleed-rule ic-bleed-navy" style="height:3px;background:#065175;width:100%;margin:0;padding:0;border:0;"></div>
-  <div class="ic-bleed-rule ic-bleed-orange" style="height:3px;background:#EC691F;width:100%;margin:0;padding:0;border:0;"></div>
+  <div class="ic-bleed-rule ic-bleed-orange" style="height:3px;background:#EA661E;width:100%;margin:0;padding:0;border:0;"></div>
 </div>
 """
 
@@ -3090,7 +3090,7 @@ def letter_footer_html() -> str:
 <div style="width:100%;box-sizing:border-box;margin:0;padding:0;">
   <div style="display:flex;width:100%;height:2.5px;margin:0;padding:0;">
     <div style="width:50%;height:2.5px;background:#065175;margin:0;padding:0;border:0;"></div>
-    <div style="width:50%;height:2.5px;background:#EC691F;margin:0;padding:0;border:0;"></div>
+    <div style="width:50%;height:2.5px;background:#EA661E;margin:0;padding:0;border:0;"></div>
   </div>
   <div style="box-sizing:border-box;min-height:0.7in;padding:5px 12mm 6px;text-align:center;font-family:'Figtree', Arial, Helvetica, sans-serif;font-weight:600;font-size:9pt;color:#111111;letter-spacing:0.08em;line-height:1.3;">
     Certification Made Simple
