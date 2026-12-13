@@ -3,6 +3,7 @@ import DocList from "./pages/DocList.vue";
 import DocForm from "./pages/DocForm.vue";
 import Hub from "./pages/Hub.vue";
 import CrmShell from "./crm/CrmShell.vue";
+import TaskWorkspace from "./delivery/TaskWorkspace.vue";
 import Missing from "./pages/Missing.vue";
 import { areaPath, findHubByArea, hubs } from "./areas";
 
@@ -27,6 +28,13 @@ const hubRoutes = hubs.flatMap((hub) => {
 
 export const routes = [
   { path: "/", name: "home", component: Home },
+  { path: "/delivery", redirect: "/delivery/tasks" },
+  { path: "/delivery/tasks", component: TaskWorkspace },
+  { path: "/delivery/tasks/:name", component: TaskWorkspace, props: true },
+  { path: "/delivery/projects", component: TaskWorkspace },
+  { path: "/delivery/projects/:name", component: TaskWorkspace, props: true },
+  { path: "/delivery/events", component: TaskWorkspace },
+  { path: "/delivery/events/:name", component: TaskWorkspace, props: true },
   ...hubRoutes,
   { path: "/list/:area", name: "list", component: DocList, props: true },
   { path: "/list/:area/:name", name: "form", component: DocForm, props: true },
@@ -36,6 +44,15 @@ export const routes = [
 export function installRouter(router) {
   router.beforeEach((to) => {
     if (to.name !== "list" && to.name !== "form") return true;
+    if (to.params.area === "tasks") {
+      return to.name === "form" ? `/delivery/tasks/${encodeURIComponent(to.params.name)}` : "/delivery/tasks";
+    }
+    if (to.params.area === "projects") {
+      return to.name === "form" ? `/delivery/projects/${encodeURIComponent(to.params.name)}` : "/delivery/projects";
+    }
+    if (to.params.area === "calendar") {
+      return to.name === "form" ? `/delivery/events/${encodeURIComponent(to.params.name)}` : "/delivery/events";
+    }
     const hub = findHubByArea(to.params.area);
     if (!hub) return true;
     return areaPath(to.params.area, to.name === "form" ? to.params.name : undefined);

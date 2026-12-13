@@ -41,13 +41,14 @@ async function request(path, options = {}) {
   return body;
 }
 
-export function listDocs(doctype, fields, start = 0, limit = 50) {
+export function listDocs(doctype, fields, start = 0, limit = 50, filters, orderBy = "modified desc") {
   const params = new URLSearchParams({
     fields: JSON.stringify(fields),
     limit_page_length: String(limit),
     limit_start: String(start),
-    order_by: "modified desc",
+    order_by: orderBy,
   });
+  if (filters) params.set("filters", JSON.stringify(filters));
   return request(`/api/resource/${encodeURIComponent(doctype)}?${params}`).then(
     (body) => body.data || []
   );

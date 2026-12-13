@@ -40,7 +40,7 @@ export const sections = [
   {
     id: "delivery",
     title: "Delivery",
-    to: "/list/projects",
+    to: "/delivery/tasks",
     insights: [
       { key: "active-projects", label: "Active projects", area: "projects", doctype: "Project", filters: { status: ["not in", ["Completed", "Cancelled"]] } },
       { key: "open-tasks", label: "Open tasks", area: "tasks", doctype: "Task", attention: true, filters: { status: ["in", ["Open", "Working", "Pending Review"]] } },

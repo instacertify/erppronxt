@@ -209,7 +209,8 @@ function active(area) {
 }
 
 function crmTo(area) {
-  if (area === "notifications" || area === "tasks") return `/sales/${area}`;
+  if (area === "notifications") return "/sales/notifications";
+  if (area === "tasks") return "/delivery/tasks";
   return areaPath(area);
 }
 
@@ -233,6 +234,10 @@ function openCreate() {
 async function load() {
   if (!props.area) {
     router.replace("/sales/opportunities");
+    return;
+  }
+  if (props.area === "tasks") {
+    router.replace("/delivery/tasks");
     return;
   }
   error.value = "";
