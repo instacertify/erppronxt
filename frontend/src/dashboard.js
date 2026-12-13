@@ -50,7 +50,7 @@ export const sections = [
   {
     id: "support",
     title: "Support",
-    to: "/list/helpdesk",
+    to: "/support",
     insights: [
       { key: "open-tickets", label: "Open tickets", area: "helpdesk", doctype: "Helpdesk Ticket", attention: true, filters: { status: ["in", ["Open", "In Progress", "Waiting on Customer"]] } },
     ],

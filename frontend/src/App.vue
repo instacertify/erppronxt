@@ -73,7 +73,7 @@ import { hubs, looseGroups } from "./areas";
 const route = useRoute();
 const rest = looseGroups();
 const menuOpen = ref(false);
-const fullWorkspace = computed(() => ["/sales", "/delivery", "/finance"].some((path) => route.path === path || route.path.startsWith(`${path}/`)));
+const fullWorkspace = computed(() => ["/sales", "/delivery", "/finance", "/support"].some((path) => route.path === path || route.path.startsWith(`${path}/`)));
 
 function hubOpen(name) {
   return route.path === `/${name}` || route.path.startsWith(`/${name}/`);

@@ -269,6 +269,11 @@ const financePages = {
 };
 
 export function areaPath(areaName, docName) {
+  if (areaName === "helpdesk") {
+    const base = "/support";
+    if (!docName) return base;
+    return `${base}/${encodeURIComponent(docName)}`;
+  }
   if (financePages[areaName]) {
     const base = `/finance/${financePages[areaName]}`;
     if (!docName) return base;

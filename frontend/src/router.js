@@ -5,6 +5,7 @@ import Hub from "./pages/Hub.vue";
 import CrmShell from "./crm/CrmShell.vue";
 import TaskWorkspace from "./delivery/TaskWorkspace.vue";
 import FinanceShell from "./finance/FinanceShell.vue";
+import SupportInbox from "./support/SupportInbox.vue";
 import Missing from "./pages/Missing.vue";
 import { areaPath, findHubByArea, hubs } from "./areas";
 
@@ -33,6 +34,8 @@ export const routes = [
   { path: "/hrms/expenses", redirect: "/finance/expenses" },
   { path: "/sales/sales-invoices", redirect: "/finance/invoices" },
   { path: "/sales/payments", redirect: "/finance/payments" },
+  { path: "/support", component: SupportInbox },
+  { path: "/support/:name", component: SupportInbox, props: true },
   { path: "/finance", component: FinanceShell },
   { path: "/finance/:page", component: FinanceShell, props: true },
   { path: "/finance/:page/:name", component: FinanceShell, props: true },
@@ -60,6 +63,9 @@ export function installRouter(router) {
     }
     if (to.params.area === "calendar") {
       return to.name === "form" ? `/delivery/events/${encodeURIComponent(to.params.name)}` : "/delivery/events";
+    }
+    if (to.params.area === "helpdesk") {
+      return to.name === "form" ? `/support/${encodeURIComponent(to.params.name)}` : "/support";
     }
     const next = areaPath(to.params.area, to.name === "form" ? to.params.name : undefined);
     if (next.startsWith("/finance")) return next;
