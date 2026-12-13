@@ -68,7 +68,7 @@
           :buttons="[{ label: 'Board', value: 'Board' }, { label: 'List', value: 'List' }]"
         />
         <input
-          v-if="!name"
+          v-if="!name && board && view === 'Board'"
           v-model="query"
           type="search"
           placeholder="Search"
@@ -77,7 +77,7 @@
         <Button v-if="!name" variant="outline" :loading="loading" @click="load">Refresh</Button>
         <Button v-if="canCreate && !name" variant="solid" icon-left="plus" @click="openCreate">{{ newLabel }}</Button>
       </header>
-      <p v-if="error" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ error }}</p>
+      <p v-if="error && (name || area === 'notifications' || (board && view === 'Board'))" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ error }}</p>
       <div v-if="name" class="min-h-0 flex-1 overflow-auto">
         <DocForm :area="area" :name="name" />
       </div>
@@ -94,7 +94,7 @@
           </router-link>
         </div>
       </div>
-      <div v-else-if="loading" class="grid flex-1 grid-cols-4 gap-3 p-4">
+      <div v-else-if="loading && board && view === 'Board'" class="grid flex-1 grid-cols-4 gap-3 p-4">
         <div v-for="n in 4" :key="n" class="h-64 animate-pulse rounded-lg bg-surface-gray-2"></div>
       </div>
       <DealBoard
@@ -104,31 +104,19 @@
         :card="board"
         @move="moveCard"
       />
-      <div v-else-if="!error" class="min-h-0 flex-1 overflow-auto p-4">
-        <div class="overflow-x-auto rounded-lg border border-outline-gray-1 bg-surface-white">
-          <table class="w-full min-w-[640px] text-left text-sm">
-            <thead class="bg-surface-gray-1 text-xs uppercase tracking-wide text-ink-gray-5">
-              <tr>
-                <th v-for="label in listArea?.labels || []" :key="label" class="px-3 py-2 font-semibold">{{ label }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-if="!visibleRows.length">
-                <td class="px-3 py-8 text-ink-gray-5" :colspan="listArea?.labels?.length || 1">
-                  {{ query ? "Nothing matches that search." : "No records yet." }}
-                </td>
-              </tr>
-              <tr
-                v-for="row in visibleRows"
-                :key="row.name"
-                class="cursor-pointer border-t border-outline-gray-1 hover:bg-surface-gray-1"
-                @click="openRow(row)"
-              >
-                <td v-for="field in listArea?.fields || []" :key="field" class="px-3 py-2">{{ show(row[field]) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div v-else class="min-h-0 flex-1 overflow-auto p-4">
+        <RecordBrowser
+          :rows="pinnedRows"
+          :loading="loading"
+          :error="error"
+          :crumbs="[{ label: 'Home', route: '/' }, { label: 'Sales', route: '/sales' }, { label: title }]"
+          :name-field="listShape.nameField"
+          :status-field="listShape.statusField"
+          :detail-field="listShape.detailField"
+          :detail-label="listShape.detailLabel"
+          icon="file-text"
+          @open="openRow"
+        />
       </div>
       <div v-if="creating" class="border-t border-outline-gray-1 bg-surface-white p-4">
         <div class="flex flex-wrap items-end gap-2">
@@ -153,6 +141,7 @@ import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import DealBoard from "./DealBoard.vue";
+import RecordBrowser from "../components/RecordBrowser.vue";
 import { crmNav, moreNav, boards, pageTitle } from "./pages";
 import { areaPath, findArea } from "../areas";
 import { countDocs, createDoc, listDocs, saveDoc, sessionUser } from "../api";
@@ -187,7 +176,7 @@ const newLabel = computed(() => {
 });
 const notices = sections.find((section) => section.id === "sales")?.insights || [];
 
-const visibleRows = computed(() => {
+const pinnedRows = computed(() => {
   let list = rows.value;
   if (props.area === "opportunities" && pin.value === "open") {
     list = list.filter((row) => ["Open", "Replied", "Quotation"].includes(row.status));
@@ -196,9 +185,23 @@ const visibleRows = computed(() => {
     const month = new Date().toISOString().slice(0, 7);
     list = list.filter((row) => String(row.expected_closing || "").startsWith(month));
   }
+  return list;
+});
+const visibleRows = computed(() => {
   const needle = query.value.trim().toLowerCase();
-  if (!needle) return list;
-  return list.filter((row) => JSON.stringify(row).toLowerCase().includes(needle));
+  if (!needle) return pinnedRows.value;
+  return pinnedRows.value.filter((row) => JSON.stringify(row).toLowerCase().includes(needle));
+});
+const listShape = computed(() => {
+  const current = listArea.value;
+  const fields = current?.fields || board.value?.fields || [];
+  const labels = current?.labels || [];
+  const nameField = current?.titleField && fields.includes(current.titleField)
+    ? current.titleField
+    : fields.find((field) => !["name", "status", "modified", "owner"].includes(field)) || "name";
+  const statusField = fields.includes("status") ? "status" : "";
+  const detailField = [...fields].reverse().find((field) => !["name", "status", "modified", "owner", nameField].includes(field)) || "";
+  return { nameField, statusField, detailField, detailLabel: labels[fields.indexOf(detailField)] || "Detail" };
 });
 
 function active(area) {
@@ -208,11 +211,6 @@ function active(area) {
 function crmTo(area) {
   if (area === "notifications" || area === "tasks") return `/sales/${area}`;
   return areaPath(area);
-}
-
-function show(value) {
-  if (value == null || value === "") return "—";
-  return value;
 }
 
 function setPin(next) {
@@ -261,7 +259,7 @@ async function load() {
   try {
     if (!user.value) user.value = await sessionUser().catch(() => "");
     const doctype = spec?.doctype || area.doctype;
-    const fields = spec?.fields || area.fields;
+    const fields = [...new Set([...(spec?.fields || area.fields || []), "modified", "owner"])];
     rows.value = await listDocs(doctype, fields, 0, 100);
   } catch (err) {
     rows.value = [];
