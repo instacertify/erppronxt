@@ -84,18 +84,15 @@
               <span class="font-medium">{{ group.key }}</span>
               <span class="ml-2 text-sm text-ink-gray-5">{{ group.rows.length }}</span>
             </button>
-            <div v-if="isOpen(group.key)">
-              <button
+            <div v-if="isOpen(group.key)" class="mt-2 flex flex-col gap-2">
+              <StatusCard
                 v-for="row in group.rows"
                 :key="row.name"
-                type="button"
-                class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-gray-2"
-                @click="openRecord(row)"
-              >
-                <Badge :label="row.status || 'Open'" :theme="themeFor(row.status)" />
-                <span class="min-w-0 flex-1 truncate">{{ row.project_name || row.subject || row.name }}</span>
-                <span class="shrink-0 text-ink-gray-5">{{ shortDate(row.expected_end_date || row.starts_on) }}</span>
-              </button>
+                :title="row.project_name || row.subject || row.name"
+                :badge="row.status || 'Open'"
+                :detail="recordDetail(row)"
+                @open="openRecord(row)"
+              />
             </div>
           </section>
           <p v-if="!recordGroups.length && !error" class="py-16 text-center text-sm text-ink-gray-5">Nothing in this list yet.</p>
@@ -107,20 +104,15 @@
               <span class="font-medium">{{ group.key }}</span>
               <span class="ml-2 text-sm text-ink-gray-5">{{ group.rows.length }}</span>
             </button>
-            <div v-if="isOpen(group.key)">
-              <button
+            <div v-if="isOpen(group.key)" class="mt-2 flex flex-col gap-2">
+              <StatusCard
                 v-for="task in group.rows"
                 :key="task.name"
-                type="button"
-                class="grid w-full grid-cols-[auto_minmax(0,1fr)_8rem_7rem_6rem] items-center gap-3 rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-gray-2"
-                @click="router.push(`/delivery/tasks/${encodeURIComponent(task.name)}`)"
-              >
-                <Badge :label="task.status || 'Open'" :theme="themeFor(task.status)" />
-                <span class="truncate font-medium text-ink-gray-8">{{ task.subject || task.name }}</span>
-                <span class="truncate text-ink-gray-5">{{ task.project || "—" }}</span>
-                <span class="text-ink-gray-5">{{ shortDate(task.exp_end_date) }}</span>
-                <span class="text-right" :class="priorityClass(task.priority)">{{ task.priority || "—" }}</span>
-              </button>
+                :title="task.subject || task.name"
+                :badge="task.status || 'Open'"
+                :detail="taskDetail(task)"
+                @open="router.push(`/delivery/tasks/${encodeURIComponent(task.name)}`)"
+              />
             </div>
           </section>
           <p v-if="!taskGroups.length && !error" class="py-16 text-center text-sm text-ink-gray-5">No tasks in this view.</p>
@@ -133,7 +125,6 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import Badge from "frappe-ui/src/components/Badge/Badge.vue";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import Select from "frappe-ui/src/components/Select/Select.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
@@ -147,6 +138,8 @@ import SidebarCard from "../components/sidebar/SidebarCard.vue";
 import SidebarCollapseToggle from "../components/sidebar/SidebarCollapseToggle.vue";
 import { brandLogo, deskCard, workspaceMenu } from "../components/sidebar/context";
 import ActionBar from "../components/ActionBar.vue";
+import StatusCard from "../components/StatusCard.vue";
+import { spokenDate, statusSentence } from "../components/statusTone";
 import { deskPath } from "../areas";
 
 const route = useRoute();
@@ -254,21 +247,13 @@ function sortTasks(list) {
 function openCount(name) {
   return tasks.value.filter((task) => task.project === name && !closed.has(task.status)).length;
 }
-function themeFor(status) {
-  if (status === "Working" || status === "Open") return status === "Working" ? "blue" : "gray";
-  if (status === "Pending Review" || status === "Overdue") return "orange";
-  if (status === "Completed") return "green";
-  if (status === "Cancelled") return "red";
-  return "gray";
+function taskDetail(task) {
+  const badge = task.status || "Open";
+  return statusSentence(badge, spokenDate(task.exp_end_date), [task.project, task.priority]);
 }
-function priorityClass(priority) {
-  if (priority === "High" || priority === "Urgent") return "text-ink-red-4";
-  if (priority === "Medium") return "text-ink-amber-3";
-  return "text-ink-gray-5";
-}
-function shortDate(value) {
-  if (!value) return "—";
-  return String(value).slice(0, 10);
+function recordDetail(row) {
+  const badge = row.status || "Open";
+  return statusSentence(badge, spokenDate(row.expected_end_date || row.starts_on), [row.customer]);
 }
 function isOpen(key) {
   if (key in closedGroups.value) return !closedGroups.value[key];

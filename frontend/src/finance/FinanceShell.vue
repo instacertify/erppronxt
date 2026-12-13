@@ -71,18 +71,15 @@
             <div v-if="loading" class="space-y-2">
               <div v-for="n in 4" :key="n" class="h-10 animate-pulse rounded-lg bg-surface-gray-2"></div>
             </div>
-            <div v-else class="ic-raise divide-y divide-outline-gray-1 rounded-lg border border-outline-gray-1 bg-surface-white">
-              <button
+            <div v-else class="flex flex-col gap-3">
+              <StatusCard
                 v-for="row in flowRows"
                 :key="row.name"
-                type="button"
-                class="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-surface-gray-1"
-                @click="openPayment(row)"
-              >
-                <span class="w-24 shrink-0 text-ink-gray-5">{{ shortDate(row.posting_date || row.expense_date) }}</span>
-                <span class="min-w-0 flex-1 truncate">{{ row.party_name || row.title || row.name }}</span>
-                <span class="shrink-0">{{ money(row.paid_amount ?? row.amount, row.currency) }}</span>
-              </button>
+                :title="rowTitle(row)"
+                :badge="rowBadge(row)"
+                :detail="rowDetail(row)"
+                @open="openPayment(row)"
+              />
               <p v-if="!flowRows.length && !error" class="px-3 py-8 text-center text-sm text-ink-gray-5">No transactions in this view.</p>
             </div>
           </section>
@@ -115,25 +112,15 @@
         <div v-if="loading" class="space-y-2">
           <div v-for="n in 6" :key="n" class="h-10 animate-pulse rounded-lg bg-surface-gray-2"></div>
         </div>
-        <div v-else class="ic-raise overflow-hidden rounded-lg border border-outline-gray-1 bg-surface-white">
-          <div class="grid grid-cols-[8rem_minmax(0,1fr)_8rem_8rem] gap-2 bg-surface-gray-1 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">
-            <span>Date</span>
-            <span>Name</span>
-            <span>Status</span>
-            <span class="text-right">Amount</span>
-          </div>
-          <button
+        <div v-else class="mx-auto flex max-w-3xl flex-col gap-3">
+          <StatusCard
             v-for="row in pageRows"
             :key="row.name"
-            type="button"
-            class="grid w-full grid-cols-[8rem_minmax(0,1fr)_8rem_8rem] items-center gap-2 border-t border-outline-gray-1 px-3 py-2 text-left text-sm hover:bg-surface-gray-1"
-            @click="router.push(`/finance/${page}/${encodeURIComponent(row.name)}`)"
-          >
-            <span class="text-ink-gray-5">{{ shortDate(row.posting_date || row.expense_date || row.start_date) }}</span>
-            <span class="truncate">{{ row.customer_name || row.supplier_name || row.party_name || row.employee_name || row.title || row.name }}</span>
-            <span class="truncate text-ink-gray-6">{{ row.status || row.payment_type || "—" }}</span>
-            <span class="text-right">{{ money(row.grand_total ?? row.paid_amount ?? row.amount ?? row.net_pay, row.currency) }}</span>
-          </button>
+            :title="rowTitle(row)"
+            :badge="rowBadge(row)"
+            :detail="rowDetail(row)"
+            @open="router.push(`/finance/${page}/${encodeURIComponent(row.name)}`)"
+          />
           <p v-if="!pageRows.length && !error" class="px-3 py-10 text-center text-sm text-ink-gray-5">Nothing in this list yet.</p>
         </div>
       </div>
@@ -151,6 +138,8 @@ import { deskPath } from "../areas";
 import { countDocs, listDocs, sessionUser } from "../api";
 import DonutChart from "../components/DonutChart.vue";
 import BarChart from "../components/BarChart.vue";
+import StatusCard from "../components/StatusCard.vue";
+import { spokenDate, statusSentence } from "../components/statusTone";
 import Sidebar from "../components/sidebar/Sidebar.vue";
 import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
 import SidebarItem from "../components/sidebar/SidebarItem.vue";
@@ -298,9 +287,20 @@ const spend = computed(() => {
   return entries.map(([category, count]) => ({ category, count, pct: Math.round((count / max) * 100) }));
 });
 
-function shortDate(value) {
-  if (!value) return "—";
-  return String(value).slice(0, 10);
+function rowTitle(row) {
+  return row.customer_name || row.supplier_name || row.party_name || row.employee_name || row.title || row.name;
+}
+function rowBadge(row) {
+  if (row.status) return row.status;
+  if (row.payment_type === "Receive") return "Received";
+  if (row.payment_type === "Pay") return "Paid";
+  return "Open";
+}
+function rowDetail(row) {
+  const date = spokenDate(row.posting_date || row.expense_date || row.start_date);
+  const amount = money(row.grand_total ?? row.paid_amount ?? row.amount ?? row.net_pay, row.currency);
+  const method = row.mode_of_payment ? `by ${String(row.mode_of_payment).toLowerCase()}` : "";
+  return statusSentence(rowBadge(row), date, [method, amount === "—" ? "" : amount]);
 }
 function money(amount, currency) {
   if (amount == null || amount === "") return "—";
@@ -333,8 +333,8 @@ async function load() {
         countDocs("Purchase Invoice", { status: ["in", ["Unpaid", "Overdue", "Partly Paid"]] }).catch(() => "—"),
         countDocs("Payment Entry", { payment_type: "Receive" }).catch(() => "—"),
         countDocs("IC Expense Claim", { status: "Submitted" }).catch(() => "—"),
-        listDocs("Payment Entry", ["name", "party_name", "paid_amount", "currency", "posting_date", "payment_type"], 0, 20, { payment_type: "Receive" }).catch(() => []),
-        listDocs("Payment Entry", ["name", "party_name", "paid_amount", "currency", "posting_date", "payment_type"], 0, 20, { payment_type: "Pay" }).catch(() => []),
+        listDocs("Payment Entry", ["name", "party_name", "paid_amount", "currency", "posting_date", "payment_type", "mode_of_payment"], 0, 20, { payment_type: "Receive" }).catch(() => []),
+        listDocs("Payment Entry", ["name", "party_name", "paid_amount", "currency", "posting_date", "payment_type", "mode_of_payment"], 0, 20, { payment_type: "Pay" }).catch(() => []),
         listDocs("IC Expense Claim", ["name", "title", "amount", "currency", "expense_date", "category", "status"], 0, 40).catch(() => []),
       ]);
       stats.value = [
@@ -351,7 +351,7 @@ async function load() {
     } else if (page.value === "bills") {
       pageRows.value = await listDocs("Purchase Invoice", ["name", "supplier_name", "status", "grand_total", "currency", "posting_date"], 0, 50);
     } else if (page.value === "payments") {
-      pageRows.value = await listDocs("Payment Entry", ["name", "party_name", "payment_type", "paid_amount", "currency", "posting_date"], 0, 50);
+      pageRows.value = await listDocs("Payment Entry", ["name", "party_name", "payment_type", "paid_amount", "currency", "posting_date", "mode_of_payment"], 0, 50);
     } else if (page.value === "expenses") {
       pageRows.value = await listDocs("IC Expense Claim", ["name", "title", "status", "amount", "currency", "expense_date", "employee_name"], 0, 50);
     } else if (page.value === "payroll") {

@@ -68,21 +68,16 @@
             <div v-for="n in 6" :key="n" class="h-14 animate-pulse rounded-lg bg-surface-gray-2"></div>
           </div>
           <div v-else class="min-h-0 flex-1 overflow-y-auto p-2">
-            <button
+            <StatusCard
               v-for="ticket in visible"
               :key="ticket.name"
-              type="button"
-              class="mb-1 w-full rounded-lg px-3 py-2 text-left hover:bg-surface-gray-1"
-              :class="ticket.name === selectedName ? 'ic-selected' : ''"
-              @click="openTicket(ticket)"
-            >
-              <div class="flex items-center gap-2">
-                <span v-if="ticket.status === 'Open'" class="size-2 shrink-0 rounded-full bg-surface-blue-3"></span>
-                <span class="min-w-0 flex-1 truncate text-sm" :class="ticket.status === 'Open' ? 'font-semibold' : ''">{{ ticket.subject || ticket.name }}</span>
-                <span class="shrink-0 text-xs text-ink-gray-5">{{ ago(ticket.modified) }}</span>
-              </div>
-              <p class="mt-1 line-clamp-2 text-xs text-ink-gray-5">{{ preview(ticket) }}</p>
-            </button>
+              class="mb-2"
+              :title="ticket.subject || ticket.name"
+              :badge="ticket.status || 'Open'"
+              :detail="ticketDetail(ticket)"
+              :selected="ticket.name === selectedName"
+              @open="openTicket(ticket)"
+            />
             <p v-if="!visible.length && !error" class="px-3 py-10 text-center text-sm text-ink-gray-5">No tickets in this view.</p>
           </div>
         </section>
@@ -126,6 +121,8 @@ import { createDoc, listDocs, saveDoc } from "../api";
 import DonutChart from "../components/DonutChart.vue";
 import CommentThread from "../components/CommentThread.vue";
 import ActionBar from "../components/ActionBar.vue";
+import StatusCard from "../components/StatusCard.vue";
+import { spokenDate, statusSentence } from "../components/statusTone";
 import Sidebar from "../components/sidebar/Sidebar.vue";
 import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
 import SidebarItem from "../components/sidebar/SidebarItem.vue";
@@ -211,9 +208,10 @@ function count(statuses) {
 function plain(value) {
   return String(value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 }
-function preview(ticket) {
-  const text = plain(ticket.description);
-  return text.length > 180 ? `${text.slice(0, 177)}...` : text;
+function ticketDetail(ticket) {
+  const badge = ticket.status || "Open";
+  const who = ticket.customer || "";
+  return statusSentence(badge, spokenDate(ticket.modified), [who]);
 }
 function ago(value) {
   const then = new Date(String(value || "").replace(" ", "T"));

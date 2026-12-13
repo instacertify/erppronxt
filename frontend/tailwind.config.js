@@ -9,10 +9,21 @@ export default {
   ],
   theme: {
     extend: {
+      borderRadius: {
+        6: "12px",
+      },
       colors: {
         brand: "#064E72",
         accent: "#EA661E",
         navy: "#064E72",
+        surface: {
+          base: "var(--surface-white)",
+        },
+        ink: {
+          green: { 7: "#137949" },
+          red: { 7: "#B52A2A" },
+          blue: { 7: "#0070CC" },
+        },
       },
     },
   },
