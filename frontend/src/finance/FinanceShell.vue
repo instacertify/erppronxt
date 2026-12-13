@@ -1,26 +1,26 @@
 <template>
   <div class="flex h-screen bg-surface-gray-1 text-ink-gray-9">
     <button v-if="menuOpen" type="button" class="fixed inset-0 z-20 bg-black/30 md:hidden" aria-label="Close menu" @click="menuOpen = false"></button>
-    <aside class="fin-side fixed inset-y-0 left-0 z-30 w-60 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white" :class="{ 'fin-side-open': menuOpen }">
-      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
-        <BrandMark :caption="user || 'Finance'" />
-      </router-link>
-      <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" @click="menuOpen = false">
-        <div v-for="group in nav" :key="group.label" class="mb-3">
-          <div class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">{{ group.label }}</div>
-          <router-link
+    <Sidebar v-model:collapsed="collapsed" :class="{ 'ic-app-side-open': menuOpen }" @click="menuOpen = false">
+      <SidebarHeader :subtitle="user || 'Finance'" :logo="brandLogo" :menu-items="workspaceMenu" />
+      <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-1.5 py-1">
+        <template v-for="group in nav" :key="group.label">
+          <SidebarLabel divider>{{ group.label }}</SidebarLabel>
+          <SidebarItem
             v-for="item in group.items"
             :key="item.key"
-            :to="item.to"
-            class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2"
-            :class="page === item.key ? 'ic-nav-on' : ''"
-          >
-            <FeatherIcon :name="item.icon" class="h-4 w-4" />
-            <span class="truncate">{{ item.label }}</span>
-          </router-link>
-        </div>
-      </nav>
-    </aside>
+            :label="item.label"
+            :icon="item.icon"
+            :route="item.to"
+            :active="page === item.key"
+          />
+        </template>
+      </div>
+      <SidebarCard class="mx-2 mb-1 mt-auto" v-bind="deskCard" />
+      <div class="px-1.5 pb-2">
+        <SidebarCollapseToggle />
+      </div>
+    </Sidebar>
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
@@ -124,16 +124,22 @@
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import { countDocs, listDocs, sessionUser } from "../api";
-import BrandMark from "../components/BrandMark.vue";
+import Sidebar from "../components/sidebar/Sidebar.vue";
+import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
+import SidebarItem from "../components/sidebar/SidebarItem.vue";
+import SidebarLabel from "../components/sidebar/SidebarLabel.vue";
+import SidebarCard from "../components/sidebar/SidebarCard.vue";
+import SidebarCollapseToggle from "../components/sidebar/SidebarCollapseToggle.vue";
+import { brandLogo, deskCard, workspaceMenu } from "../components/sidebar/context";
 
 const props = defineProps({ page: String, name: String });
 const route = useRoute();
 const router = useRouter();
 const menuOpen = ref(false);
+const collapsed = ref(false);
 const loading = ref(false);
 const error = ref("");
 const user = ref("");
@@ -278,10 +284,3 @@ watch(() => [page.value, recordName.value], load, { immediate: true });
 sessionUser().then((name) => { user.value = name || ""; }).catch(() => {});
 </script>
 
-<style scoped>
-.fin-side { display: none; }
-.fin-side.fin-side-open { display: flex; }
-@media (min-width: 768px) {
-  .fin-side { display: flex; position: static; }
-}
-</style>

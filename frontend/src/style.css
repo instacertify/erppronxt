@@ -101,18 +101,24 @@ body,
   font-size: 0.875rem;
 }
 
-.ic-sidebar {
+.ic-app-side {
   display: none;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
 }
 
-.ic-sidebar.ic-sidebar-open {
+.ic-app-side.ic-app-side-open {
   display: flex;
 }
 
 @media (min-width: 768px) {
-  .ic-sidebar {
+  .ic-app-side {
     display: flex;
     position: static;
+    z-index: auto;
   }
 }
 

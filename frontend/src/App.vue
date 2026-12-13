@@ -10,48 +10,33 @@
       aria-label="Close menu"
       @click="menuOpen = false"
     ></button>
-    <aside
-      class="ic-sidebar fixed inset-y-0 left-0 z-20 w-64 shrink-0 flex-col border-r border-[#e7ebf2] bg-white"
-      :class="{ 'ic-sidebar-open': menuOpen }"
-    >
-      <router-link to="/" class="flex items-center px-3 py-4" @click="menuOpen = false">
-        <BrandMark />
-      </router-link>
-      <nav class="flex-1 overflow-auto px-2 pb-4" @click="menuOpen = false">
-        <div class="mb-4">
-          <router-link
-            to="/"
-            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[var(--ic-navy-soft)]"
-            exact-active-class="ic-nav-on"
-          >
-            Dashboard
-          </router-link>
-          <router-link
-            v-for="hub in hubs"
-            :key="hub.name"
-            :to="`/${hub.name}`"
-            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[var(--ic-navy-soft)]"
-            :class="hubOpen(hub.name) ? 'ic-nav-on' : ''"
-          >
-            {{ hub.title }}
-          </router-link>
-        </div>
-        <div v-for="group in rest" :key="group.label" class="mb-4">
-          <div class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-[#64748b]">
-            {{ group.label }}
-          </div>
-          <router-link
+    <Sidebar v-model:collapsed="collapsed" :class="{ 'ic-app-side-open': menuOpen }" @click="menuOpen = false">
+      <SidebarHeader subtitle="Workspace" :logo="brandLogo" :menu-items="workspaceMenu" />
+      <div class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
+        <SidebarItem label="Dashboard" icon="home" route="/" />
+        <SidebarItem
+          v-for="hub in hubs"
+          :key="hub.name"
+          :label="hub.title"
+          :icon="hubIcon[hub.name]"
+          :route="`/${hub.name}`"
+          :active="hubOpen(hub.name)"
+        />
+        <SidebarSection v-for="group in rest" :key="group.label" :label="group.label" collapsible>
+          <SidebarItem
             v-for="item in group.items"
             :key="item.name"
-            :to="`/list/${item.name}`"
-            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[var(--ic-navy-soft)]"
-            active-class="ic-nav-on"
-          >
-            {{ item.title }}
-          </router-link>
-        </div>
-      </nav>
-    </aside>
+            :label="item.title"
+            icon="file-text"
+            :route="`/list/${item.name}`"
+          />
+        </SidebarSection>
+      </div>
+      <SidebarCard class="mx-2 mb-1 mt-auto" v-bind="deskCard" />
+      <div class="px-1.5 pb-2">
+        <SidebarCollapseToggle />
+      </div>
+    </Sidebar>
     <div class="flex min-w-0 flex-1 flex-col">
       <div class="flex items-center border-b border-[#e7ebf2] bg-white px-4 py-2 md:hidden">
         <button type="button" class="ic-menu" @click="menuOpen = !menuOpen">
@@ -68,12 +53,20 @@
 <script setup>
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import BrandMark from "./components/BrandMark.vue";
+import Sidebar from "./components/sidebar/Sidebar.vue";
+import SidebarHeader from "./components/sidebar/SidebarHeader.vue";
+import SidebarItem from "./components/sidebar/SidebarItem.vue";
+import SidebarSection from "./components/sidebar/SidebarSection.vue";
+import SidebarCard from "./components/sidebar/SidebarCard.vue";
+import SidebarCollapseToggle from "./components/sidebar/SidebarCollapseToggle.vue";
+import { brandLogo, deskCard, workspaceMenu } from "./components/sidebar/context";
 import { hubs, looseGroups } from "./areas";
 
 const route = useRoute();
 const rest = looseGroups();
 const menuOpen = ref(false);
+const collapsed = ref(false);
+const hubIcon = { hrms: "users", sales: "briefcase", "testing-labs": "clipboard" };
 const fullWorkspace = computed(() => ["/sales", "/delivery", "/finance", "/support"].some((path) => route.path === path || route.path.startsWith(`${path}/`)));
 
 function hubOpen(name) {

@@ -1,40 +1,38 @@
 <template>
   <div class="flex h-screen bg-surface-gray-1 text-ink-gray-9">
     <button v-if="menuOpen" type="button" class="fixed inset-0 z-20 bg-black/30 md:hidden" aria-label="Close menu" @click="menuOpen = false"></button>
-    <aside class="sup-side fixed inset-y-0 left-0 z-30 w-56 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white" :class="{ 'sup-side-open': menuOpen }">
-      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
-        <BrandMark caption="Support" />
-      </router-link>
-      <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" @click="menuOpen = false">
-        <button
+    <Sidebar v-model:collapsed="collapsed" :class="{ 'ic-app-side-open': menuOpen }" @click="menuOpen = false">
+      <SidebarHeader subtitle="Support" :logo="brandLogo" :menu-items="workspaceMenu" />
+      <div class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
+        <SidebarItem
           v-for="box in mailboxes"
           :key="box.key"
-          type="button"
-          class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-gray-2"
-          :class="mailbox === box.key ? 'ic-nav-on' : ''"
+          :label="box.label"
+          :icon="box.icon"
+          :suffix="box.count || ''"
+          :active="mailbox === box.key"
           @click="mailbox = box.key"
-        >
-          <FeatherIcon :name="box.icon" class="h-4 w-4" />
-          <span class="flex-1 truncate">{{ box.label }}</span>
-          <span v-if="box.count" class="text-xs text-ink-gray-5">{{ box.count }}</span>
-        </button>
-        <div class="mb-1 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Types</div>
-        <button
-          v-for="type in types"
-          :key="type"
-          type="button"
-          class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-surface-gray-2"
-          :class="ticketType === type ? 'ic-nav-on' : ''"
-          @click="ticketType = type"
-        >
-          <FeatherIcon name="tag" class="h-4 w-4" />
-          <span class="truncate">{{ type }}</span>
-        </button>
-        <div class="mb-1 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Workspace</div>
-        <router-link to="/" class="mb-0.5 block rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2">Dashboard</router-link>
-        <router-link to="/sales" class="mb-0.5 block rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2">Sales</router-link>
-      </nav>
-    </aside>
+        />
+        <SidebarSection label="Types" collapsible>
+          <SidebarItem
+            v-for="type in types"
+            :key="type"
+            :label="type"
+            icon="tag"
+            :active="ticketType === type"
+            @click="ticketType = type"
+          />
+        </SidebarSection>
+        <SidebarSection label="Workspace" collapsible>
+          <SidebarItem label="Dashboard" icon="home" route="/" />
+          <SidebarItem label="Sales" icon="briefcase" route="/sales" />
+        </SidebarSection>
+      </div>
+      <SidebarCard class="mx-2 mb-1 mt-auto" v-bind="deskCard" />
+      <div class="px-1.5 pb-2">
+        <SidebarCollapseToggle />
+      </div>
+    </Sidebar>
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-3 py-2 md:hidden">
@@ -128,14 +126,20 @@
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import { createDoc, listDocs, saveDoc } from "../api";
-import BrandMark from "../components/BrandMark.vue";
+import Sidebar from "../components/sidebar/Sidebar.vue";
+import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
+import SidebarItem from "../components/sidebar/SidebarItem.vue";
+import SidebarSection from "../components/sidebar/SidebarSection.vue";
+import SidebarCard from "../components/sidebar/SidebarCard.vue";
+import SidebarCollapseToggle from "../components/sidebar/SidebarCollapseToggle.vue";
+import { brandLogo, deskCard, workspaceMenu } from "../components/sidebar/context";
 
 const props = defineProps({ name: String });
 const route = useRoute();
 const router = useRouter();
 const menuOpen = ref(false);
+const collapsed = ref(false);
 const showList = ref(true);
 const loading = ref(false);
 const saving = ref(false);
@@ -297,10 +301,3 @@ watch(() => selectedName.value, loadComments);
 watch(() => route.fullPath, load, { immediate: true });
 </script>
 
-<style scoped>
-.sup-side { display: none; }
-.sup-side.sup-side-open { display: flex; }
-@media (min-width: 768px) {
-  .sup-side { display: flex; position: static; }
-}
-</style>

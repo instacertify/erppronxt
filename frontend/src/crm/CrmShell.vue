@@ -7,53 +7,39 @@
       aria-label="Close menu"
       @click="menuOpen = false"
     ></button>
-    <aside
-      class="crm-side fixed inset-y-0 left-0 z-30 w-56 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white"
-      :class="{ 'crm-side-open': menuOpen }"
-    >
-      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
-        <BrandMark :caption="user || 'Sales'" />
-      </router-link>
-      <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-3" @click="menuOpen = false">
-        <router-link
+    <Sidebar v-model:collapsed="collapsed" :class="{ 'ic-app-side-open': menuOpen }" @click="menuOpen = false">
+      <SidebarHeader :subtitle="user || 'Sales'" :logo="brandLogo" :menu-items="workspaceMenu" />
+      <div class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
+        <SidebarItem
           v-for="item in crmNav"
           :key="item.area"
-          :to="crmTo(item.area)"
-          class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-gray-8 hover:bg-surface-gray-2"
-          :class="active(item.area) ? 'ic-nav-on' : ''"
-        >
-          <FeatherIcon :name="item.icon" class="h-4 w-4" />
-          <span class="flex-1 truncate">{{ item.label }}</span>
-        </router-link>
-        <div class="mb-1 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Pinned views</div>
-        <button type="button" class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink-gray-8 hover:bg-surface-gray-2" :class="pin === 'open' ? 'ic-nav-on' : ''" @click="setPin('open')">
-          <FeatherIcon name="star" class="h-4 w-4" />
-          Open deals
-        </button>
-        <button type="button" class="mb-0.5 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-ink-gray-8 hover:bg-surface-gray-2" :class="pin === 'month' ? 'ic-nav-on' : ''" @click="setPin('month')">
-          <FeatherIcon name="calendar" class="h-4 w-4" />
-          Closing this month
-        </button>
-        <div class="mb-1 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">More</div>
-        <router-link
+          :label="item.label"
+          :icon="item.icon"
+          :route="crmTo(item.area)"
+          :active="active(item.area)"
+        />
+        <SidebarLabel divider>Pinned views</SidebarLabel>
+        <SidebarItem label="Open deals" icon="star" :active="pin === 'open'" @click="setPin('open')" />
+        <SidebarItem label="Closing this month" icon="calendar" :active="pin === 'month'" @click="setPin('month')" />
+        <SidebarLabel divider>More</SidebarLabel>
+        <SidebarItem
           v-for="item in moreNav"
           :key="item.area"
-          :to="areaPath(item.area)"
-          class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-gray-8 hover:bg-surface-gray-2"
-          :class="active(item.area) ? 'ic-nav-on' : ''"
-        >
-          <FeatherIcon :name="item.icon" class="h-4 w-4" />
-          <span class="truncate">{{ item.label }}</span>
-        </router-link>
-        <div class="mb-1 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Workspace</div>
-        <router-link to="/hrms" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-gray-8 hover:bg-surface-gray-2">
-          <FeatherIcon name="users" class="h-4 w-4" /> HRMS
-        </router-link>
-        <router-link to="/testing-labs" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink-gray-8 hover:bg-surface-gray-2">
-          <FeatherIcon name="clipboard" class="h-4 w-4" /> Testing and labs
-        </router-link>
-      </nav>
-    </aside>
+          :label="item.label"
+          :icon="item.icon"
+          :route="areaPath(item.area)"
+          :active="active(item.area)"
+        />
+        <SidebarSection label="Workspace" collapsible>
+          <SidebarItem label="HRMS" icon="users" route="/hrms" />
+          <SidebarItem label="Testing and labs" icon="clipboard" route="/testing-labs" />
+        </SidebarSection>
+      </div>
+      <SidebarCard class="mx-2 mb-1 mt-auto" v-bind="deskCard" />
+      <div class="px-1.5 pb-2">
+        <SidebarCollapseToggle />
+      </div>
+    </Sidebar>
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
         <button type="button" class="ic-menu md:hidden" @click="menuOpen = !menuOpen">Menu</button>
@@ -136,12 +122,18 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import DealBoard from "./DealBoard.vue";
 import RecordBrowser from "../components/RecordBrowser.vue";
-import BrandMark from "../components/BrandMark.vue";
+import Sidebar from "../components/sidebar/Sidebar.vue";
+import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
+import SidebarItem from "../components/sidebar/SidebarItem.vue";
+import SidebarLabel from "../components/sidebar/SidebarLabel.vue";
+import SidebarSection from "../components/sidebar/SidebarSection.vue";
+import SidebarCard from "../components/sidebar/SidebarCard.vue";
+import SidebarCollapseToggle from "../components/sidebar/SidebarCollapseToggle.vue";
+import { brandLogo, deskCard, workspaceMenu } from "../components/sidebar/context";
 import { crmNav, moreNav, boards, pageTitle } from "./pages";
 import { areaPath, findArea } from "../areas";
 import { countDocs, createDoc, listDocs, saveDoc, sessionUser } from "../api";
@@ -152,6 +144,7 @@ const props = defineProps({ area: String, name: String });
 const route = useRoute();
 const router = useRouter();
 const menuOpen = ref(false);
+const collapsed = ref(false);
 const view = ref("Board");
 const query = ref("");
 const rows = ref([]);
@@ -335,17 +328,3 @@ sessionUser().then((name) => {
 }).catch(() => {});
 </script>
 
-<style scoped>
-.crm-side {
-  display: none;
-}
-.crm-side.crm-side-open {
-  display: flex;
-}
-@media (min-width: 768px) {
-  .crm-side {
-    display: flex;
-    position: static;
-  }
-}
-</style>

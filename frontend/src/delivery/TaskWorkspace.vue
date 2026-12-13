@@ -1,42 +1,36 @@
 <template>
   <div class="flex h-screen bg-surface-gray-1 text-ink-gray-9">
     <button v-if="menuOpen" type="button" class="fixed inset-0 z-20 bg-black/30 md:hidden" aria-label="Close menu" @click="menuOpen = false"></button>
-    <aside class="work-side fixed inset-y-0 left-0 z-30 w-56 shrink-0 flex-col border-r border-outline-gray-1 bg-surface-white" :class="{ 'work-side-open': menuOpen }">
-      <router-link to="/" class="flex items-center px-3 py-3" @click="menuOpen = false">
-        <BrandMark :caption="user || 'Delivery'" />
-      </router-link>
-      <nav class="min-h-0 flex-1 overflow-y-auto px-2 pb-4" @click="menuOpen = false">
-        <router-link to="/delivery/tasks" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'all' ? 'ic-nav-on' : ''">
-          <FeatherIcon name="list" class="h-4 w-4" /> All tasks
-        </router-link>
-        <router-link to="/delivery/tasks?mine=1" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'mine' ? 'ic-nav-on' : ''">
-          <FeatherIcon name="user" class="h-4 w-4" /> My tasks
-        </router-link>
-        <router-link to="/delivery/events" class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2" :class="view === 'events' ? 'ic-nav-on' : ''">
-          <FeatherIcon name="calendar" class="h-4 w-4" /> Events
-        </router-link>
-        <div class="mb-1 mt-4 flex items-center justify-between px-2">
-          <span class="text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Projects</span>
-          <router-link to="/delivery/projects" class="ic-link text-xs">All</router-link>
-        </div>
-        <router-link
-          v-for="project in projects"
-          :key="project.name"
-          :to="`/delivery/projects/${encodeURIComponent(project.name)}`"
-          class="mb-0.5 flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2"
-          :class="view === 'project' && projectName === project.name ? 'ic-nav-on' : ''"
-        >
-          <FeatherIcon name="briefcase" class="h-4 w-4 shrink-0" />
-          <span class="flex-1 truncate">{{ project.project_name || project.name }}</span>
-          <span v-if="openCount(project.name)" class="text-xs text-ink-gray-5">{{ openCount(project.name) }}</span>
-        </router-link>
-        <p v-if="!projects.length && !loading && !error" class="px-2 py-2 text-xs text-ink-gray-5">No projects yet.</p>
-        <div class="mb-1 mt-4 px-2 text-xs font-semibold uppercase tracking-wide text-ink-gray-5">Workspace</div>
-        <router-link to="/" class="mb-0.5 block rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2">Dashboard</router-link>
-        <router-link to="/sales" class="mb-0.5 block rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2">Sales</router-link>
-        <router-link to="/hrms" class="mb-0.5 block rounded-md px-2 py-1.5 text-sm hover:bg-surface-gray-2">HRMS</router-link>
-      </nav>
-    </aside>
+    <Sidebar v-model:collapsed="collapsed" :class="{ 'ic-app-side-open': menuOpen }" @click="menuOpen = false">
+      <SidebarHeader :subtitle="user || 'Delivery'" :logo="brandLogo" :menu-items="workspaceMenu" />
+      <div class="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
+        <SidebarItem label="All tasks" icon="list" route="/delivery/tasks" :active="view === 'all'" />
+        <SidebarItem label="My tasks" icon="user" route="/delivery/tasks?mine=1" :active="view === 'mine'" />
+        <SidebarItem label="Events" icon="calendar" route="/delivery/events" :active="view === 'events'" />
+        <SidebarSection label="Projects" collapsible>
+          <SidebarItem label="All projects" icon="briefcase" route="/delivery/projects" :active="view === 'projects'" />
+          <SidebarItem
+            v-for="project in projects"
+            :key="project.name"
+            :label="project.project_name || project.name"
+            icon="briefcase"
+            :suffix="openCount(project.name) || ''"
+            :route="`/delivery/projects/${encodeURIComponent(project.name)}`"
+            :active="view === 'project' && projectName === project.name"
+          />
+          <p v-if="!projects.length && !loading && !error" class="px-2 py-1 text-xs text-ink-gray-5">No projects yet.</p>
+        </SidebarSection>
+        <SidebarSection label="Workspace" collapsible>
+          <SidebarItem label="Dashboard" icon="home" route="/" />
+          <SidebarItem label="Sales" icon="briefcase" route="/sales" />
+          <SidebarItem label="HRMS" icon="users" route="/hrms" />
+        </SidebarSection>
+      </div>
+      <SidebarCard class="mx-2 mb-1 mt-auto" v-bind="deskCard" />
+      <div class="px-1.5 pb-2">
+        <SidebarCollapseToggle />
+      </div>
+    </Sidebar>
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="flex flex-wrap items-center gap-2 border-b border-outline-gray-1 bg-surface-white px-4 py-2">
@@ -133,16 +127,22 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Badge from "frappe-ui/src/components/Badge/Badge.vue";
 import Button from "frappe-ui/src/components/Button/Button.vue";
-import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 import Select from "frappe-ui/src/components/Select/Select.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import { createDoc, listDocs, sessionUser } from "../api";
-import BrandMark from "../components/BrandMark.vue";
+import Sidebar from "../components/sidebar/Sidebar.vue";
+import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
+import SidebarItem from "../components/sidebar/SidebarItem.vue";
+import SidebarSection from "../components/sidebar/SidebarSection.vue";
+import SidebarCard from "../components/sidebar/SidebarCard.vue";
+import SidebarCollapseToggle from "../components/sidebar/SidebarCollapseToggle.vue";
+import { brandLogo, deskCard, workspaceMenu } from "../components/sidebar/context";
 
 const route = useRoute();
 const router = useRouter();
 const menuOpen = ref(false);
+const collapsed = ref(false);
 const loading = ref(false);
 const saving = ref(false);
 const creating = ref(false);
@@ -314,10 +314,3 @@ watch(() => route.fullPath, () => {
 }, { immediate: true });
 </script>
 
-<style scoped>
-.work-side { display: none; }
-.work-side.work-side-open { display: flex; }
-@media (min-width: 768px) {
-  .work-side { display: flex; position: static; }
-}
-</style>
