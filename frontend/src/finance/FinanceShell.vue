@@ -52,6 +52,10 @@
             </div>
           </div>
 
+          <section v-if="monthlyBars.length" class="h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
+            <BarChart v-bind="moneyBars" />
+          </section>
+
           <section>
             <h2 class="mb-2 text-sm font-semibold text-ink-gray-8">Recent {{ flowTab }}</h2>
             <div v-if="loading" class="space-y-2">
@@ -135,6 +139,7 @@ import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import { countDocs, listDocs, sessionUser } from "../api";
 import DonutChart from "../components/DonutChart.vue";
+import BarChart from "../components/BarChart.vue";
 import Sidebar from "../components/sidebar/Sidebar.vue";
 import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
 import SidebarItem from "../components/sidebar/SidebarItem.vue";
@@ -209,6 +214,55 @@ const flowSlices = computed(() =>
     .filter((stat) => typeof stat.value === "number" && stat.value > 0)
     .map((stat) => ({ label: stat.label, count: stat.value })),
 );
+
+function monthStart(value) {
+  const text = String(value || "").slice(0, 7);
+  return /^\d{4}-\d{2}$/.test(text) ? `${text}-01` : "";
+}
+
+const monthlyBars = computed(() => {
+  const totals = new Map();
+  function add(date, field, amount) {
+    const month = monthStart(date);
+    const number = Number(amount);
+    if (!month || !Number.isFinite(number)) return;
+    const row = totals.get(month) || { month, received: 0, paid: 0 };
+    row[field] += number;
+    totals.set(month, row);
+  }
+  received.value.forEach((row) => add(row.posting_date, "received", row.paid_amount));
+  paid.value.forEach((row) => add(row.posting_date, "paid", row.paid_amount));
+  claims.value.forEach((row) => add(row.expense_date, "paid", row.amount));
+  return [...totals.values()].sort((a, b) => a.month.localeCompare(b.month));
+});
+
+const moneyUnit = computed(() => {
+  const codes = new Set(
+    [...received.value, ...paid.value, ...claims.value].map((row) => row.currency).filter(Boolean),
+  );
+  return codes.size === 1 ? [...codes][0] : "";
+});
+
+const moneyBars = computed(() => ({
+  data: monthlyBars.value,
+  x: "month",
+  y: ["received", "paid"],
+  xAxis: { type: "time", timeGrain: "month" },
+  yAxis: {
+    title: moneyUnit.value ? `Amount (${moneyUnit.value})` : "Amount",
+    format: (value) => {
+      const number = Number(value) || 0;
+      const shown = number >= 100000 ? `${Math.round(number / 1000)}k` : number.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+      return moneyUnit.value ? `${moneyUnit.value} ${shown}` : shown;
+    },
+  },
+  seriesConfig: {
+    received: { label: "Money in" },
+    paid: { label: "Money out" },
+  },
+  title: "Money in and money out",
+  subtitle: "Latest payments and expense claims, by month",
+}));
 
 const spend = computed(() => {
   const counts = {};
