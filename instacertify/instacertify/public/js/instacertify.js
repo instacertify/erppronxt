@@ -2366,8 +2366,14 @@ instacertify.apply_favicon_brand_icons = function (root) {
 			return;
 		}
 		$group.removeClass("hide").addClass("ic-icon-group-ready");
+		const onHome = !!(
+			document.getElementById("ic-home-root") ||
+			(instacertify.has_home_root && instacertify.has_home_root())
+		);
+		if (onHome) $group.find(".ic-icon-caption").remove();
 		$group.find(".icon-btn, button").each(function () {
 			const $b = $(this);
+			if (onHome) return;
 			const caption = (
 				$b.attr("aria-label") ||
 				$b.attr("title") ||

@@ -5038,7 +5038,16 @@ body body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.number-widge
 body body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.shortcut-widget-box),
 body body[data-route="Workspaces/instacertify-home"] .ce-block:has(.number-widget-box),
 body body[data-route="Workspaces/instacertify-home"] .ce-block:has(.shortcut-widget-box),
-#ic-home-root .ic-today {
+body:has(#ic-home-root) .widget.number-widget-box,
+body:has(#ic-home-root) .widget.shortcut-widget-box,
+body:has(#ic-home-root) .widget.links-widget-box,
+body:has(#ic-home-root) .widget.onboarding-widget,
+body:has(#ic-home-root) .ce-block:has(.number-widget-box),
+body:has(#ic-home-root) .ce-block:has(.shortcut-widget-box),
+body:has(#ic-home-root) .ce-block:has(.links-widget-box),
+#ic-home-root .ic-today,
+#ic-home-root .ic-summary-grid,
+#ic-home-root .ic-summary-card {
   display: none !important;
 }
 
