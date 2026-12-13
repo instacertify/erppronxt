@@ -4128,8 +4128,6 @@ body.full-width [id^="page-Form/"] .layout-main-section {
 /* Workspace shortcut / number widgets — square, even horizontal spread */
 [data-page-route="Workspaces"] .widget-group .grid-col-3,
 [data-page-route="Workspaces"] .widget-group .grid-col-2,
-[data-page-route="instacertify-home"] .widget-group .grid-col-3,
-[data-page-route="instacertify-home"] .widget-group .grid-col-2,
 body.full-width .widget-group .grid-col-3,
 body.full-width .widget-group .grid-col-2 {
   display: grid !important;
@@ -4142,8 +4140,6 @@ body.full-width .widget-group .grid-col-2 {
 
 [data-page-route="Workspaces"] .widget.shortcut-widget-box,
 [data-page-route="Workspaces"] .widget.number-widget-box,
-[data-page-route="instacertify-home"] .widget.shortcut-widget-box,
-[data-page-route="instacertify-home"] .widget.number-widget-box,
 body.full-width .widget.shortcut-widget-box,
 body.full-width .widget.number-widget-box {
   aspect-ratio: 1 / 1 !important;

@@ -5028,26 +5028,42 @@ body .desk-sidebar .standard-sidebar-item {
   animation: none !important;
 }
 
-/* Home keeps the newer Business overview cards only. The older number cards,
-   shortcut tiles and the "Needs attention" strip repeat the same figures. */
-body body[data-route="Workspaces/Instacertify Home"] .widget.number-widget-box,
-body body[data-route="Workspaces/Instacertify Home"] .widget.shortcut-widget-box,
-body body[data-route="Workspaces/instacertify-home"] .widget.number-widget-box,
-body body[data-route="Workspaces/instacertify-home"] .widget.shortcut-widget-box,
-body body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.number-widget-box),
-body body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.shortcut-widget-box),
-body body[data-route="Workspaces/instacertify-home"] .ce-block:has(.number-widget-box),
-body body[data-route="Workspaces/instacertify-home"] .ce-block:has(.shortcut-widget-box),
-body:has(#ic-home-root) .widget.number-widget-box,
-body:has(#ic-home-root) .widget.shortcut-widget-box,
-body:has(#ic-home-root) .widget.links-widget-box,
-body:has(#ic-home-root) .widget.onboarding-widget,
-body:has(#ic-home-root) .ce-block:has(.number-widget-box),
-body:has(#ic-home-root) .ce-block:has(.shortcut-widget-box),
-body:has(#ic-home-root) .ce-block:has(.links-widget-box),
-#ic-home-root .ic-today,
-#ic-home-root .ic-summary-grid,
-#ic-home-root .ic-summary-card {
+/* Home keeps the newer cards: new leads, active leads, ongoing projects, and
+   the same live figures. The old shortcut tiles, number cards, link cards and
+   chart widgets repeat those figures, so they stay off this page. */
+body [data-page-route="instacertify-home"] .widget.number-widget-box,
+body [data-page-route="instacertify-home"] .widget.shortcut-widget-box,
+body [data-page-route="instacertify-home"] .widget.links-widget-box,
+body [data-page-route="instacertify-home"] .widget.chart-widget,
+body [data-page-route="instacertify-home"] .widget.chart-widget-box,
+body [data-page-route="instacertify-home"] .widget.dashboard-widget-box,
+body [data-page-route="instacertify-home"] .widget.quick-list-widget-box,
+body [data-page-route="instacertify-home"] .widget.onboarding-widget,
+body [data-page-route="instacertify-home"] .widget.onboarding-widget-box,
+body [data-page-route="instacertify-home"] .ce-block:has(.number-widget-box),
+body [data-page-route="instacertify-home"] .ce-block:has(.shortcut-widget-box),
+body [data-page-route="instacertify-home"] .ce-block:has(.links-widget-box),
+body [data-page-route="instacertify-home"] .ce-block:has(.chart-widget),
+body [data-page-route="instacertify-home"] .ce-block:has(.chart-widget-box),
+body [data-page-route="instacertify-home"] .ce-block:has(.dashboard-widget-box),
+body [data-page-route="instacertify-home"] .ce-block:has(.quick-list-widget-box),
+body [data-page-route="instacertify-home"] .ce-block:has(.onboarding-widget),
+body[data-route="instacertify-home"] .widget.number-widget-box,
+body[data-route="instacertify-home"] .widget.shortcut-widget-box,
+body[data-route="instacertify-home"] .widget.links-widget-box,
+body[data-route="instacertify-home"] .widget.chart-widget,
+body[data-route="instacertify-home"] .widget.chart-widget-box,
+body[data-route="instacertify-home"] .widget.dashboard-widget-box,
+body[data-route="Workspaces/Instacertify Home"] .widget.number-widget-box,
+body[data-route="Workspaces/Instacertify Home"] .widget.shortcut-widget-box,
+body[data-route="Workspaces/Instacertify Home"] .widget.links-widget-box,
+body[data-route="Workspaces/Instacertify Home"] .widget.chart-widget,
+body[data-route="Workspaces/Instacertify Home"] .widget.chart-widget-box,
+body[data-route="Workspaces/Instacertify Home"] .widget.dashboard-widget-box,
+body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.number-widget-box),
+body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.shortcut-widget-box),
+body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.chart-widget),
+body[data-route="Workspaces/Instacertify Home"] .ce-block:has(.dashboard-widget-box) {
   display: none !important;
 }
 

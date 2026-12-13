@@ -2872,9 +2872,66 @@ instacertify.project_tile_html = function (p) {
 };
 
 
+instacertify.on_instacertify_home = function () {
+	const route = (frappe.get_route && frappe.get_route()) || [];
+	const joined = route.join("/").toLowerCase();
+	return (
+		joined.indexOf("instacertify-home") !== -1 ||
+		joined.indexOf("instacertify home") !== -1 ||
+		!!document.querySelector('[data-page-route="instacertify-home"]')
+	);
+};
+
+/** Drop the old shortcut, number, link and chart tiles. The new cards stay. */
+instacertify.remove_old_home_tiles = function () {
+	if (!instacertify.on_instacertify_home()) return;
+	const page =
+		document.querySelector('.page-container[data-page-route="instacertify-home"], #page-instacertify-home') ||
+		document;
+	const selector = [
+		".widget.shortcut-widget-box",
+		".widget.number-widget-box",
+		".widget.links-widget-box",
+		".widget.chart-widget",
+		".widget.chart-widget-box",
+		".widget.dashboard-widget-box",
+		".widget.quick-list-widget-box",
+		".widget.onboarding-widget",
+		".widget.onboarding-widget-box",
+	].join(",");
+	const drop = (root) => {
+		if (!root || !root.querySelectorAll) return;
+		root.querySelectorAll(selector).forEach((el) => {
+			const block = el.closest && el.closest(".ce-block");
+			(block || el).remove();
+		});
+		root.querySelectorAll(".ce-header, .ic-summary-grid, .ic-summary-card, .ic-explore-panel, .ic-explore-grid, .ic-today").forEach((el) => {
+			const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+			if (el.matches && el.matches(".ce-header") && text !== "Insights") return;
+			const block = el.closest && el.closest(".ce-block");
+			if (el.matches && el.matches(".ce-header")) {
+				if (block) block.remove();
+				return;
+			}
+			el.remove();
+		});
+		root.querySelectorAll("*").forEach((node) => {
+			if (node.shadowRoot) drop(node.shadowRoot);
+		});
+	};
+	drop(page);
+};
+
 // Inject greeting on Instacertify Home workspace
 $(document).on("page-change", function () {
 	const route = frappe.get_route();
+	if (instacertify.on_instacertify_home()) {
+		const sweep = (attempt) => {
+			instacertify.remove_old_home_tiles();
+			if (attempt < 8) setTimeout(() => sweep(attempt + 1), 250);
+		};
+		setTimeout(() => sweep(0), 50);
+	}
 	if (route[0] === "Workspaces" && (route[1] || "").includes("Instacertify")) {
 		const bindOrInject = (attempt) => {
 			// Home Dashboard custom block owns KPI tiles — only bind clicks.

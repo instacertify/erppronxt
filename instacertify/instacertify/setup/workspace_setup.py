@@ -1812,6 +1812,14 @@ button.ic-view-all { cursor: pointer; font-family: inherit; }
 .ic-explore-card:nth-child(6n+5) .ic-explore-icon { background: #ffeee8 !important; color: #c43e0c !important; }
 .ic-explore-card:nth-child(6n+6) .ic-explore-icon { background: #fde8ec !important; color: #b3253d !important; }
 .ic-explore-card-title, .ic-lead-prompt-name, .ic-project-tile-title { overflow: hidden; text-overflow: ellipsis; }
+#ic-home-root .ic-summary-grid,
+#ic-home-root .ic-summary-card,
+#ic-home-root .ic-explore-panel,
+#ic-home-root .ic-explore-grid,
+#ic-home-root .ic-explore-card,
+#ic-home-root .ic-today {
+  display: none !important;
+}
 """
 
 
@@ -1974,13 +1982,11 @@ def _ensure_crm_lead_tracker_block():
 
 def _ensure_home_workspace():
 	name = "Instacertify Home"
+	# Only the Home Dashboard block. Its cards (new leads, active leads,
+	# ongoing projects, and the same live figures) replace the old shortcut
+	# tiles, number cards, and chart widgets.
 	content = [
 		{"id": "ic_home_block", "type": "custom_block", "data": {"custom_block_name": "Home Dashboard", "col": 12}},
-		{"id": "ic_crm_block", "type": "custom_block", "data": {"custom_block_name": "CRM Lead Tracker", "col": 12}},
-		{"id": "ic_charts_header", "type": "header", "data": {"text": "<span class=\"h5\">Insights</span>", "col": 12}},
-		# Streamlined workspace: avoid redundant sample custody number cards and overlapping charts.
-		{"id": "chart_quotes_status", "type": "chart", "data": {"chart_name": "Quotations by Status", "col": 6}},
-		{"id": "chart_projects_status", "type": "chart", "data": {"chart_name": "Projects by Status", "col": 6}},
 	]
 
 
@@ -2169,38 +2175,11 @@ def _ensure_home_workspace():
 		ws.number_cards = []
 		ws.charts = []
 		ws.append("custom_blocks", {"custom_block_name": "Home Dashboard", "label": "Home Dashboard"})
-		ws.append("custom_blocks", {"custom_block_name": "CRM Lead Tracker", "label": "CRM Lead Tracker"})
-		for block in content:
-			btype = block.get("type")
-			data = block.get("data") or {}
-			if btype == "number_card" and data.get("number_card_name"):
-				nc = data["number_card_name"]
-				if frappe.db.exists("Number Card", nc):
-					ws.append(
-						"number_cards",
-						{"number_card_name": nc, "label": nc},
-					)
-			elif btype == "chart" and data.get("chart_name"):
-				ch = data["chart_name"]
-				if frappe.db.exists("Dashboard Chart", ch):
-					ws.append("charts", {"chart_name": ch, "label": ch})
 		ws.content = json.dumps(content)
 		ws.save(ignore_permissions=True)
 	else:
 		ws = frappe.get_doc(payload)
 		ws.append("custom_blocks", {"custom_block_name": "Home Dashboard", "label": "Home Dashboard"})
-		ws.append("custom_blocks", {"custom_block_name": "CRM Lead Tracker", "label": "CRM Lead Tracker"})
-		for block in content:
-			btype = block.get("type")
-			data = block.get("data") or {}
-			if btype == "number_card" and data.get("number_card_name"):
-				nc = data["number_card_name"]
-				if frappe.db.exists("Number Card", nc):
-					ws.append("number_cards", {"number_card_name": nc, "label": nc})
-			elif btype == "chart" and data.get("chart_name"):
-				ch = data["chart_name"]
-				if frappe.db.exists("Dashboard Chart", ch):
-					ws.append("charts", {"chart_name": ch, "label": ch})
 		ws.insert(ignore_permissions=True)
 
 	_protect_workspace_from_orphan_cleanup(name)
