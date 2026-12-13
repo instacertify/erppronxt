@@ -30,6 +30,17 @@
       </label>
     </div>
     <p v-else-if="!area" class="text-sm text-[#64748b]">That record page is not part of this frontend.</p>
+    <section v-if="area && name && !loadError" class="mt-6 rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
+      <h2 class="mb-4 text-sm font-semibold text-ink-gray-8">Comments</h2>
+      <CommentThread :comments="thread" />
+      <div class="mt-4">
+        <textarea v-model="commentDraft" rows="3" placeholder="Write a comment" class="w-full rounded-md border border-[#e7ebf2] px-3 py-2 text-sm outline-none focus:border-[var(--ic-navy)]"></textarea>
+        <div class="mt-2 flex items-center gap-2">
+          <Button variant="solid" :loading="commenting" @click="sendComment">Comment</Button>
+          <span v-if="commentError" class="text-sm text-[#be3535]">{{ commentError }}</span>
+        </div>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -37,8 +48,9 @@
 import { computed, reactive, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
+import CommentThread from "../components/CommentThread.vue";
 import { areaPath, findArea } from "../areas";
-import { getDoc, saveDoc } from "../api";
+import { createDoc, getDoc, listDocs, saveDoc } from "../api";
 import { changedValues } from "../form-data";
 
 const props = defineProps({ area: String, name: String });
@@ -53,6 +65,10 @@ const saved = ref(false);
 const hint = ref("");
 const loadError = ref("");
 const saveError = ref("");
+const notes = ref([]);
+const commentDraft = ref("");
+const commentError = ref("");
+const commenting = ref(false);
 let requestId = 0;
 const skip = new Set(["name", "modified", "creation", "owner", "docstatus"]);
 const locked = new Set([
@@ -70,6 +86,26 @@ function labelFor(field) {
   const index = area.value?.fields?.indexOf(field) ?? -1;
   return area.value?.labels?.[index] || field;
 }
+
+function ago(value) {
+  const then = new Date(String(value || "").replace(" ", "T"));
+  if (Number.isNaN(then.getTime())) return "";
+  const minutes = Math.max(1, Math.round((Date.now() - then.getTime()) / 60000));
+  if (minutes < 60) return minutes === 1 ? "1 minute ago" : `${minutes} minutes ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "1 day ago" : `${days} days ago`;
+}
+
+const thread = computed(() =>
+  notes.value.map((note) => ({
+    id: note.name,
+    name: note.owner || "Note",
+    text: String(note.content || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+    time: ago(note.creation),
+  })),
+);
 
 function display(value) {
   if (value == null || value === "") return "—";
@@ -104,6 +140,14 @@ async function load() {
       form[field] = value;
     });
     loaded.value = true;
+    notes.value = await listDocs(
+      "Comment",
+      ["name", "content", "owner", "creation"],
+      0,
+      30,
+      [["reference_doctype", "=", doctype], ["reference_name", "=", name], ["comment_type", "=", "Comment"]],
+      "creation asc",
+    ).catch(() => []);
   } catch (err) {
     if (id !== requestId) return;
     loadError.value = err.message;
@@ -137,5 +181,38 @@ async function save() {
   }
 }
 
-watch(() => [props.area, props.name], load, { immediate: true });
+async function sendComment() {
+  const text = commentDraft.value.trim();
+  if (!text || !area.value || !props.name || commenting.value) return;
+  commenting.value = true;
+  commentError.value = "";
+  try {
+    await createDoc("Comment", {
+      comment_type: "Comment",
+      reference_doctype: area.value.doctype,
+      reference_name: props.name,
+      content: text,
+    });
+    commentDraft.value = "";
+    notes.value = await listDocs(
+      "Comment",
+      ["name", "content", "owner", "creation"],
+      0,
+      30,
+      [["reference_doctype", "=", area.value.doctype], ["reference_name", "=", props.name], ["comment_type", "=", "Comment"]],
+      "creation asc",
+    );
+  } catch (err) {
+    commentError.value = err.message;
+  } finally {
+    commenting.value = false;
+  }
+}
+
+watch(() => [props.area, props.name], () => {
+  notes.value = [];
+  commentDraft.value = "";
+  commentError.value = "";
+  load();
+}, { immediate: true });
 </script>

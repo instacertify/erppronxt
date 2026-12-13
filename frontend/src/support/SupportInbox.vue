@@ -106,17 +106,7 @@
               </div>
             </div>
             <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-              <article class="rounded-lg border border-outline-gray-1 bg-surface-white p-4">
-                <div class="text-sm font-semibold">{{ current.customer || current.owner || "Ticket" }}</div>
-                <p class="mt-2 whitespace-pre-line text-sm text-ink-gray-8">{{ plain(current.description) || "No description." }}</p>
-              </article>
-              <article v-for="note in comments" :key="note.name" class="mt-4 border-t border-outline-gray-1 pt-4">
-                <div class="flex items-baseline justify-between gap-3">
-                  <span class="text-sm font-semibold">{{ note.owner || "Note" }}</span>
-                  <span class="text-xs text-ink-gray-5">{{ ago(note.creation) }}</span>
-                </div>
-                <p class="mt-2 whitespace-pre-line text-sm text-ink-gray-8">{{ plain(note.content) }}</p>
-              </article>
+              <CommentThread :comments="thread" />
             </div>
             <footer class="border-t border-outline-gray-1 p-4">
               <textarea v-model="reply" rows="3" placeholder="Write a reply" class="w-full rounded-md border border-outline-gray-2 px-3 py-2 text-sm"></textarea>
@@ -138,6 +128,7 @@ import { useRoute, useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import { createDoc, listDocs, saveDoc } from "../api";
 import DonutChart from "../components/DonutChart.vue";
+import CommentThread from "../components/CommentThread.vue";
 import Sidebar from "../components/sidebar/Sidebar.vue";
 import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
 import SidebarItem from "../components/sidebar/SidebarItem.vue";
@@ -179,6 +170,22 @@ const mailboxes = computed(() => [
   { key: "resolved", label: "Resolved", icon: "check-circle", count: count(boxes.resolved) },
   { key: "closed", label: "Closed", icon: "archive", count: count(boxes.closed) },
 ]);
+const thread = computed(() => {
+  if (!current.value) return [];
+  const opening = {
+    id: `ticket-${current.value.name}`,
+    name: current.value.owner || current.value.customer || "Ticket",
+    text: plain(current.value.description) || "No description.",
+    time: ago(current.value.modified),
+  };
+  const notes = comments.value.map((note) => ({
+    id: note.name,
+    name: note.owner || "Note",
+    text: plain(note.content),
+    time: ago(note.creation),
+  }));
+  return [opening, ...notes];
+});
 const statusSlices = computed(() => {
   const counts = {};
   tickets.value.forEach((ticket) => {
@@ -211,10 +218,11 @@ function ago(value) {
   const then = new Date(String(value || "").replace(" ", "T"));
   if (Number.isNaN(then.getTime())) return "";
   const minutes = Math.max(1, Math.round((Date.now() - then.getTime()) / 60000));
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return minutes === 1 ? "1 minute ago" : `${minutes} minutes ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-  return `${Math.round(hours / 24)}d`;
+  if (hours < 24) return hours === 1 ? "1 hour ago" : `${hours} hours ago`;
+  const days = Math.round(hours / 24);
+  return days === 1 ? "1 day ago" : `${days} days ago`;
 }
 function openTicket(ticket) {
   reply.value = "";
