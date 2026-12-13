@@ -7773,3 +7773,33 @@ body:is([data-path="login"], [data-path="update-password"]) .page-card input.for
 .ic-chat-pop-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #EA661E; }
 .ic-chat-pop-who { margin-top: 2px; font-size: 14px; font-weight: 650; color: #21263c; }
 .ic-chat-pop-text { margin-top: 2px; font-size: 13px; color: #3a4258; }
+
+/* Portal pages share this file. Same Frappe UI focus ring and quiet buttons.
+   Primary actions stay the brand colour. Nothing about the form changes. */
+.ic-btn-ghost,
+a.ic-btn-ghost {
+  background: #F3F3F3 !important;
+  color: #383838 !important;
+  border: 1px solid #EDEDED !important;
+}
+.ic-btn-ghost:hover,
+a.ic-btn-ghost:hover {
+  background: #EDEDED !important;
+  color: #383838 !important;
+  border-color: #E2E2E2 !important;
+}
+.ic-form-grid input:focus-visible,
+.ic-form-grid textarea:focus-visible,
+.ic-full input:focus-visible,
+.ic-full textarea:focus-visible,
+.ic-doc-item textarea:focus-visible,
+.ic-data-box input:focus-visible,
+.ic-data-box textarea:focus-visible,
+.ic-report-pin input:focus-visible,
+.ic-portal input:focus-visible,
+.ic-portal textarea:focus-visible,
+.ic-portal select:focus-visible {
+  outline: 2px solid #65b9fce5 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}

@@ -5296,3 +5296,129 @@ html body .result-list {
     max-width: 100%;
   }
 }
+
+/* ==========================================================================
+   Frappe UI look on the existing desk. Appearance only: the same buttons,
+   fields, menus and status options stay where they are.
+   ========================================================================== */
+html body .btn-default,
+html body .btn.btn-default,
+html body a.btn-default,
+html body .btn-secondary,
+html body .page-head .page-actions .inner-group-button > .btn-default,
+html body .page-head .page-actions .custom-actions > .btn-default,
+html body .page-head .page-actions .actions-btn-group > .btn-default,
+html body .page-head .page-actions .ic-more-actions > .btn-default {
+  background: #F3F3F3 !important;
+  border: 1px solid #EDEDED !important;
+  color: #383838 !important;
+  -webkit-text-fill-color: #383838 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+html body .btn-default:hover,
+html body .btn.btn-default:hover,
+html body a.btn-default:hover,
+html body .btn-secondary:hover,
+html body .page-head .page-actions .inner-group-button > .btn-default:hover,
+html body .page-head .page-actions .custom-actions > .btn-default:hover,
+html body .page-head .page-actions .actions-btn-group > .btn-default:hover,
+html body .page-head .page-actions .ic-more-actions > .btn-default:hover {
+  background: #EDEDED !important;
+  border-color: #E2E2E2 !important;
+  color: #383838 !important;
+  -webkit-text-fill-color: #383838 !important;
+}
+
+html body .form-control.form-control:not([disabled]):not([readonly]),
+html body .frappe-control .awesomplete > input.form-control:not([disabled]):not([readonly]),
+html body textarea.form-control:not([disabled]):not([readonly]) {
+  border: 1px solid #E2E2E2 !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #383838 !important;
+}
+html body .form-control.form-control:not([disabled]):not([readonly]):focus,
+html body .frappe-control .awesomplete > input.form-control:not([disabled]):not([readonly]):focus,
+html body textarea.form-control:not([disabled]):not([readonly]):focus {
+  box-shadow: none !important;
+}
+html body .form-control.form-control:not([disabled]):not([readonly]):focus-visible,
+html body .frappe-control .awesomplete > input.form-control:not([disabled]):not([readonly]):focus-visible,
+html body textarea.form-control:not([disabled]):not([readonly]):focus-visible,
+html body .btn:focus-visible,
+html body a:focus-visible,
+html body button:focus-visible {
+  outline: 2px solid #65b9fce5 !important;
+  outline-offset: 0 !important;
+}
+html body .has-error .form-control:focus-visible,
+html body .frappe-control.has-error input:focus-visible,
+html body .frappe-control.has-error textarea:focus-visible,
+html body .frappe-control.has-error select:focus-visible {
+  outline: 2px solid #fa9c9de5 !important;
+  border-color: #F79596 !important;
+}
+
+html body .indicator-pill,
+html body .indicator-pill span {
+  border: 1px solid #EDEDED;
+  border-radius: 999px !important;
+}
+html body .indicator-pill.green,
+html body .indicator-pill.green span {
+  background: #E4FAEB !important;
+  color: #137949 !important;
+  border-color: #A6EFC0 !important;
+}
+html body .indicator-pill.red,
+html body .indicator-pill.red span {
+  background: #FFF7F7 !important;
+  color: #B52A2A !important;
+  border-color: #F79596 !important;
+}
+html body .indicator-pill.blue,
+html body .indicator-pill.blue span,
+html body .indicator-pill.light-blue,
+html body .indicator-pill.light-blue span {
+  background: #F2F9FF !important;
+  color: #0070CC !important;
+  border-color: #A7D7FD !important;
+}
+html body .indicator-pill.orange,
+html body .indicator-pill.orange span,
+html body .indicator-pill.yellow,
+html body .indicator-pill.yellow span {
+  background: #FFF7D3 !important;
+  color: #B35309 !important;
+  border-color: #FBDB73 !important;
+}
+html body .indicator-pill.gray,
+html body .indicator-pill.gray span,
+html body .indicator-pill.grey,
+html body .indicator-pill.grey span {
+  background: #F3F3F3 !important;
+  color: #383838 !important;
+  border-color: #EDEDED !important;
+}
+
+html body .list-row-container .list-row:hover,
+html body .list-row:hover {
+  background: #F3F3F3 !important;
+}
+html body .modal-content,
+html body .form-section,
+html body .form-dashboard-section {
+  border: 1px solid #E2E2E2 !important;
+  border-radius: 12px !important;
+  box-shadow:
+    inset 0px 0.25px 1.5px 0px #ffffff29,
+    0px 0px 1.5px 0px #0000002e,
+    0px 0px 6px 3px #00000008,
+    0px 18px 22px -6px #0000001a !important;
+}
+html body .dropdown-menu {
+  border: 1px solid #EDEDED !important;
+  border-radius: 12px !important;
+  box-shadow: 0px 0px 1.5px 0px #0000002e, 0px 8px 18px -6px #0000001a !important;
+}
