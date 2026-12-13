@@ -2885,9 +2885,10 @@ instacertify.on_instacertify_home = function () {
 /** Drop the old shortcut, number, link and chart tiles. The new cards stay. */
 instacertify.remove_old_home_tiles = function () {
 	if (!instacertify.on_instacertify_home()) return;
-	const page =
-		document.querySelector('.page-container[data-page-route="instacertify-home"], #page-instacertify-home') ||
-		document;
+	const page = document.querySelector(
+		'.page-container[data-page-route="instacertify-home"], #page-instacertify-home'
+	);
+	if (!page) return;
 	const selector = [
 		".widget.shortcut-widget-box",
 		".widget.number-widget-box",
