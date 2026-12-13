@@ -17,6 +17,13 @@
       <nav class="flex-1 overflow-auto px-2 pb-4" @click="menuOpen = false">
         <div class="mb-4">
           <router-link
+            to="/"
+            class="block rounded-md px-2 py-1.5 text-sm text-[#202938] hover:bg-[#eef3ff]"
+            exact-active-class="bg-[#eef3ff] font-semibold text-[#315cf5]"
+          >
+            Dashboard
+          </router-link>
+          <router-link
             v-for="hub in hubs"
             :key="hub.name"
             :to="`/${hub.name}`"

@@ -53,8 +53,9 @@ export function listDocs(doctype, fields, start = 0) {
   );
 }
 
-export function countDocs(doctype) {
+export function countDocs(doctype, filters) {
   const params = new URLSearchParams({ doctype });
+  if (filters && Object.keys(filters).length) params.set("filters", JSON.stringify(filters));
   return request(`/api/method/frappe.client.get_count?${params}`).then((body) => {
     const count = Number(body.message);
     if (!Number.isFinite(count)) throw new Error("The site did not return a count.");
