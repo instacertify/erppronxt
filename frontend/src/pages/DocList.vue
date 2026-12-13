@@ -56,7 +56,7 @@
         <h2 class="mb-3 font-semibold">New {{ area.title }}</h2>
         <label v-for="field in area.create" :key="field.fieldname" class="mb-3 block text-sm">
           {{ field.label }}
-          <input v-model="draft[field.fieldname]" class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2" />
+          <input v-model="draft[field.fieldname]" class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2 outline-none" :class="createError ? 'focus-visible:focus-ring-red' : 'focus-visible:focus-ring-blue'" />
         </label>
         <p v-if="createError" class="mb-2 text-sm text-[#be3535]">{{ createError }}</p>
         <div class="flex gap-2">

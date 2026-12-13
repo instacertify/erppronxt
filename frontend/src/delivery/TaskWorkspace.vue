@@ -58,16 +58,16 @@
       <div v-else class="min-h-0 flex-1 overflow-auto px-4 pb-8 pt-4">
         <div v-if="view !== 'projects' && view !== 'events'" class="mb-4 flex flex-wrap items-center gap-2">
           <TabButtons v-model="scope" :buttons="[{ label: 'All', value: 'All' }, { label: 'Mine', value: 'Mine' }]" />
-          <Select v-model="statusFilter" :options="statusFilterOptions" />
-          <Select v-model="priorityFilter" :options="priorityFilterOptions" />
+          <Select v-model="statusFilter" :options="statusFilterOptions" class="outline-none focus-visible:!ring-0 focus-visible:focus-ring-blue" />
+          <Select v-model="priorityFilter" :options="priorityFilterOptions" class="outline-none focus-visible:!ring-0 focus-visible:focus-ring-blue" />
           <span v-if="!error" class="ml-auto text-sm text-ink-gray-5">{{ shownTasks.length }} tasks</span>
-          <Select v-model="sortBy" :options="sortOptions" />
+          <Select v-model="sortBy" :options="sortOptions" class="outline-none focus-visible:!ring-0 focus-visible:focus-ring-blue" />
         </div>
 
         <div v-if="creating" class="ic-raise mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
           <label class="text-sm">
             {{ view === 'projects' ? 'Project name' : 'Subject' }}
-            <input v-model="draft" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1" />
+            <input v-model="draft" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1 outline-none" :class="createError ? 'focus-visible:focus-ring-red' : 'focus-visible:focus-ring-blue'" />
           </label>
           <Button variant="subtle" theme="gray" size="sm" :loading="saving" label="Create" @click="createRecord" />
           <Button variant="subtle" theme="gray" size="sm" label="Cancel" @click="creating = false" />

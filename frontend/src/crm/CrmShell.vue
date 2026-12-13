@@ -65,7 +65,7 @@
             v-model="query"
             type="search"
             placeholder="Search"
-            class="w-40 rounded-md border border-outline-gray-2 bg-surface-white px-2 py-1 text-sm"
+            class="w-40 rounded-md border border-outline-gray-2 bg-surface-white px-2 py-1 text-sm outline-none focus-visible:focus-ring-blue"
           />
         </ActionBar>
       </div>
@@ -116,7 +116,7 @@
         <div class="flex flex-wrap items-end gap-2">
           <label v-for="field in listArea.create" :key="field.fieldname" class="text-sm">
             {{ field.label }}
-            <input v-model="draft[field.fieldname]" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1" />
+            <input v-model="draft[field.fieldname]" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1 outline-none" :class="createError ? 'focus-visible:focus-ring-red' : 'focus-visible:focus-ring-blue'" />
           </label>
           <span v-if="createStatus" class="pb-1 text-sm text-ink-gray-6">Status: {{ createStatus }}</span>
           <Button variant="subtle" theme="gray" size="sm" :loading="saving" label="Create" @click="create" />

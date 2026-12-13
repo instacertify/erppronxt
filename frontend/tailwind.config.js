@@ -1,3 +1,4 @@
+import plugin from "tailwindcss/plugin";
 import frappeTheme from "frappe-ui/src/tailwind/plugin.js";
 
 export default {
@@ -15,5 +16,18 @@ export default {
       },
     },
   },
-  plugins: [frappeTheme],
+  plugins: [
+    frappeTheme,
+    plugin(({ addUtilities }) => {
+      const ring = (color) => ({
+        outline: `2px solid ${color}`,
+        outlineOffset: "0px",
+      });
+      addUtilities({
+        ".focus-ring-red": ring("#fa9c9de5"),
+        ".focus-ring-blue": ring("#65b9fce5"),
+        ".focus-ring-green": ring("#5ed29ce5"),
+      });
+    }),
+  ],
 };

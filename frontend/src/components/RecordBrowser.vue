@@ -2,12 +2,16 @@
   <div>
     <Breadcrumbs v-if="crumbs.length" :items="crumbs" class="mb-3" />
     <div class="mb-3 flex flex-wrap items-center gap-2">
-      <TextInput v-model="query" type="text" placeholder="Search" class="w-64">
-        <template #prefix>
-          <FeatherIcon name="search" class="h-4 w-4 text-ink-gray-5" />
-        </template>
-      </TextInput>
-      <Select v-if="statusOptions.length > 1" v-model="status" :options="statusOptions" />
+      <label class="relative block w-64">
+        <FeatherIcon name="search" class="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-gray-5" />
+        <input
+          v-model="query"
+          type="search"
+          placeholder="Search"
+          class="w-full rounded-md border border-outline-gray-2 bg-surface-white py-1 pl-8 pr-2 text-sm outline-none focus-visible:focus-ring-blue"
+        />
+      </label>
+      <Select v-if="statusOptions.length > 1" v-model="status" :options="statusOptions" class="outline-none focus-visible:!ring-0 focus-visible:focus-ring-blue" />
     </div>
     <p v-if="error" class="ic-alert mb-3">{{ error }}</p>
     <div v-if="loading" class="space-y-2">
@@ -52,7 +56,6 @@
 <script setup>
 import { computed, ref } from "vue";
 import Breadcrumbs from "frappe-ui/src/components/Breadcrumbs/Breadcrumbs.vue";
-import TextInput from "frappe-ui/src/components/TextInput/TextInput.vue";
 import Select from "frappe-ui/src/components/Select/Select.vue";
 import FeatherIcon from "frappe-ui/src/components/FeatherIcon.vue";
 

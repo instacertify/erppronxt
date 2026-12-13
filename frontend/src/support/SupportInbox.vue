@@ -46,7 +46,7 @@
             <Button variant="subtle" theme="gray" size="sm" icon-left="plus" label="New ticket" @click="creating = !creating" />
           </div>
           <div v-if="creating" class="border-b border-outline-gray-1 p-3">
-            <input v-model="draft" placeholder="Subject" class="w-full rounded-md border border-outline-gray-2 px-2 py-1 text-sm" />
+            <input v-model="draft" placeholder="Subject" class="w-full rounded-md border border-outline-gray-2 px-2 py-1 text-sm outline-none" :class="createError ? 'focus-visible:focus-ring-red' : 'focus-visible:focus-ring-blue'" />
             <div class="mt-2 flex gap-2">
               <Button variant="subtle" theme="gray" size="sm" :loading="saving" label="Create" @click="createTicket" />
               <Button variant="subtle" theme="gray" size="sm" label="Cancel" @click="creating = false" />
@@ -105,7 +105,7 @@
               <CommentThread :comments="thread" />
             </div>
             <footer class="border-t border-outline-gray-1 p-4">
-              <textarea v-model="reply" rows="3" placeholder="Write a reply" class="w-full rounded-md border border-outline-gray-2 px-3 py-2 text-sm"></textarea>
+              <textarea v-model="reply" rows="3" placeholder="Write a reply" class="w-full rounded-md border border-outline-gray-2 px-3 py-2 text-sm outline-none" :class="replyError ? 'focus-visible:focus-ring-red' : 'focus-visible:focus-ring-blue'"></textarea>
               <div class="mt-2 flex justify-end">
                 <Button variant="subtle" theme="gray" size="sm" :loading="saving" label="Reply" @click="sendReply" />
               </div>

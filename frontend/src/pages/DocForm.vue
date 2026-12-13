@@ -29,7 +29,9 @@
         <input
           v-if="!locked.has(field)"
           v-model="form[field]"
-          class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2 font-normal outline-none focus:border-[var(--ic-navy)] focus:ring-2 focus:ring-[var(--ic-navy)]/20"
+          class="mt-1 w-full rounded-md border border-[#e7ebf2] px-3 py-2 font-normal outline-none"
+          :class="saveError ? 'focus-visible:focus-ring-red' : saved ? 'focus-visible:focus-ring-green' : 'focus-visible:focus-ring-blue'"
+          @input="saved = false"
         />
         <div v-else class="mt-1 rounded-md bg-[#f8fafc] px-3 py-2 font-normal text-[#64748b]">{{ display(form[field]) }}</div>
       </label>
@@ -39,7 +41,7 @@
       <h2 class="mb-4 text-sm font-semibold text-ink-gray-8">Comments</h2>
       <CommentThread :comments="thread" />
       <div class="mt-4">
-        <textarea v-model="commentDraft" rows="3" placeholder="Write a comment" class="w-full rounded-md border border-[#e7ebf2] px-3 py-2 text-sm outline-none focus:border-[var(--ic-navy)]"></textarea>
+        <textarea v-model="commentDraft" rows="3" placeholder="Write a comment" class="w-full rounded-md border border-[#e7ebf2] px-3 py-2 text-sm outline-none" :class="commentError ? 'focus-visible:focus-ring-red' : 'focus-visible:focus-ring-blue'"></textarea>
         <div class="mt-2 flex items-center gap-2">
           <Button variant="subtle" theme="gray" size="sm" :loading="commenting" label="Comment" @click="sendComment" />
           <span v-if="commentError" class="text-sm text-[#be3535]">{{ commentError }}</span>
