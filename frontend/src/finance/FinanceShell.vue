@@ -73,19 +73,26 @@
             </div>
           </section>
 
-          <section v-if="spend.length">
-            <h2 class="mb-2 text-sm font-semibold text-ink-gray-8">Expenses by category</h2>
-            <div class="space-y-2 rounded-lg border border-outline-gray-1 bg-surface-white p-4">
-              <div v-for="row in spend" :key="row.category">
-                <div class="mb-1 flex justify-between text-sm">
-                  <span>{{ row.category }}</span>
-                  <span class="text-ink-gray-6">{{ row.count }}</span>
-                </div>
-                <div class="h-1.5 overflow-hidden rounded-full bg-surface-gray-2">
-                  <div class="h-full rounded-full bg-surface-gray-6" :style="{ width: row.pct + '%' }"></div>
-                </div>
-              </div>
-            </div>
+          <section v-if="flowSlices.length" class="h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
+            <DonutChart
+              :data="flowSlices"
+              category="label"
+              value="count"
+              center-label="items"
+              title="Cashflow mix"
+              subtitle="Invoices, bills, payments, and expenses"
+            />
+          </section>
+
+          <section v-if="spend.length" class="h-80 rounded-lg border border-outline-gray-1 bg-surface-white p-3">
+            <DonutChart
+              :data="spend"
+              category="category"
+              value="count"
+              center-label="claims"
+              title="Expenses by category"
+              subtitle="Expense claims in this view"
+            />
           </section>
         </div>
       </div>
@@ -127,6 +134,7 @@ import Button from "frappe-ui/src/components/Button/Button.vue";
 import TabButtons from "frappe-ui/src/components/TabButtons/TabButtons.vue";
 import DocForm from "../pages/DocForm.vue";
 import { countDocs, listDocs, sessionUser } from "../api";
+import DonutChart from "../components/DonutChart.vue";
 import Sidebar from "../components/sidebar/Sidebar.vue";
 import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
 import SidebarItem from "../components/sidebar/SidebarItem.vue";
@@ -196,6 +204,11 @@ const recordName = computed(() => props.name || "");
 const recordArea = computed(() => pageArea[page.value] || "");
 const title = computed(() => titles[page.value] || "Finance");
 const flowRows = computed(() => (flowTab.value === "incomings" ? received.value : [...paid.value, ...claims.value]));
+const flowSlices = computed(() =>
+  stats.value
+    .filter((stat) => typeof stat.value === "number" && stat.value > 0)
+    .map((stat) => ({ label: stat.label, count: stat.value })),
+);
 
 const spend = computed(() => {
   const counts = {};

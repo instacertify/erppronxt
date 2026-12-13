@@ -15,6 +15,18 @@
       <a v-if="needsSignIn" class="ic-link ml-2" href="/login?redirect-to=/ic-app/">Sign in</a>
     </p>
 
+    <section v-if="loading" class="mb-6 h-80 animate-pulse rounded-xl bg-[#e7ebf2]"></section>
+    <section v-else-if="sectionSlices.length" class="mb-6 h-80 rounded-xl border border-[#e7ebf2] bg-white p-3 shadow-sm">
+      <DonutChart
+        :data="sectionSlices"
+        category="section"
+        value="count"
+        center-label="records"
+        title="Records by section"
+        subtitle="Counts already loaded for each area"
+      />
+    </section>
+
     <section class="mb-6 rounded-xl border border-[#e7ebf2] bg-white p-4 shadow-sm">
       <h2 class="text-sm font-semibold uppercase tracking-wide text-[#64748b]">Needs attention</h2>
       <div v-if="loading" class="mt-3 h-16 animate-pulse rounded-lg bg-[#e7ebf2]"></div>
@@ -60,6 +72,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
 import Button from "frappe-ui/src/components/Button/Button.vue";
+import DonutChart from "../components/DonutChart.vue";
 import { areaPath } from "../areas";
 import { countDocs, sessionUser } from "../api";
 import { allInsights, sections } from "../dashboard";
@@ -74,6 +87,15 @@ let reloadId = 0;
 
 const attention = computed(() =>
   allInsights().filter((item) => item.attention && typeof values[item.key] === "number" && values[item.key] > 0)
+);
+
+const sectionSlices = computed(() =>
+  sections
+    .map((section) => ({
+      section: section.title,
+      count: section.insights.reduce((sum, item) => sum + (typeof values[item.key] === "number" ? values[item.key] : 0), 0),
+    }))
+    .filter((row) => row.count > 0),
 );
 
 function needsAction(item) {

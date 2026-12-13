@@ -53,6 +53,16 @@
             </div>
             <p v-if="createError" class="mt-2 text-sm text-[#be3535]">{{ createError }}</p>
           </div>
+          <div v-if="!loading && statusSlices.length" class="h-64 shrink-0 border-b border-outline-gray-1 px-2 py-1">
+            <DonutChart
+              :data="statusSlices"
+              category="status"
+              value="count"
+              center-label="tickets"
+              title="Tickets by status"
+              subtitle="Every ticket loaded in this inbox"
+            />
+          </div>
           <p v-if="error" class="ic-alert m-3">{{ error }}</p>
           <div v-if="loading" class="space-y-2 p-3">
             <div v-for="n in 6" :key="n" class="h-14 animate-pulse rounded-lg bg-surface-gray-2"></div>
@@ -127,6 +137,7 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import Button from "frappe-ui/src/components/Button/Button.vue";
 import { createDoc, listDocs, saveDoc } from "../api";
+import DonutChart from "../components/DonutChart.vue";
 import Sidebar from "../components/sidebar/Sidebar.vue";
 import SidebarHeader from "../components/sidebar/SidebarHeader.vue";
 import SidebarItem from "../components/sidebar/SidebarItem.vue";
@@ -165,9 +176,17 @@ const boxes = {
 const mailboxes = computed(() => [
   { key: "open", label: "Inbox", icon: "inbox", count: count(boxes.open) },
   { key: "waiting", label: "Waiting", icon: "clock", count: count(boxes.waiting) },
-  { key: "resolved", label: "Resolved", icon: "check-circle", count: 0 },
-  { key: "closed", label: "Closed", icon: "archive", count: 0 },
+  { key: "resolved", label: "Resolved", icon: "check-circle", count: count(boxes.resolved) },
+  { key: "closed", label: "Closed", icon: "archive", count: count(boxes.closed) },
 ]);
+const statusSlices = computed(() => {
+  const counts = {};
+  tickets.value.forEach((ticket) => {
+    const status = ticket.status || "Unknown";
+    counts[status] = (counts[status] || 0) + 1;
+  });
+  return Object.entries(counts).map(([status, count]) => ({ status, count }));
+});
 const mailboxLabel = computed(() => mailboxes.value.find((box) => box.key === mailbox.value)?.label || "Inbox");
 const visible = computed(() => tickets.value.filter((ticket) => {
   const statuses = boxes[mailbox.value] || [];
