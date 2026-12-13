@@ -75,8 +75,9 @@
           class="w-40 rounded-md border border-outline-gray-2 bg-surface-white px-2 py-1 text-sm"
         />
         <Button v-if="!name" variant="outline" :loading="loading" @click="load">Refresh</Button>
-        <Button v-if="canCreate && !name" variant="solid" icon-left="plus" @click="openCreate">{{ newLabel }}</Button>
+        <Button v-if="canCreate && !name" variant="solid" icon-left="plus" @click="openCreate()">{{ newLabel }}</Button>
       </header>
+      <p v-if="moveError" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ moveError }}</p>
       <p v-if="error && (name || area === 'notifications' || (board && view === 'Board'))" class="mx-4 mt-3 rounded-lg border border-[#fecaca] bg-[#fff0f0] px-4 py-3 text-sm">{{ error }}</p>
       <div v-if="name" class="min-h-0 flex-1 overflow-auto">
         <DocForm :area="area" :name="name" />
@@ -103,6 +104,7 @@
         :rows="visibleRows"
         :card="board"
         @move="moveCard"
+        @add="addInColumn"
       />
       <div v-else class="min-h-0 flex-1 overflow-auto p-4">
         <RecordBrowser
@@ -124,6 +126,7 @@
             {{ field.label }}
             <input v-model="draft[field.fieldname]" class="mt-1 block rounded-md border border-outline-gray-2 px-2 py-1" />
           </label>
+          <span v-if="createStatus" class="pb-1 text-sm text-ink-gray-6">Status: {{ createStatus }}</span>
           <Button variant="solid" :loading="saving" @click="create">Create</Button>
           <Button variant="outline" @click="creating = false">Cancel</Button>
           <span v-if="createError" class="text-sm text-[#be3535]">{{ createError }}</span>
@@ -158,7 +161,9 @@ const rows = ref([]);
 const loading = ref(false);
 const saving = ref(false);
 const creating = ref(false);
+const createStatus = ref("");
 const error = ref("");
+const moveError = ref("");
 const createError = ref("");
 const user = ref("");
 const draft = reactive({});
@@ -223,12 +228,18 @@ function openRow(row) {
   router.push(areaPath(props.area, row.name));
 }
 
-function openCreate() {
+function openCreate(status = "") {
   createError.value = "";
+  createStatus.value = status;
   (listArea.value?.create || []).forEach((field) => {
     draft[field.fieldname] = "";
   });
   creating.value = true;
+}
+
+function addInColumn(status) {
+  if (!canCreate.value) return;
+  openCreate(status);
 }
 
 async function load() {
@@ -241,6 +252,7 @@ async function load() {
     return;
   }
   error.value = "";
+  moveError.value = "";
   if (props.name || props.area === "notifications") {
     if (props.area === "notifications") {
       await Promise.all(notices.map(async (item) => {
@@ -277,11 +289,12 @@ async function load() {
 async function moveCard({ row, status }) {
   const previous = row.status;
   row.status = status;
+  moveError.value = "";
   try {
     await saveDoc(board.value.doctype, row.name, { status });
   } catch (err) {
     row.status = previous;
-    error.value = err.message;
+    moveError.value = err.message;
   }
 }
 
@@ -297,7 +310,9 @@ async function create() {
   const values = createPayload(listArea.value.create, draft);
   if (props.area === "opportunities") {
     values.opportunity_from = "Customer";
-    values.status = "Open";
+    values.status = createStatus.value || "Open";
+  } else if (props.area === "leads" && createStatus.value) {
+    values.status = createStatus.value;
   }
   try {
     const doc = await createDoc(listArea.value.doctype, values);
